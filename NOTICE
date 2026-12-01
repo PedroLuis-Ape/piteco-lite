@@ -1,0 +1,13 @@
+Piteco Lite
+Copyright 2025-2026 APE Education
+
+This product's source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The following are NOT licensed under the Apache License and remain all rights reserved by APE Education:
+the names "Piteco" and "APE", the Piteco logo, the mascot, and the artwork in public/branding, public/icons,
+src/assets and src-tauri/icons. Forks and redistributions must use their own name and logo and must not suggest
+they are the official Piteco Lite.
+
+The Supertonic 3 voice model (Copyright (c) 2026 Supertone Inc.) is distributed with the official builds under the
+BigScience OpenRAIL-M licence, with its use restrictions; it is not part of this repository and not covered by the
+Apache License. Third-party components and their licences: THIRD_PARTY_NOTICES.md.

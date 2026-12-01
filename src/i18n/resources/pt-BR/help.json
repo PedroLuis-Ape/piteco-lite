@@ -1,0 +1,191 @@
+{
+  "help": {
+    "guide": {
+      "title": "Guia do app",
+      "subtitle": "Descubra o que você pode fazer e comece pelo próximo passo.",
+      "whatCanIDo": "O que posso fazer?",
+      "searchPlaceholder": "Busque uma função, como glossário ou favoritos",
+      "searchLabel": "Buscar uma função",
+      "emptySearch": "Digite algo para encontrar uma função.",
+      "noResults": "Nenhuma função encontrada. Tente outra palavra.",
+      "open": "Abrir recurso",
+      "howItWorks": "Como funciona?",
+      "close": "Fechar ajuda",
+      "restart": "Recomeçar o Guia",
+      "restartSuccess": "O Guia será mostrado novamente na próxima oportunidade.",
+      "allFeatures": "Todos os recursos",
+      "essentials": "Comece por aqui",
+      "advanced": "Quando quiser avançar",
+      "powerUser": "Ferramentas avançadas",
+      "keywords": "Também aparece por"
+    },
+    "actions": {
+      "next": "Próximo",
+      "back": "Voltar",
+      "skip": "Pular",
+      "finish": "Finalizar",
+      "gotIt": "Entendi",
+      "seeGuide": "Ver no Guia",
+      "openGuide": "Abrir o Guia"
+    },
+    "levels": {
+      "essential": "Essencial",
+      "advanced": "Avançado",
+      "power-user": "Para quem quer explorar"
+    },
+    "goals": {
+      "create-content": "Criar conteúdo",
+      "organize-content": "Organizar conteúdo",
+      "study": "Estudar",
+      "review-mistakes": "Revisar o que estou errando",
+      "import": "Importar conteúdo",
+      "export": "Exportar conteúdo",
+      "track-progress": "Acompanhar meu progresso",
+      "teach-students": "Ensinar e acompanhar alunos",
+      "personalize": "Personalizar meu estudo"
+    },
+    "categories": {
+      "library": "Biblioteca",
+      "cards": "Cards",
+      "study": "Estudo",
+      "progress": "Progresso",
+      "review": "Revisão",
+      "vocabulary": "Vocabulário",
+      "kingdom": "Modo Reino"
+    },
+    "contextual": {
+      "fallbackTitle": "Ajuda rápida",
+      "fallbackSummary": "Este recurso faz parte do app. Abra a Central para ver as funções disponíveis.",
+      "fallbackStep": "Use a ação principal desta tela para começar."
+    },
+    "onboarding": {
+      "eyebrow": "Primeiros passos",
+      "title": "Conheça o caminho do app",
+      "description": "Em poucos passos, você entende onde criar, estudar e acompanhar seu progresso.",
+      "library": {
+        "title": "Comece na Biblioteca",
+        "summary": "É aqui que suas pastas, listas e cards ficam organizados."
+      },
+      "folderList": {
+        "title": "Crie uma lista",
+        "summary": "Uma pasta organiza o assunto; uma lista reúne os cards que você vai estudar."
+      },
+      "cards": {
+        "title": "Monte seus cards",
+        "summary": "Crie ou importe termos e traduções para formar seu material."
+      },
+      "study": {
+        "title": "Escolha como estudar",
+        "summary": "Abra o Hub de jogos e escolha o modo que combina com o momento."
+      },
+      "progress": {
+        "title": "Retome e acompanhe",
+        "summary": "A Home mostra onde você parou e ajuda a continuar sem perder o ritmo."
+      }
+    },
+    "entries": {
+      "library": {
+        "browse": {
+          "title": "Explorar a Biblioteca",
+          "summary": "Veja suas pastas, listas, favoritos e professores em um só lugar.",
+          "steps": {
+            "0": "Abra Biblioteca no menu principal.",
+            "1": "Entre em uma pasta ou use a busca para encontrar uma lista."
+          }
+        },
+        "createFolderList": {
+          "title": "Criar pasta e lista",
+          "summary": "Organize um novo assunto e prepare o lugar onde seus cards vão ficar.",
+          "steps": {
+            "0": "Na Biblioteca, escolha Nova pasta e dê um nome ao assunto.",
+            "1": "Abra a pasta e crie uma lista para começar a adicionar cards."
+          }
+        }
+      },
+      "cards": {
+        "createEdit": {
+          "title": "Criar e editar cards",
+          "summary": "Monte seu material com termos e traduções que façam sentido para você.",
+          "steps": {
+            "0": "Abra uma lista e use a ação de adicionar card.",
+            "1": "Edite o termo ou a tradução quando quiser melhorar o material."
+          }
+        },
+        "import": {
+          "title": "Importar cards",
+          "summary": "Traga muitos cards de uma vez quando o conteúdo já estiver pronto.",
+          "steps": {
+            "0": "Abra Super Importador pelo menu Ferramentas.",
+            "1": "Cole ou envie o conteúdo, revise a prévia e confirme a lista de destino."
+          }
+        }
+      },
+      "study": {
+        "start": {
+          "title": "Começar a estudar",
+          "summary": "Abra uma lista e transforme seus cards em uma sessão de prática.",
+          "steps": {
+            "0": "Na Biblioteca, abra a lista que quer praticar.",
+            "1": "Escolha Jogar para abrir o Hub de jogos."
+          }
+        },
+        "chooseMode": {
+          "title": "Escolher um modo de estudo",
+          "summary": "Selecione a forma de prática que combina com seu objetivo agora.",
+          "steps": {
+            "0": "No Hub, escolha Virar Cartas, Escrever, Múltipla Escolha, Desembaralhar, Mista ou Pronúncia.",
+            "1": "Comece pelo modo recomendado e experimente outros conforme ganhar confiança."
+          }
+        },
+        "sessionTools": {
+          "title": "Usar favoritos e ferramentas da sessão",
+          "summary": "Ajuste a sessão no lugar em que você já está estudando.",
+          "steps": {
+            "0": "No Hub, ative Estudar apenas favoritos quando quiser uma seleção menor.",
+            "1": "Durante o estudo, use as ferramentas disponíveis sem sair da sessão."
+          }
+        }
+      },
+      "progress": {
+        "resume": {
+          "title": "Retomar e acompanhar o progresso",
+          "summary": "Volte para a última sessão e veja como seu ritmo está evoluindo.",
+          "steps": {
+            "0": "Abra Home para encontrar o card de continuidade.",
+            "1": "Use Continuar estudando ou consulte suas metas para acompanhar o caminho."
+          }
+        }
+      },
+      "review": {
+        "reinforcement": {
+          "title": "Revisar cards difíceis",
+          "summary": "Reforce os cards que precisam de mais uma rodada de prática.",
+          "steps": {
+            "0": "Abra Reforço no menu ou no atalho da Home.",
+            "1": "Inicie a sessão com os cards selecionados para revisão."
+          }
+        }
+      },
+      "vocabulary": {
+        "searchGlossary": {
+          "title": "Buscar termos e entender o Glossário",
+          "summary": "Encontre um termo na Biblioteca e veja a cobertura de vocabulário quando precisar.",
+          "steps": {
+            "0": "Na Biblioteca, pesquise por pasta ou termo; o resultado mostra Pasta › Lista.",
+            "1": "Abra Glossário para consultar e manter a cobertura dos seus termos."
+          }
+        }
+      },
+      "kingdom": {
+        "mode": {
+          "title": "Modo Reino",
+          "summary": "Aprenda em uma jornada gamificada de Reino → Fases → Atividades → Desbloqueio.",
+          "steps": {
+            "0": "Abra Modo Reino e escolha um Reino disponível.",
+            "1": "Complete atividades para avançar pelas fases e desbloquear o próximo caminho."
+          }
+        }
+      }
+    }
+  }
+}

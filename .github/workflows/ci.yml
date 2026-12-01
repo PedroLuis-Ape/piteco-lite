@@ -1,0 +1,110 @@
+# Every push and pull request: tests, type check, the Lite build with its package scan, the Rust side, secrets,
+# vulnerable dependencies and static analysis. Pull requests never receive signing keys (see release.yml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Tests, type check and Lite build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Unit tests (importer, prompts, tours, update, release tooling)
+        run: npm test
+      - name: Type check
+        run: npm run typecheck
+      - name: Build the app (web part) and record the shipped npm packages
+        env:
+          TAURI_ENV_PLATFORM: windows
+          PITECO_LITE_MARKER_REPORT: ${{ runner.temp }}/frontend-report.json
+        run: npx vite build
+      - name: Scan the built app for secrets, private hosts and e-mail addresses
+        run: node scripts/lite/scan-package.mjs dist
+      - name: Upload the frontend report (input of the SBOM)
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-report
+          path: ${{ runner.temp }}/frontend-report.json
+
+  rust:
+    name: Rust check and tests
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Placeholder frontend (the Rust check embeds dist/)
+        shell: bash
+        run: mkdir -p dist && echo '<!doctype html><title>check</title>' > dist/index.html
+      - name: cargo check
+        working-directory: src-tauri
+        run: cargo check --locked
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test --locked
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencies:
+    name: Known vulnerabilities (npm and Cargo)
+    runs-on: ubuntu-24.04
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-report
+          path: ${{ runner.temp }}
+      - name: SBOM (CycloneDX) and OSV audit of what ships
+        run: node scripts/lite/sbom-audit.mjs --frontend-report "${{ runner.temp }}/frontend-report.json" --out sbom
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom
+          path: sbom
+
+  codeql:
+    name: Static analysis (CodeQL)
+    runs-on: ubuntu-24.04
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v3

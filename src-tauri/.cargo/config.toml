@@ -1,0 +1,7 @@
+[env]
+# CP1 (18/11/2026): every SQLite connection in WAL mode starts with synchronous=NORMAL instead of FULL. On the owner's
+# mechanical HD a write outside a transaction fell from 58 ms to 6.6 ms. In WAL mode NORMAL never corrupts the
+# database; a power cut can lose only the last commits. This applies to the SQL plugin's pool, the transactions in
+# local_tx.rs and the guardian, on Windows and Android, because they all use the SQLite bundled by libsqlite3-sys.
+# To go back to FULL, delete this line and rebuild.
+LIBSQLITE3_FLAGS = "-DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1"

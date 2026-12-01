@@ -1,0 +1,115 @@
+/*
+ * "Piteco de hélice": the art of the personal edition (Windows and Android), chosen by the owner on 14/11/2026.
+ * Colours come from the claro/escuro blocks in space-ui-v1.css (--ink, --sun, --leaf, --cap included); this file only
+ * dresses the existing layout: ink contours and solid "sticker" shadows on objects, Baloo 2 headings, yellow for
+ * "you are here", the mascot in the greeting and a chunkier study card. It loads after calm-ui.css and wins over it.
+ */
+html[data-calm]{
+  --helice-line:2px solid hsl(var(--ink));
+  --helice-pop:0 3px 0 hsl(var(--ink-shadow));
+  --helice-pop-lg:0 6px 0 hsl(var(--ink-shadow));
+  --helice-press:0 1px 0 hsl(var(--ink-shadow));
+}
+html[data-calm] body{font-family:Nunito,system-ui,sans-serif}
+html[data-calm] :is(h1,h2,h3){font-family:'Baloo 2',Nunito,system-ui,sans-serif;letter-spacing:0}
+html[data-calm] :is(h1,h2,h3).font-bold,html[data-calm] :is(h1,h2,h3).font-semibold{font-weight:800}
+
+/* "#helice" in a :not() only lifts specificity above calm-ui.css, which strips every [class*="shadow-"] shadow. */
+/* Objects get an ink contour and a sticker shadow; rules, dividers and nested rows keep the light border. */
+html[data-calm] :is(.stat-tile,.card-premium,.glass-panel,.space-ui-folder-card,.space-ui-list-card,.space-ui-class-card){border:var(--helice-line)!important;box-shadow:var(--helice-pop)!important;border-radius:16px!important}
+html[data-calm] main .border.bg-card:is(.rounded-lg,.rounded-xl,.rounded-2xl,[class*="rounded-["]):not(:is(.bg-card .bg-card)):not(#helice){border:var(--helice-line);box-shadow:var(--helice-pop)!important;border-radius:16px}
+html[data-calm] :is(.space-ui-folder-card,.space-ui-list-card,.ape-interactive-card){transition:transform 120ms ease,box-shadow 120ms ease}
+html[data-calm] :is(.space-ui-folder-card,.space-ui-list-card):hover{transform:translateY(-2px)!important;box-shadow:0 5px 0 hsl(var(--ink-shadow))!important}
+html[data-calm] :is(.space-ui-folder-card,.space-ui-list-card):active{transform:translateY(2px)!important;box-shadow:var(--helice-press)!important}
+
+/* Small icon squares (stats, rows): soft blue tile, ink outline. */
+html[data-calm] .icon-tile{background:hsl(var(--secondary))!important;color:hsl(var(--primary))!important;border:1.5px solid hsl(var(--ink))!important;border-radius:9px!important}
+html[data-calm] .stat-tile .text-2xl,html[data-calm] .stat-tile .text-3xl{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800}
+
+/* Greeting: the sunny sticker with the mascot. */
+html[data-calm] .welcome-banner{background:hsl(var(--sun))!important;color:hsl(219 42% 19%)!important;border:var(--helice-line)!important;box-shadow:var(--helice-pop-lg)!important;border-radius:20px!important}
+html[data-calm] .welcome-banner :is(h2,p,.text-muted-foreground){color:hsl(219 42% 19%)!important}
+html[data-calm] .welcome-banner p{opacity:.78}
+html[data-calm] .welcome-banner [data-btn] svg{color:hsl(219 42% 19%)!important}
+html[data-calm] .welcome-banner [class*="ring-"]{--tw-ring-color:hsl(219 42% 19%)!important;--tw-ring-offset-color:hsl(var(--sun))!important;box-shadow:none!important}
+.helice-mascot{display:none}
+html[data-calm] .helice-mascot{display:block;width:3.75rem;height:3.75rem;flex:none;border-radius:14px;border:2px solid hsl(219 42% 19%);background:hsl(var(--primary));box-shadow:0 3px 0 hsl(219 42% 19%);object-fit:cover;transform:rotate(-4deg)}
+@media(max-width:639px){html[data-calm] .helice-mascot{display:none}}
+
+/* Buttons: chunky, pressable. Primary blue, outline white with ink, both with the sticker shadow. */
+html[data-calm] [data-btn]:is([data-btn="default"],[data-btn="hero"],[data-btn="outline"],[data-btn="secondary"],[data-btn="destructive"]):not(#helice){border:var(--helice-line);box-shadow:var(--helice-pop)!important;border-radius:12px;font-weight:800;transition:transform 90ms ease,box-shadow 90ms ease,background-color 120ms ease}
+html[data-calm] [data-btn="default"],html[data-calm] .btn-premium{border-color:hsl(var(--ink))}
+html[data-calm] [data-btn]:is([data-btn="default"],[data-btn="hero"],[data-btn="outline"],[data-btn="secondary"],[data-btn="destructive"]):not(:disabled):not(#helice):hover{transform:translateY(-1px);box-shadow:0 4px 0 hsl(var(--ink-shadow))!important}
+html[data-calm] [data-btn]:is([data-btn="default"],[data-btn="hero"],[data-btn="outline"],[data-btn="secondary"],[data-btn="destructive"]):not(:disabled):not(#helice):active{transform:translateY(2px);box-shadow:var(--helice-press)!important}
+html[data-calm] [data-btn]:disabled:not(#helice){box-shadow:none!important}
+html[data-calm] [data-btn="secondary"]{background:hsl(var(--secondary));color:hsl(var(--secondary-foreground))}
+
+/* Fields: ink outline, blue focus. */
+html[data-calm] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),html[data-calm] textarea,html[data-calm] [role="combobox"]{border-width:2px;border-color:hsl(var(--ink));border-radius:12px}
+html[data-calm] input:focus-visible,html[data-calm] textarea:focus-visible,html[data-calm] [role="combobox"]:focus-visible{border-color:hsl(var(--primary));box-shadow:0 0 0 3px hsl(var(--primary)/.3)}
+
+/* Side menu and tab bar: yellow pill for the page you are on. */
+html[data-calm] aside[aria-label="Menu lateral"]{border-right:var(--helice-line)}
+html[data-calm] aside[aria-label="Menu lateral"] nav button[aria-current="page"]{background:hsl(var(--sun));color:hsl(219 42% 19%);border:2px solid hsl(var(--ink));box-shadow:var(--helice-pop)!important}
+html[data-calm] aside[aria-label="Menu lateral"] nav button{border:2px solid transparent}
+.calm-ui .space-ui-tabbar{border-top:var(--helice-line)}
+.calm-ui .space-ui-tabbar .space-ui-tab-active{color:hsl(var(--primary))}
+
+/* Tabs: thick blue underline. */
+html[data-calm] [role="tablist"]{border-bottom:2px solid hsl(var(--border))}
+html[data-calm] [role="tab"][data-state="active"]{box-shadow:inset 0 -3px 0 hsl(var(--primary))}
+
+/* Progress: green fill on a soft track. */
+html[data-calm] [role="progressbar"]{background:hsl(var(--secondary))!important;box-shadow:none!important;border-radius:999px}
+html[data-calm] [role="progressbar"]>div{background:hsl(var(--leaf))!important;background-image:none!important}
+
+/* Study card: the big sticker. */
+html[data-calm] :is(.flip-card-front,.flip-card-back)>*:not(#helice){border:var(--helice-line)!important;box-shadow:var(--helice-pop-lg)!important;border-radius:22px!important}
+html[data-calm] .study-card-flight--lightweight{border:var(--helice-line);box-shadow:var(--helice-pop-lg)!important;border-radius:22px}
+
+
+/* Dialogs and menus float above: contour and a deeper sticker shadow. */
+html[data-calm] [role="dialog"]{border:var(--helice-line)!important;box-shadow:0 8px 0 hsl(var(--ink-shadow))!important;border-radius:20px!important}
+html[data-calm] [role="menu"],html[data-calm] [role="listbox"]{border:var(--helice-line)!important;box-shadow:var(--helice-pop)!important;border-radius:14px!important}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-calm] :is(.space-ui-folder-card,.space-ui-list-card,[data-btn]){transition:none!important}
+  html[data-calm] :is(.space-ui-folder-card,.space-ui-list-card,[data-btn]):is(:hover,:active){transform:none!important}
+}
+
+/* Links drawn as the primary button (the 404 page and a few empty states). */
+html[data-calm] a.bg-primary.rounded-md{border:var(--helice-line);box-shadow:var(--helice-pop);border-radius:12px;font-weight:800}
+
+/* "Álbum de adesivos", chosen by the owner on 16/11/2026 against tinted tones: a few objects become solid pastel stickers
+   in the mascot's colours with ink text, like the greeting; lists, which come in dozens, get a colour band instead; menu
+   and settings icons sit on a colour chip. The tone comes from data-sticker / data-band / data-chip (src/lib/stickerTone.ts). */
+html[data-calm] :is([data-sticker="sun"],[data-band="sun"],[data-chip="sun"],[data-pill="sun"]){--tone:var(--st-sun)}
+html[data-calm] :is([data-sticker="sky"],[data-band="sky"],[data-chip="sky"],[data-pill="sky"]){--tone:var(--st-sky)}
+html[data-calm] :is([data-sticker="leaf"],[data-band="leaf"],[data-chip="leaf"],[data-pill="leaf"]){--tone:var(--st-leaf)}
+html[data-calm] :is([data-sticker="cap"],[data-band="cap"],[data-chip="cap"],[data-pill="cap"]){--tone:var(--st-cap)}
+html[data-calm] :is([data-sticker="blue"],[data-band="blue"],[data-chip="blue"],[data-pill="blue"]){--tone:var(--st-blue)}
+html[data-calm] :is([data-sticker="tangerine"],[data-band="tangerine"],[data-chip="tangerine"],[data-pill="tangerine"]){--tone:var(--st-tangerine)}
+
+html[data-calm] [data-sticker]:not(#helice){background:hsl(var(--tone))!important;background-image:none!important;color:hsl(var(--sticker-ink))!important;border:2px solid hsl(var(--sticker-ink))!important;box-shadow:0 4px 0 hsl(var(--sticker-ink))!important}
+html[data-calm] [data-sticker]:not(#helice):is(:hover,:focus-visible){background:hsl(var(--tone))!important}
+html[data-calm] [data-sticker] :is(p,span,h2,h3,h4,small,svg,.text-muted-foreground,[class*="text-"]):not([data-btn] *){color:hsl(var(--sticker-ink))!important}
+html[data-calm] [data-sticker] .text-muted-foreground{opacity:.82}
+html[data-calm] [data-sticker] :is(.icon-tile,.space-ui-card-icon,[data-sticker-icon]):not(#helice){background:hsl(0 0% 100%/.6)!important;border:1.5px solid hsl(var(--sticker-ink))!important;box-shadow:none!important}
+html[data-calm] [data-sticker] [role="progressbar"]{background:hsl(0 0% 100%/.6)!important}
+html[data-calm] [data-sticker] [role="progressbar"]>div{background:hsl(var(--sticker-ink))!important}
+html[data-calm] [data-sticker] [data-btn="default"]:not(#helice){background:hsl(var(--sticker-ink))!important;color:hsl(0 0% 100%)!important;border-color:hsl(var(--sticker-ink))!important}
+html[data-calm] [data-sticker] [data-btn="default"] *{color:hsl(0 0% 100%)!important}
+html[data-calm] [data-sticker]:focus-visible{outline:3px solid hsl(var(--primary));outline-offset:3px}
+
+html[data-calm] [data-band]:not(#helice){border-left:8px solid hsl(var(--tone))!important}
+
+html[data-calm] [data-chip]{color:hsl(var(--sticker-ink))!important;background:hsl(var(--tone));border-radius:7px;padding:3px;box-sizing:content-box}
+
+/* A small label in a tone (the mode of a round of Estudo avançado): pastel, ink text, thin ink outline. */
+html[data-calm] [data-pill]:not(#helice){background:hsl(var(--tone))!important;color:hsl(var(--sticker-ink))!important;border:1.5px solid hsl(var(--sticker-ink))!important}
+
+/* The study card wears a blue sticker band on top. */
+html[data-calm] :is(.flip-card-front,.flip-card-back)>*:not(#helice){border-top:10px solid hsl(var(--st-blue))!important}
+
+/* The exercise card of Estudo avançado is its big sticker too, with the green band of "2 · Praticar" on top. */
+html[data-calm] [data-prompt-card]:not(#helice){border:var(--helice-line)!important;border-top:10px solid hsl(var(--st-leaf))!important;box-shadow:var(--helice-pop-lg)!important;border-radius:22px!important}

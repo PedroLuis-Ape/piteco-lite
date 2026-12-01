@@ -1,0 +1,82 @@
+name: Bug report / Relatar um erro
+description: Something does not work as the documentation says. / Algo não funciona como a documentação diz.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Please do **not** paste private card content or personal data. For security problems, do not use this form: see SECURITY.md.
+        / Obrigado por relatar. **Não** cole conteúdo particular nem dados pessoais. Para problemas de segurança, não use este formulário: veja o SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: App version / Versão do app
+      description: In the app, Ajustes > Atualizações.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Plataforma
+      options:
+        - Windows 10
+        - Windows 11
+        - Android
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System details / Detalhes do sistema
+      description: Windows build, or phone model and Android version. / Versão do Windows, ou modelo do celular e versão do Android.
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Passos para reproduzir
+      placeholder: |
+        1. Open Importar
+        2. Paste ...
+        3. Tap ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected / O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened / O que aconteceu
+      description: Include the exact message shown by the app, if any. / Inclua a mensagem exata do app, se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example lines or file (if about importing) / Linhas ou arquivo de exemplo (se for importação)
+      description: A few example lines that show the problem, without private data.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Capturas de tela
+      description: Drag images here. / Arraste imagens para cá.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks / Verificações
+      options:
+        - label: I looked in docs/TROUBLESHOOTING.md and the FAQ. / Procurei na solução de problemas e nas perguntas frequentes.
+          required: false
+        - label: I removed private data from this report. / Removi dados particulares deste relato.
+          required: true

@@ -1,0 +1,1154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Button spacing tokens */
+  .ape-button-stack {
+    @apply flex flex-col gap-3 w-full;
+  }
+  
+  .ape-button {
+    @apply min-h-[48px] px-4 rounded-xl w-full justify-center;
+  }
+  
+  /* Action buttons - consistent sizing */
+  .ape-action-btn {
+    @apply min-h-[48px] px-4 py-3 rounded-xl w-full flex items-center justify-center gap-2 text-base font-medium;
+  }
+  
+  /* Card internal spacing */
+  .ape-card-content {
+    @apply p-4;
+  }
+  
+  /* Card title - single line with ellipsis */
+  .ape-card-title {
+    @apply font-semibold text-base leading-tight;
+  }
+  
+  /* Consistent card layout */
+  .ape-card-row {
+    @apply flex items-center gap-3 w-full min-h-[64px] px-4 py-3;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+   * Premium / Space theme primitives (global redesign)
+   * Reusable via @apply or className. Do NOT inline these styles
+   * in components — extend tokens here so the look stays unified.
+   * ──────────────────────────────────────────────────────────── */
+
+  /* Glass panel: translucent dark surface with neon-violet edge */
+  .glass-panel {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--card) / 0.78),
+      hsl(var(--background) / 0.85)
+    );
+    border: 1px solid hsl(var(--primary) / 0.18);
+    box-shadow:
+      0 2px 14px -10px hsl(var(--primary) / 0.28),
+      inset 0 1px 0 0 hsl(var(--primary-glow) / 0.04);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: var(--radius);
+  }
+
+  /* Premium card: same as glass-panel + softer hover lift */
+  .card-premium {
+    @apply glass-panel transition-all duration-200;
+  }
+  .card-premium:hover {
+    border-color: hsl(var(--primary) / 0.32);
+    box-shadow:
+      0 6px 22px -10px hsl(var(--primary) / 0.28),
+      inset 0 1px 0 0 hsl(var(--primary-glow) / 0.06);
+  }
+
+  /* Premium gradient button (use as className alongside <Button>) */
+  .btn-premium {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--accent))
+    );
+    color: hsl(var(--primary-foreground));
+    box-shadow:
+      0 3px 14px -6px hsl(var(--primary) / 0.32),
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.10);
+    border: 1px solid hsl(var(--primary) / 0.28);
+  }
+  .btn-premium:hover {
+    box-shadow:
+      0 5px 20px -6px hsl(var(--primary) / 0.42),
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.14);
+  }
+
+  /* Subtle neon border (for chips, segments, badges) */
+  .neon-border {
+    border: 1px solid hsl(var(--primary) / 0.22);
+    box-shadow: 0 0 8px -4px hsl(var(--primary) / 0.22);
+  }
+
+  /* ────────────────────────────────────────────────────────────
+   * Premium "space" UI primitives (welcome banner, stat tiles,
+   * icon tiles, premium tab bar). Visual-only — no logic.
+   * ──────────────────────────────────────────────────────────── */
+
+  /* Welcome banner: wide hero with neon-violet edge + soft world map */
+  .welcome-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius) + 0.25rem);
+    border: 1px solid hsl(var(--primary) / 0.14);
+    background:
+      radial-gradient(ellipse 60% 80% at 80% 50%, hsl(var(--primary-glow) / 0.08), transparent 70%),
+      linear-gradient(135deg, hsl(var(--card) / 0.92), hsl(var(--background) / 0.94));
+    box-shadow:
+      0 3px 14px -10px hsl(var(--primary) / 0.18),
+      inset 0 1px 0 0 hsl(var(--primary-glow) / 0.05);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .welcome-banner::before {
+    /* faint tech world-map dot pattern */
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(hsl(var(--primary-glow) / 0.10) 1px, transparent 1.5px);
+    background-size: 14px 14px;
+    mask-image: radial-gradient(ellipse 70% 90% at 70% 50%, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 70% 50%, black 30%, transparent 75%);
+    opacity: 0.35;
+  }
+
+  /* Stat tile: compact stat card with neon edge + inner glow */
+  .stat-tile {
+    position: relative;
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--primary) / 0.12);
+    background:
+      linear-gradient(140deg, hsl(var(--card) / 0.95), hsl(var(--background) / 0.85));
+    box-shadow:
+      0 2px 10px -8px hsl(var(--primary) / 0.16),
+      inset 0 1px 0 0 hsl(var(--primary-glow) / 0.03);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .stat-tile:hover {
+    border-color: hsl(var(--primary) / 0.26);
+    box-shadow:
+      0 5px 16px -10px hsl(var(--primary) / 0.26),
+      inset 0 1px 0 0 hsl(var(--primary-glow) / 0.05);
+  }
+
+  /* Icon tile: small rounded square holding a lucide icon */
+  .icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.16), hsl(var(--accent) / 0.12));
+    border: 1px solid hsl(var(--primary) / 0.22);
+    box-shadow: inset 0 1px 0 0 hsl(var(--primary-glow) / 0.10);
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* Premium tab bar: glassy strip + stronger active item */
+  .tab-bar-premium {
+    background: linear-gradient(180deg, hsl(var(--background) / 0.75), hsl(var(--background) / 0.95));
+    border-top: 1px solid hsl(var(--primary) / 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 -6px 20px -14px hsl(var(--primary) / 0.30);
+  }
+  .tab-item-active::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+    box-shadow: 0 0 8px hsl(var(--primary) / 0.40);
+  }
+}
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 220 25% 97%;
+    --foreground: 240 15% 10%; /* PATCH: texto escuro no tema claro */
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 15% 10%; /* PATCH: texto escuro no tema claro */
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 15% 10%; /* PATCH: texto escuro no tema claro */
+
+    --primary: 262 72% 58%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 280 85% 68%;
+
+    --secondary: 200 70% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 220 15% 92%;
+    --muted-foreground: 240 10% 30%; /* PATCH: texto escuro no tema claro */
+
+    --accent: 286 80% 64%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 70% 45%;
+    --success-foreground: 0 0% 100%;
+    
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 220 20% 88%;
+    --input: 220 20% 88%;
+    --ring: 262 72% 58%;
+
+    --radius: 1rem;
+
+    --gradient-hero: linear-gradient(135deg, hsl(262 72% 58%), hsl(286 80% 64%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 25% 98%));
+    --gradient-auth: linear-gradient(160deg, hsl(258 60% 28%) 0%, hsl(272 65% 40%) 50%, hsl(288 70% 56%) 100%);
+    --shadow-card: 0 4px 24px -4px hsl(262 72% 58% / 0.15);
+    --shadow-hover: 0 8px 32px -4px hsl(262 72% 58% / 0.25);
+    --shadow-glow: 0 0 40px -8px hsl(286 80% 64% / 0.45);
+  }
+
+    .dark {
+      /* APE dark — identidade teal + indigo + ambar (sem dependencia de roxo) */
+      --background: 222 20% 7%;
+      --foreground: 220 16% 95%;
+
+      --card: 222 17% 11%;
+      --card-foreground: 220 16% 95%;
+
+      --popover: 222 18% 9%;
+      --popover-foreground: 220 16% 95%;
+
+      --primary: 172 70% 50%;
+      --primary-foreground: 222 45% 8%;
+      --primary-glow: 174 72% 60%;
+
+      --secondary: 232 60% 55%;
+      --secondary-foreground: 0 0% 100%;
+
+      --muted: 222 14% 16%;
+      --muted-foreground: 220 12% 72%;
+
+      --accent: 38 92% 58%;
+      --accent-foreground: 30 45% 12%;
+
+      --destructive: 0 72% 47%;
+      --destructive-foreground: 0 0% 100%;
+
+      --success: 152 62% 42%;
+      --success-foreground: 0 0% 100%;
+      
+      --warning: 38 92% 58%;
+      --warning-foreground: 30 45% 12%;
+
+      --border: 222 13% 22%;
+      --input: 222 13% 18%;
+      --ring: 172 70% 50%;
+
+      --gradient-hero: linear-gradient(135deg, hsl(172 70% 50%), hsl(232 48% 52%));
+      --gradient-card: linear-gradient(145deg, hsl(222 17% 11%), hsl(222 18% 14%));
+      --gradient-auth: linear-gradient(160deg, hsl(222 30% 10%) 0%, hsl(200 35% 18%) 50%, hsl(172 45% 26%) 100%);
+      --shadow-card: 0 6px 24px -10px hsl(0 0% 0% / 0.55);
+      --shadow-hover: 0 10px 30px -10px hsl(172 60% 40% / 0.30);
+      --shadow-glow: 0 0 32px -14px hsl(174 70% 50% / 0.30);
+    }
+
+  /* ────────────────────────────────────────────────────────────
+   * APE PALETTES — applied via html[data-palette="..."]
+   * Specificity (0,1,1) beats `.dark` / `:root` so palette wins.
+   * Palette is independent of light/dark — but each palette has
+   * an intended base that bootPalette() syncs with the .dark class.
+   * ──────────────────────────────────────────────────────────── */
+
+  /* APE Classic — current dark purple identity (default).
+     Mirrors the .dark block above; explicit here so switching
+     back from another palette restores the original look. */
+  html[data-palette="classic"] {
+    --background: 258 22% 9%;
+    --foreground: 270 18% 94%;
+    --card: 260 20% 14%;
+    --card-foreground: 270 18% 94%;
+    --popover: 260 22% 12%;
+    --popover-foreground: 270 18% 94%;
+    --primary: 262 60% 64%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 278 65% 72%;
+    --secondary: 224 50% 58%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 260 14% 20%;
+    --muted-foreground: 270 10% 74%;
+    --accent: 286 58% 66%;
+    --accent-foreground: 0 0% 100%;
+    --border: 260 16% 22%;
+    --input: 260 16% 20%;
+    --ring: 262 60% 64%;
+    --gradient-hero: linear-gradient(135deg, hsl(262 60% 64%), hsl(286 58% 66%));
+    --gradient-card: linear-gradient(145deg, hsl(260 20% 14%), hsl(264 22% 17%));
+    --shadow-card: 0 6px 24px -10px hsl(0 0% 0% / 0.55);
+    --shadow-hover: 0 10px 30px -10px hsl(262 50% 50% / 0.35);
+    --shadow-glow: 0 0 32px -14px hsl(286 55% 60% / 0.32);
+  }
+
+  /* APE Fresh — light, educational, green primary + soft blue. */
+  html[data-palette="fresh"] {
+    /* Off-white esverdeado para evitar branco estourado em telas grandes */
+    --background: 140 18% 95%;
+    --foreground: 165 30% 14%;
+    --card: 140 22% 98%;
+    --card-foreground: 165 30% 14%;
+    --popover: 140 22% 98%;
+    --popover-foreground: 165 30% 14%;
+    --primary: 156 52% 34%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 162 55% 48%;
+    --secondary: 195 55% 46%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 145 16% 90%;
+    --muted-foreground: 160 18% 30%;
+    --accent: 195 55% 48%;
+    --accent-foreground: 0 0% 100%;
+    --border: 145 16% 82%;
+    --input: 145 16% 84%;
+    --ring: 156 52% 34%;
+    --gradient-hero: linear-gradient(135deg, hsl(156 52% 34%), hsl(195 55% 48%));
+    --gradient-card: linear-gradient(145deg, hsl(140 22% 98%), hsl(140 18% 95%));
+    --shadow-card: 0 3px 14px -8px hsl(156 40% 30% / 0.14);
+    --shadow-hover: 0 6px 20px -8px hsl(156 40% 30% / 0.20);
+    --shadow-glow: 0 0 20px -12px hsl(195 55% 48% / 0.22);
+  }
+  /* Suppress the dark nebula body when Fresh is active. */
+  html[data-palette="fresh"].dark body,
+  html[data-palette="fresh"] body {
+    background-color: hsl(140 18% 95%);
+    background-image: none;
+  }
+
+  /* APE Ocean — dark, calm cyan with soft purple accent. */
+  html[data-palette="ocean"] {
+    --background: 215 40% 9%;
+    --foreground: 200 25% 95%;
+    --card: 215 35% 14%;
+    --card-foreground: 200 25% 95%;
+    --popover: 215 38% 12%;
+    --popover-foreground: 200 25% 95%;
+    --primary: 190 78% 55%;
+    --primary-foreground: 215 50% 8%;
+    --primary-glow: 195 85% 65%;
+    --secondary: 220 65% 58%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 215 25% 20%;
+    --muted-foreground: 200 15% 72%;
+    --accent: 260 55% 65%;
+    --accent-foreground: 0 0% 100%;
+    --border: 215 25% 22%;
+    --input: 215 25% 20%;
+    --ring: 190 78% 55%;
+    --gradient-hero: linear-gradient(135deg, hsl(190 78% 55%), hsl(220 65% 58%));
+    --gradient-card: linear-gradient(145deg, hsl(215 35% 14%), hsl(215 38% 17%));
+    --shadow-card: 0 6px 28px -8px hsl(0 0% 0% / 0.5);
+    --shadow-hover: 0 12px 36px -8px hsl(190 78% 55% / 0.35);
+    --shadow-glow: 0 0 42px -12px hsl(195 85% 65% / 0.4);
+  }
+  /* Recolor the dark nebula body for Ocean. */
+  html[data-palette="ocean"].dark body {
+    background-color: hsl(215 45% 7%);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 20% 0%, hsl(190 78% 28% / 0.30), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 15%, hsl(220 65% 32% / 0.25), transparent 65%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, hsl(260 55% 28% / 0.20), transparent 70%);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html, body, #root {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+   * GLOBAL SPACE BACKGROUND (dark mode only)
+   * Layered radial gradients for nebula glow + tiled star field.
+   * Pure CSS — no images, no animations, mobile-safe.
+   * Light mode keeps the original flat background untouched.
+   * ──────────────────────────────────────────────────────────── */
+    html.dark body {
+      background-color: hsl(222 24% 6%);
+      background-image:
+        /* nebula glows — softened */
+        radial-gradient(ellipse 80% 60% at 20% 0%, hsl(172 60% 22% / 0.22), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 15%, hsl(232 55% 26% / 0.20), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, hsl(38 70% 22% / 0.14), transparent 70%),
+        /* star field (two layers, different densities) */
+      radial-gradient(1px 1px at 23% 17%, hsl(0 0% 100% / 0.35), transparent 50%),
+      radial-gradient(1px 1px at 67% 42%, hsl(0 0% 100% / 0.28), transparent 50%),
+      radial-gradient(1px 1px at 12% 78%, hsl(0 0% 100% / 0.32), transparent 50%),
+      radial-gradient(1px 1px at 88% 81%, hsl(0 0% 100% / 0.26), transparent 50%),
+      radial-gradient(1px 1px at 41% 91%, hsl(0 0% 100% / 0.30), transparent 50%),
+        radial-gradient(1.5px 1.5px at 78% 12%, hsl(196 30% 90% / 0.38), transparent 50%),
+        radial-gradient(1.5px 1.5px at 8% 38%, hsl(196 30% 90% / 0.32), transparent 50%),
+        radial-gradient(1.5px 1.5px at 55% 65%, hsl(196 30% 90% / 0.35), transparent 50%);
+    background-attachment: fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed;
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      400px 400px,
+      400px 400px,
+      400px 400px,
+      400px 400px,
+      400px 400px,
+      600px 600px,
+      600px 600px,
+      600px 600px;
+  }
+
+  /* Mobile: drop fixed attachment (iOS Safari perf) and trim glow layers */
+  @media (max-width: 768px) {
+    html.dark body {
+      background-attachment: scroll;
+    }
+  }
+}
+
+@layer utilities {
+  .flip-card {
+    perspective: 1000px;
+  }
+
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+
+  .flip-card-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-front,
+  .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .flip-card-back {
+    transform: rotateY(180deg);
+  }
+  
+  /* Shake Animation */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+    20%, 40%, 60%, 80% { transform: translateX(10px); }
+  }
+
+  /* Marquee Animation for Scrolling Titles — with start/end pause */
+  @keyframes marquee-pause {
+    0%   { transform: translateX(0); }
+    8%   { transform: translateX(0); }      /* pause at start */
+    92%  { transform: translateX(var(--marquee-offset, 0px)); } /* scroll */
+    100% { transform: translateX(var(--marquee-offset, 0px)); } /* pause at end */
+  }
+
+  :root[data-perf-no-anim] .scrolling-title-marquee {
+    animation: none !important;
+  }
+
+  /* Legacy class kept for backwards compat */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .animate-marquee {
+    animation: marquee 8s linear infinite;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Scroll Reveal Animation */
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  }
+
+  .scroll-reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Staggered delays for lists */
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(1) { transition-delay: 0ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(2) { transition-delay: 50ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(3) { transition-delay: 100ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(4) { transition-delay: 150ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(5) { transition-delay: 200ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(6) { transition-delay: 250ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(7) { transition-delay: 300ms; }
+  .scroll-reveal-stagger > .scroll-reveal:nth-child(8) { transition-delay: 350ms; }
+
+  /* Card 3D hover effect */
+  .card-3d {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .card-3d:hover {
+    transform: translateY(-4px) rotate3d(1, 1, 0, 1deg);
+    box-shadow: var(--shadow-hover);
+  }
+
+  /* ── Microinteractions (subtle, brand-safe) ─────────────────
+   * Apply via className. Respects prefers-reduced-motion and
+   * the global perf kill-switch (`data-perf-no-anim`).
+   * ──────────────────────────────────────────────────────────── */
+
+  .interactive-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    will-change: transform;
+  }
+  .interactive-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px hsl(var(--primary) / 0.25);
+    border-color: hsl(var(--primary) / 0.35);
+  }
+  .interactive-card:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 0.08s;
+  }
+
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -10px hsl(var(--primary) / 0.3);
+  }
+
+  .pressable {
+    transition: transform 0.12s ease;
+  }
+  .pressable:active {
+    transform: scale(0.98);
+  }
+
+  .nav-link-animated {
+    position: relative;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .nav-link-animated::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.25s ease;
+  }
+  .nav-link-animated:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Performance overrides: Light mode kills ALL motion ── */
+
+/* ── Page transition (route content only) ── */
+.page-transition {
+  /* `backwards`, nao `both`: com fill `both` o keyframe final de transform
+     permanece aplicado como matriz de identidade, e qualquer transform — mesmo
+     identidade — transforma o elemento em containing block de `position:
+     fixed`. O rodape fixo do Study passava a se posicionar contra a pagina
+     inteira e caia centenas de pixels abaixo da dobra. Com `backwards` a
+     entrada continua igual e, ao terminar, o elemento volta a nao ter
+     transform. */
+  animation: page-fade-in 160ms ease-out backwards;
+  will-change: opacity, transform;
+}
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: none; }
+}
+[data-perf-no-anim] .page-transition {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Kill every transition & animation globally */
+[data-perf-no-anim] *,
+[data-perf-no-anim] *::before,
+[data-perf-no-anim] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* Scroll-reveal: show immediately */
+[data-perf-no-anim] .scroll-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Card 3D hover: flatten */
+[data-perf-no-anim] .card-3d:hover,
+[data-perf-no-hover] .card-3d:hover {
+  transform: none !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+/* Active press scale: disable */
+[data-perf-no-anim] .active\:scale-\[0\.98\]:active,
+[data-perf-no-anim] .active\:scale-95:active {
+  transform: none !important;
+}
+
+/* "Feedback visual avançado" off: buttons and cards no longer sink or shrink when pressed. */
+[data-perf-no-feedback] .active\:scale-95:active,
+[data-perf-no-feedback] .active\:scale-\[0\.97\]:active,
+[data-perf-no-feedback] .active\:scale-\[0\.98\]:active,
+[data-perf-no-feedback] .active\:scale-\[0\.99\]:active,
+[data-perf-no-feedback] .pressable:active,
+html[data-calm][data-perf-no-feedback] :is(.space-ui-folder-card, .space-ui-list-card, [data-btn]):active {
+  transform: none !important;
+}
+
+/* Microinteractions: flatten under perf kill-switch */
+[data-perf-no-anim] .interactive-card:hover,
+[data-perf-no-anim] .interactive-card:active,
+[data-perf-no-anim] .hover-lift:hover,
+[data-perf-no-anim] .pressable:active,
+[data-perf-no-hover] .interactive-card:hover,
+[data-perf-no-hover] .hover-lift:hover {
+  transform: none !important;
+  box-shadow: var(--shadow-card) !important;
+}
+[data-perf-no-anim] .nav-link-animated::after,
+[data-perf-no-hover] .nav-link-animated:hover::after {
+  transform: scaleX(0) !important;
+}
+
+/* Respect user OS preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .interactive-card,
+  .hover-lift,
+  .pressable,
+  .nav-link-animated,
+  .nav-link-animated::after {
+    transition: none !important;
+  }
+  .interactive-card:hover,
+  .interactive-card:active,
+  .hover-lift:hover,
+  .pressable:active {
+    transform: none !important;
+  }
+  .nav-link-animated:hover::after {
+    transform: scaleX(0) !important;
+  }
+}
+
+/* Group-hover effects: disable scaling & color shifts */
+[data-perf-no-hover] .group:hover .group-hover\:scale-105,
+[data-perf-no-hover] .group:hover .group-hover\:scale-110 {
+  transform: none !important;
+}
+
+[data-perf-no-hover] .group:hover .group-hover\:bg-primary\/20,
+[data-perf-no-hover] .group:hover .group-hover\:bg-secondary\/30 {
+  background-color: inherit !important;
+}
+
+/* Decorative effects: kill blur, glow */
+[data-perf-no-decor] .backdrop-blur-sm,
+[data-perf-no-decor] .backdrop-blur-md,
+[data-perf-no-decor] .backdrop-blur-lg,
+[data-perf-no-decor] .backdrop-blur-xl {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Safe area support for iOS notch and Android cutouts */
+@supports(padding: max(0px)) {
+  body {
+    padding-left: min(0vmin, env(safe-area-inset-left));
+    padding-right: min(0vmin, env(safe-area-inset-right));
+  }
+  
+  /* Prevent font-size inflation on iOS landscape */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+@layer components {
+  /*
+   * The sentence of Estudo avançado: as big as the card's width and the window's height allow (the owner, 16/11/2026:
+   * a bigger card with small text helps nothing), and --shrink (set by useFitSentence) only when its widest
+   * unbreakable piece (a word with its punctuation, or the blank with what touches it) would not fit a line. Words never
+   * split and get no automatic hyphen; balance keeps a lone word off the last line. The vw/vh line is for engines
+   * without cqi/dvh.
+   */
+  .study-sentence-box {
+    container-type: inline-size;
+  }
+
+  .study-sentence {
+    font-size: calc(clamp(1.625rem, min(9vw, 5.6vh), 2.375rem) * var(--shrink, 1));
+    font-size: calc(clamp(1.625rem, min(10.5cqi, 5.6dvh), 2.375rem) * var(--shrink, 1));
+    line-height: 1.32;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 640px) {
+    .study-sentence {
+      font-size: calc(clamp(1.875rem, 4.5vw, 2.25rem) * var(--shrink, 1));
+      font-size: calc(clamp(1.875rem, min(5cqi, 5.2dvh), 2.25rem) * var(--shrink, 1));
+      line-height: 1.45;
+    }
+  }
+
+  /* A short window (split screen, 300–480 px tall): the sentence still fits with the actions under it. */
+  @media (max-height: 480px) {
+    .study-sentence {
+      font-size: calc(clamp(1.5rem, 6.5vh, 1.875rem) * var(--shrink, 1));
+      font-size: calc(clamp(1.5rem, min(9cqi, 6.5dvh), 1.875rem) * var(--shrink, 1));
+      line-height: 1.3;
+    }
+  }
+
+  /* Shared shell primitives: visual-only and safe for later screen adoption. */
+  .ape-content-safe-bottom {
+    --ape-tab-bar-height: 4.5rem;
+    scroll-padding-bottom: calc(var(--ape-tab-bar-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .ape-action-cluster {
+    @apply flex min-w-0 max-w-full items-center gap-1 sm:gap-2;
+  }
+
+  .ape-interactive-surface {
+    @apply touch-manipulation;
+    transition: transform 140ms ease, background-color 140ms ease,
+      border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  /* Shared motion language: presentation-only, transform/opacity first. */
+  .ape-game-card-motion {
+    --ape-motion-tilt-x: 0deg;
+    --ape-motion-tilt-y: 0deg;
+    --ape-motion-pointer-x: 50%;
+    --ape-motion-pointer-y: 50%;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transform: translate3d(0, 0, 0)
+      rotateX(var(--ape-motion-tilt-x))
+      rotateY(var(--ape-motion-tilt-y));
+    transform-origin: center;
+    transition:
+      transform var(--ape-motion-normal) var(--ape-motion-ease-out),
+      border-color var(--ape-motion-fast) ease,
+      box-shadow var(--ape-motion-normal) var(--ape-motion-ease-out);
+    will-change: transform;
+  }
+
+  .ape-motion-button,
+  .ape-interactive-card,
+  .ape-motion-row,
+  .ape-motion-menu-item,
+  .ape-motion-progress {
+    --ape-motion-transition: var(--ape-motion-normal) var(--ape-motion-ease-out);
+  }
+
+  .ape-motion-button {
+    transition: transform var(--ape-motion-transition),
+      background-color var(--ape-motion-fast) ease,
+      border-color var(--ape-motion-fast) ease,
+      box-shadow var(--ape-motion-normal) var(--ape-motion-ease-out),
+      color var(--ape-motion-fast) ease;
+    will-change: transform;
+  }
+
+  .ape-motion-button:active {
+    transform: scale(var(--ape-motion-press-scale));
+  }
+
+  .ape-motion-button:focus-visible,
+  .ape-interactive-card:focus-visible,
+  .ape-motion-row:focus-visible,
+  .ape-motion-menu-item:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  .ape-interactive-card,
+  .ape-motion-row,
+  .ape-motion-menu-item {
+    transition: transform var(--ape-motion-transition),
+      background-color var(--ape-motion-fast) ease,
+      border-color var(--ape-motion-fast) ease,
+      box-shadow var(--ape-motion-normal) var(--ape-motion-ease-out),
+      color var(--ape-motion-fast) ease;
+  }
+
+  .ape-motion-progress {
+    transition: opacity var(--ape-motion-fast) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ape-motion-button:hover:not(:disabled) {
+      transform: translateY(calc(var(--ape-motion-lift) * -0.5));
+      box-shadow: 0 8px 18px -14px hsl(var(--primary) / 0.7);
+    }
+
+    .ape-interactive-card:hover,
+    .ape-motion-row:hover,
+    .ape-motion-menu-item:hover {
+      transform: translateY(calc(var(--ape-motion-lift) * -1));
+      border-color: hsl(var(--primary) / 0.3);
+      box-shadow: 0 9px 22px -18px hsl(var(--primary) / 0.6);
+    }
+
+    .ape-interactive-card:hover [data-motion-icon],
+    .ape-motion-row:hover [data-motion-icon],
+    .ape-motion-menu-item:hover [data-motion-icon] {
+      transform: scale(1.04);
+    }
+
+    .ape-game-card-motion[data-motion-game="flip"]:hover [data-motion-icon="game-card"] {
+      transform: rotate(8deg) scale(1.06);
+    }
+
+    .ape-game-card-motion[data-motion-game="write"]:hover [data-motion-icon="game-card"] {
+      transform: translateY(-2px) rotate(-3deg) scale(1.05);
+    }
+
+    .ape-game-card-motion[data-motion-game="multiple"]:hover [data-motion-icon="game-card"] {
+      transform: scale(1.1);
+    }
+
+    .ape-game-card-motion[data-motion-game="unscramble"]:hover [data-motion-icon="game-card"] {
+      transform: translateX(2px) rotate(3deg) scale(1.05);
+    }
+
+    .ape-game-card-motion[data-motion-game="mixed"]:hover [data-motion-icon="game-card"] {
+      transform: translateY(-2px) rotate(5deg) scale(1.06);
+    }
+
+    .ape-game-card-motion[data-motion-game="pronunciation"]:hover [data-motion-icon="game-card"] {
+      transform: scale(1.06);
+    }
+  }
+
+  .ape-interactive-card [data-motion-icon],
+  .ape-motion-row [data-motion-icon],
+  .ape-motion-menu-item [data-motion-icon] {
+    transition: transform var(--ape-motion-fast) var(--ape-motion-ease-out);
+  }
+
+  .ape-feedback-success,
+  .ape-feedback-error {
+    animation-duration: var(--ape-motion-fast);
+    animation-timing-function: var(--ape-motion-ease-out);
+    animation-fill-mode: both;
+  }
+
+  .ape-feedback-success {
+    animation-name: ape-feedback-pulse;
+  }
+
+  .ape-feedback-error {
+    animation-name: ape-feedback-shake;
+  }
+
+  @keyframes ape-feedback-pulse {
+    from { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
+    50% { box-shadow: 0 0 0 4px hsl(var(--primary) / 0.12); }
+    to { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
+  }
+
+  @keyframes ape-feedback-shake {
+    0%, 100% { transform: translateX(0); }
+    35% { transform: translateX(-2px); }
+    70% { transform: translateX(2px); }
+  }
+
+  [data-perf-no-anim] .ape-motion-button,
+  [data-perf-no-anim] .ape-interactive-card,
+  [data-perf-no-anim] .ape-motion-row,
+  [data-perf-no-anim] .ape-motion-menu-item,
+  [data-perf-no-animations] .ape-motion-button,
+  [data-perf-no-animations] .ape-interactive-card,
+  [data-perf-no-animations] .ape-motion-row,
+  [data-perf-no-animations] .ape-motion-menu-item,
+  [data-perf-no-animations] .ape-feedback-success,
+  [data-perf-no-animations] .ape-feedback-error {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ape-motion-button,
+    .ape-interactive-card,
+    .ape-motion-row,
+    .ape-motion-menu-item,
+    .ape-feedback-success,
+    .ape-feedback-error {
+      animation: none !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
+  .ape-game-card-motion::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+    background: radial-gradient(
+      circle at var(--ape-motion-pointer-x) var(--ape-motion-pointer-y),
+      hsl(var(--primary-glow) / 0.16),
+      transparent 42%
+    );
+    opacity: 0;
+    transition: opacity var(--ape-motion-normal) ease;
+  }
+
+  .ape-game-card-motion:active {
+    transform: translate3d(0, 0, 0) scale(var(--ape-motion-press-scale));
+  }
+
+  .ape-game-card-motion:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ape-game-card-motion:hover {
+      transform: translate3d(0, calc(var(--ape-motion-lift) * -1), 0)
+        scale(var(--ape-motion-hover-scale))
+        rotateX(var(--ape-motion-tilt-x))
+        rotateY(var(--ape-motion-tilt-y));
+      border-color: hsl(var(--primary) / 0.42);
+      box-shadow: 0 10px 24px -16px hsl(var(--primary) / 0.55);
+    }
+
+    .ape-game-card-motion:hover::before,
+    .ape-game-card-motion:focus-visible::before {
+      opacity: 1;
+    }
+
+    .ape-game-card-motion:hover [data-motion-icon="game-card"] {
+      transform: scale(1.06);
+    }
+  }
+
+  [data-perf-no-anim] .ape-game-card-motion,
+  [data-perf-no-hover] .ape-game-card-motion,
+  [data-perf-no-anim] .ape-game-card-motion:hover,
+  [data-perf-no-hover] .ape-game-card-motion:hover {
+    transform: none !important;
+    transition: none !important;
+    box-shadow: var(--shadow-card) !important;
+  }
+
+  [data-perf-no-anim] .ape-game-card-motion::before,
+  [data-perf-no-hover] .ape-game-card-motion::before {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ape-game-card-motion,
+    .ape-game-card-motion:hover,
+    .ape-game-card-motion:active {
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .ape-game-card-motion::before {
+      opacity: 0 !important;
+      transition: none !important;
+    }
+  }
+
+  .ape-interactive-surface:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  .ape-overlay-scroll {
+    @apply min-h-0 overflow-y-auto overscroll-contain;
+    scrollbar-gutter: stable;
+  }
+
+  @media (max-width: 639px) {
+    .ape-content-safe-bottom {
+      --ape-tab-bar-height: 4.25rem;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .ape-content-safe-bottom {
+      padding-bottom: max(6rem, calc(var(--ape-tab-bar-height) + env(safe-area-inset-bottom, 0px))) !important;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .ape-content-safe-bottom {
+      padding-bottom: max(5rem, calc(var(--ape-tab-bar-height) + env(safe-area-inset-bottom, 0px))) !important;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .safe-area-pb {
+      padding-bottom: 0;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --ape-motion-fast: 120ms;
+    --ape-motion-normal: 190ms;
+    --ape-motion-emphasis: 300ms;
+    --ape-motion-ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ape-motion-lift: 3px;
+    --ape-motion-hover-scale: 1.015;
+    --ape-motion-press-scale: .985;
+  }
+}
+
+/* Shared shell primitives keep their layout while nonessential motion is off. */
+@media (prefers-reduced-motion: reduce) {
+  .ape-content-safe-bottom,
+  .ape-action-cluster,
+  .ape-interactive-surface,
+  .ape-overlay-scroll {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ESCALA E LAYOUT ADAPTATIVO — o sistema único do app (ver DESIGN.md, "Escala e layout adaptativo").
+   1. Base: "Automático" cresce com a janela, pela largura E pela altura (o menor dos dois), então um ultrawide baixo não
+      ganha letras gigantes. Até ~1330 px de largura continua 16 px, como antes. "Fixo" (--ui-font) mantém 16 px.
+   2. Zoom (lib/uiZoom): o zoom do próprio WebView, como no navegador; tudo escala e o layout se reorganiza. --ui-zoom
+      faz a base continuar medindo a janela real (vw e vh encolhem com o zoom; multiplicar por ele os devolve).
+   3. Larguras: tokens de página (--page-reading/standard/wide) e a grade adaptativa (.grid-adaptive), que ganha colunas
+      quando há espaço em vez de esticar os cards. Texto longo continua na largura confortável de leitura. */
+:root {
+  --page-reading: 48rem;
+  --page-standard: 56rem;
+  --page-wide: 72rem;
+  --grid-min: 17rem;
+}
+html[data-edition="personal"] {
+  font-size: var(--ui-font, clamp(16px, min(calc(0.6vw * var(--ui-zoom, 1) + 8px), calc(1.35vh * var(--ui-zoom, 1) + 6px)), 26px));
+  /* Telas de catálogo (pastas, listas, jogos) usam a largura da janela; formulários e leitura continuam estreitos. */
+  --page-standard: 64rem;
+  --page-wide: 160rem;
+}
+/* Em @layer components: um utilitário no mesmo elemento (max-sm:grid-cols-2, px-4) continua valendo. */
+@layer components {
+  .page-reading { width: 100%; max-width: var(--page-reading); margin-inline: auto; }
+  .page-standard { width: 100%; max-width: var(--page-standard); margin-inline: auto; }
+  .page-wide { width: 100%; max-width: var(--page-wide); margin-inline: auto; }
+  /* Cards lado a lado: tantas colunas quantas couberem com pelo menos --grid-min cada; no celular, uma. */
+  .grid-adaptive { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-min)), 1fr)); }
+}
+
+/* As telas existentes do app desktop herdam os tokens sem precisar mudar uma a uma: as larguras "de página" do Tailwind
+   (5xl, 6xl, 7xl e .container) viram --page-wide e 4xl vira --page-standard. Janelas, menus e pop-ups ficam como são. */
+/* .container só quando a tela não escolheu uma largura própria (container max-w-3xl é leitura e continua estreito). */
+html[data-edition="personal"] :is(.max-w-5xl, .max-w-6xl, .max-w-7xl, .container:not([class*="max-w-"])):not([role="dialog"], [role="alertdialog"], [role="dialog"] *, [role="alertdialog"] *, [data-radix-popper-content-wrapper] *) {
+  max-width: var(--page-wide);
+}
+/* Rótulos pequenos escritos em px (text-[10px], text-[11px]...) acompanham a escala no app: no celular, 16 px de base, dão
+   exatamente o mesmo tamanho de antes. */
+html[data-edition="personal"] .text-\[9px\] { font-size: 0.5625rem; }
+html[data-edition="personal"] .text-\[10px\] { font-size: 0.625rem; }
+html[data-edition="personal"] .text-\[11px\] { font-size: 0.6875rem; }
+html[data-edition="personal"] .text-\[13px\] { font-size: 0.8125rem; }
+html[data-edition="personal"] .text-\[15px\] { font-size: 0.9375rem; }
+html[data-edition="personal"] .max-w-4xl:not([role="dialog"], [role="alertdialog"], [role="dialog"] *, [role="alertdialog"] *, [data-radix-popper-content-wrapper] *) {
+  max-width: var(--page-standard);
+}
+
+
+/* Escuro na edição pessoal: o fundo ganha profundidade (dois brilhos suaves, teal e violeta) em vez de cinza chapado. */
+html[data-palette="escuro"][data-edition="personal"] {
+  --ape-page: radial-gradient(900px 520px at 0% -5%, hsl(213 94% 64% / 0.13), transparent 62%), radial-gradient(800px 560px at 100% 0%, hsl(222 90% 58% / 0.12), transparent 60%), linear-gradient(180deg, hsl(var(--background)), hsl(var(--card)));
+}
+
+/* Barras de rolagem do tema, finas e escuras, em vez da barra branca do Windows (edição pessoal). */
+html[data-edition="personal"] * {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "lite-updater-desktop",
+  "description": "Somente Windows: procurar, baixar e instalar atualizações do canal oficial do Lite. O plugin recusa pacotes sem a assinatura da chave pública do Lite.",
+  "platforms": [
+    "windows"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "updater:default"
+  ]
+}

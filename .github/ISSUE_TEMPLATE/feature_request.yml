@@ -1,0 +1,49 @@
+name: Feature request / Sugerir um recurso
+description: An idea that would help students. / Uma ideia que ajudaria quem estuda.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Piteco Lite stays free, offline and private: no accounts, no ads, no tracking, no paid services. Ideas that respect that are very welcome.
+        / O Piteco Lite continua gratuito, offline e privado: sem contas, anúncios, rastreamento nem serviços pagos. Ideias que respeitam isso são muito bem-vindas.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve? / Que problema você quer resolver?
+      description: Describe the situation, not only the solution. / Descreva a situação, não só a solução.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Sua ideia
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you tried / Alternativas que você tentou
+    validations:
+      required: false
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Plataforma
+      options:
+        - Windows and Android / Windows e Android
+        - Windows only / Só Windows
+        - Android only / Só Android
+        - Documentation / Documentação
+    validations:
+      required: false
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principles / Princípios
+      options:
+        - label: It works offline, needs no account and sends no data. / Funciona offline, não pede conta e não envia dados.
+          required: true
+        - label: I would be willing to help build or test it. / Eu toparia ajudar a criar ou testar.
+          required: false

@@ -1,0 +1,56 @@
+/*
+ * The card text that can be selected for Reforço de Palavras. Only this text, only on touch screens: the browser's own
+ * long-press selection and its copy/share callout would fight the app's selection mode. Scrolling, zoom and selection
+ * everywhere else are untouched, and a mouse keeps normal text selection.
+ */
+.piteco-selectable-text {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .piteco-selectable-text {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/*
+ * A word in selection mode: a clear mark that hugs the word. The hit area is the whole line height (the lines touch),
+ * so the vertical padding stays small: a larger one would paint over the line above and below.
+ */
+.piteco-word-token {
+  border-radius: 0.3em;
+  padding: 0.06em 0.1em;
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.piteco-word-token:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.piteco-word-token[aria-pressed="true"] {
+  background-color: hsl(var(--primary) / 0.28);
+  box-shadow: inset 0 0 0 2px hsl(var(--primary));
+}
+
+@media (hover: hover) {
+  .piteco-word-token[aria-pressed="false"]:hover {
+    background-color: hsl(var(--primary) / 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piteco-word-token {
+    transition: none;
+  }
+}
+
+/* While the selection bar is open, the page has room below it, so the card text can sit above the bar. */
+html.piteco-word-bar-open body {
+  padding-bottom: var(--piteco-word-bar-height, 0px);
+}

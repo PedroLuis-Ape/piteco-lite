@@ -1,0 +1,62 @@
+@import "./space-ui-game.css";
+@import "./space-ui-semantic-emojis.css";
+@import "./space-ui-button-emojis.css";
+@import "./space-ui-button-emojis-nested.css";
+
+.space-ui .space-ui-header{min-height:4rem}
+.space-ui .space-ui-brand-title{font-size:1rem}
+.space-ui .space-ui-brand-subtitle{font-size:.68rem}
+.space-ui-app-frame{width:100%;min-width:0}
+.space-ui-content{min-width:0}
+
+@media(min-width:1024px){
+  .space-ui-app-frame{align-items:flex-start;gap:1.25rem;min-height:calc(100dvh - 4rem)}
+  .space-ui-content{min-height:calc(100dvh - 4rem)}
+  .space-ui .space-ui-tabbar{
+    position:sticky!important;
+    top:7rem!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    width:7rem;
+    height:calc(100dvh - 9rem);
+    max-height:calc(100dvh - 9rem);
+    flex:0 0 7rem;
+    align-self:flex-start;
+    margin:3rem 0 2rem 1.5rem;
+    border:1px solid hsl(var(--border))!important;
+    border-radius:1.35rem;
+    overflow:hidden;
+  }
+  .space-ui .space-ui-tabbar>div{
+    height:100%!important;
+    max-width:none!important;
+    flex-direction:column;
+    justify-content:flex-start;
+    gap:.45rem;
+    padding:.8rem .55rem!important;
+  }
+  .space-ui .space-ui-tabbar-indicator{display:none}
+  .space-ui .space-ui-tab{
+    width:100%;
+    min-width:0;
+    height:4.3rem;
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:.65rem;
+    padding-inline:.8rem;
+    border-radius:1rem;
+  }
+  .space-ui .space-ui-tab span{font-size:.72rem;white-space:nowrap}
+  .space-ui .space-ui-tab-active::after{inset:18% auto 18% -.1rem;width:.2rem;height:auto}
+  .space-ui .space-ui-main,.space-ui .space-ui-footer-wrap{padding-left:0!important}
+  .space-ui .space-ui-main>.min-h-screen>.max-w-[1600px]{max-width:1480px}
+  .space-ui .welcome-banner{min-height:13rem}
+  .space-ui .welcome-banner h2{font-size:clamp(2rem,3vw,3.15rem)}
+  .space-ui .welcome-banner p{font-size:1.08rem}
+}
+
+@media(min-width:1280px){
+  .space-ui-app-frame{gap:1.5rem}
+  .space-ui .space-ui-tabbar{width:8rem;flex-basis:8rem;margin-left:2rem}
+}

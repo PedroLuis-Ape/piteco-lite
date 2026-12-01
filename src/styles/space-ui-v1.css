@@ -1,0 +1,59 @@
+html[data-palette="claro"]{--background:216 100% 96%;--foreground:219 42% 19%;--card:0 0% 100%;--card-foreground:219 42% 19%;--popover:0 0% 100%;--popover-foreground:219 42% 19%;--primary:219 74% 52%;--primary-foreground:0 0% 100%;--primary-glow:219 74% 52%;--secondary:217 100% 93%;--secondary-foreground:219 42% 19%;--muted:216 75% 93%;--muted-foreground:219 18% 38%;--accent:42 100% 65%;--accent-foreground:219 42% 19%;--border:219 32% 80%;--input:219 42% 19%;--ring:219 74% 52%;--ink:219 42% 19%;--ink-shadow:219 42% 19%;--sun:42 100% 65%;--sun-soft:44 100% 82%;--leaf:142 63% 30%;--cap:4 70% 47%}
+html[data-palette="escuro"]{--background:221 42% 11%;--foreground:222 100% 97%;--card:221 38% 17%;--card-foreground:222 100% 97%;--popover:221 38% 17%;--popover-foreground:222 100% 97%;--primary:221 100% 72%;--primary-foreground:222 50% 10%;--primary-glow:221 100% 72%;--secondary:221 35% 25%;--secondary-foreground:222 100% 97%;--muted:221 34% 22%;--muted-foreground:221 30% 76%;--accent:42 100% 65%;--accent-foreground:222 50% 10%;--border:221 30% 30%;--input:221 35% 45%;--ring:221 100% 72%;--ink:221 40% 46%;--ink-shadow:224 50% 5%;--sun:42 100% 65%;--sun-soft:42 45% 26%;--leaf:142 60% 58%;--cap:4 92% 69%}
+html[data-palette="white"]{--background:220 33% 98%;--foreground:228 22% 14%;--card:0 0% 100%;--card-foreground:228 22% 14%;--popover:0 0% 100%;--popover-foreground:228 22% 14%;--primary:263 68% 56%;--primary-foreground:0 0% 100%;--primary-glow:278 74% 72%;--secondary:221 72% 57%;--secondary-foreground:0 0% 100%;--muted:225 26% 94%;--muted-foreground:228 12% 42%;--accent:278 62% 61%;--accent-foreground:0 0% 100%;--border:226 22% 86%;--input:226 24% 91%;--ring:263 68% 56%}
+html[data-palette="green"]{--background:150 30% 97%;--foreground:162 30% 13%;--card:0 0% 100%;--card-foreground:162 30% 13%;--popover:0 0% 100%;--popover-foreground:162 30% 13%;--primary:157 58% 34%;--primary-foreground:0 0% 100%;--primary-glow:160 56% 52%;--secondary:185 55% 40%;--secondary-foreground:0 0% 100%;--muted:151 24% 92%;--muted-foreground:160 18% 34%;--accent:181 48% 42%;--accent-foreground:0 0% 100%;--border:151 23% 82%;--input:151 22% 88%;--ring:157 58% 34%}
+html[data-palette="black"]{--background:222 20% 7%;--foreground:220 16% 95%;--card:222 17% 11%;--card-foreground:220 16% 95%;--popover:222 18% 9%;--popover-foreground:220 16% 95%;--primary:172 70% 50%;--primary-foreground:222 45% 8%;--primary-glow:174 72% 60%;--secondary:232 60% 55%;--secondary-foreground:0 0% 100%;--muted:222 14% 16%;--muted-foreground:220 12% 72%;--accent:38 92% 58%;--accent-foreground:30 45% 12%;--border:222 13% 22%;--input:222 13% 18%;--ring:172 70% 50%}
+html[data-palette="galaxy"]{--background:248 52% 6%;--foreground:258 33% 96%;--card:251 43% 10%;--card-foreground:258 33% 96%;--popover:250 42% 9%;--popover-foreground:258 33% 96%;--primary:267 92% 66%;--primary-foreground:0 0% 100%;--primary-glow:286 95% 70%;--secondary:224 88% 66%;--secondary-foreground:0 0% 100%;--muted:250 28% 17%;--muted-foreground:256 20% 72%;--accent:292 86% 64%;--accent-foreground:0 0% 100%;--border:267 52% 27%;--input:251 35% 15%;--ring:267 92% 66%}
+.space-ui{color:hsl(var(--foreground));background:hsl(var(--background));--radius:1rem}.space-ui-shell{position:relative;isolation:isolate;min-height:100vh;overflow-x:clip;background:var(--ape-page)!important}.space-ui-main{position:relative;z-index:1}.space-ui-main>.min-h-screen,.space-ui-main>.min-h-dvh,.space-ui-main>[class*="min-h-screen"]{background:transparent!important}
+.space-ui-header{position:relative;z-index:3;color:hsl(var(--foreground));background:hsl(var(--background)/.98)!important;border-color:hsl(var(--border))!important;box-shadow:0 8px 24px -22px hsl(0 0% 0%/.35)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.space-ui-brand{display:none;align-items:center;gap:.65rem;min-width:0}.space-ui-brand-copy{display:flex;min-width:0;flex-direction:column;line-height:1.05}.space-ui-brand-title{font-size:.9rem;font-weight:800;color:hsl(var(--foreground))}.space-ui-brand-subtitle{margin-top:.2rem;font-size:.62rem;color:hsl(var(--muted-foreground))}
+.space-ui .bg-card,.space-ui [class*="bg-card/"],.space-ui .card-premium,.space-ui .glass-panel,.space-ui .stat-tile,.space-ui .space-ui-list-card,.space-ui .space-ui-folder-card,.space-ui .space-ui-class-card,.space-ui .space-ui-class-row{color:hsl(var(--card-foreground))!important;background:var(--ape-surface)!important;background-image:none!important;border-color:hsl(var(--border))!important;box-shadow:var(--ape-shadow)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.space-ui .rounded-lg.border,.space-ui .rounded-xl.border,.space-ui .rounded-2xl.border,.space-ui [class*="border-border"]{border-color:hsl(var(--border))!important}.space-ui main h2,.space-ui main h3{letter-spacing:-.02em}.space-ui .text-muted-foreground,.space-ui [class*="text-muted-foreground"]{color:hsl(var(--muted-foreground))!important}
+.space-ui .icon-tile,.space-ui .space-ui-card-icon{color:hsl(var(--primary))!important;background:hsl(var(--primary)/.1)!important;background-image:none!important;border:1px solid hsl(var(--primary)/.2)!important;box-shadow:none!important}
+.space-ui button,.space-ui [role="button"]{transition:transform 140ms ease,border-color 140ms ease,background-color 140ms ease,box-shadow 140ms ease}.space-ui button:not(:disabled):active,.space-ui [role="button"]:not([aria-disabled="true"]):active{transform:translateY(1px) scale(.99)}.space-ui .bg-primary,.space-ui .btn-premium{color:hsl(var(--primary-foreground))!important;background:var(--ape-button)!important;background-image:var(--ape-button)!important;border-color:transparent!important;box-shadow:0 12px 28px -18px hsl(var(--primary)/.65)!important}
+.space-ui input,.space-ui textarea,.space-ui [role="combobox"]{color:hsl(var(--foreground))!important;background:hsl(var(--input))!important;border-color:hsl(var(--border))!important;box-shadow:none!important}.space-ui input:focus,.space-ui textarea:focus,.space-ui [role="combobox"]:focus{border-color:hsl(var(--ring))!important;box-shadow:0 0 0 3px hsl(var(--ring)/.14)!important}
+html[data-palette] [role="dialog"],html[data-palette] [role="menu"],html[data-palette] [data-radix-popper-content-wrapper]>div{color:hsl(var(--popover-foreground))!important;background:hsl(var(--popover))!important;background-image:none!important;border-color:hsl(var(--border))!important;box-shadow:0 24px 64px -30px hsl(0 0% 0%/.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.space-ui [role="progressbar"]{overflow:hidden;background:hsl(var(--muted))!important;box-shadow:inset 0 1px 3px hsl(0 0% 0%/.12)!important}.space-ui [role="progressbar"]>div{background:var(--ape-button)!important;background-image:var(--ape-button)!important;box-shadow:none!important}
+.space-ui .flip-card-front>*,.space-ui .flip-card-back>*{color:hsl(var(--card-foreground))!important;background:var(--ape-surface)!important;background-image:none!important;border-color:hsl(var(--border))!important;box-shadow:var(--ape-shadow)!important}
+@media(max-width:767px),(update:slow){.space-ui button,.space-ui [role="button"]{transition-duration:90ms!important}.space-ui-header,.space-ui .bg-card,.space-ui .stat-tile,.space-ui .card-premium,.space-ui .glass-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+/*
+ * Camada DERIVADA por paleta (--ape-*).
+ *
+ * Causa-raiz do bug visual: o refactor de identidade (fonte unica de tokens)
+ * removeu estas variaveis de space-layouts.css, mas as regras abaixo continuaram
+ * usando var(--ape-surface)/var(--ape-button)/var(--ape-page). Variavel
+ * inexistente => declaracao invalida => background transparente, sem sombra:
+ * botoes primarios e cards desapareciam.
+ *
+ * Agora sao DERIVADAS dos tokens canonicos, entao valem para as 4 paletas
+ * automaticamente e nao podem divergir da identidade.
+ */
+html[data-palette]{
+  --ape-page:linear-gradient(180deg,hsl(var(--background)),hsl(var(--card)));
+  --ape-surface:hsl(var(--card));
+  --ape-soft:hsl(var(--muted));
+  --ape-muted:hsl(var(--muted));
+  --ape-disabled:hsl(var(--muted));
+  --ape-nav:hsl(var(--card));
+  --ape-nav-text:hsl(var(--muted-foreground));
+  --ape-nav-active:hsl(var(--primary)/.14);
+  --ape-banner:linear-gradient(135deg,hsl(var(--card)),hsl(var(--muted)));
+  /* Gradiente chapado na cor primaria: garante o contraste ja projetado em
+     --primary-foreground, em vez de clarear o fundo e comer o contraste. */
+  --ape-button:linear-gradient(135deg,hsl(var(--primary)),hsl(var(--primary)));
+  --ape-shadow:0 18px 44px -32px hsl(var(--primary)/.35)
+}
+/*
+ * Semânticos por BASE (light/dark).
+ *
+ * `:root` trazia pares antigos que reprovam em AA quando usados como fundo com
+ * texto branco (medido: destructive 0 70% 60% + branco = 3.82:1) ou como texto
+ * sobre card claro. Estes valores servem aos DOIS papéis (texto e fundo) e sao
+ * resolvidos pela classe de base que applyPalette ja aplica no <html>.
+ */
+html[data-palette].light{--destructive:0 72% 45%;--destructive-foreground:0 0% 100%;--success:152 62% 28%;--success-foreground:0 0% 100%;--warning:32 90% 35%;--warning-foreground:0 0% 100%}
+html[data-palette].dark{--destructive:0 72% 47%;--destructive-foreground:0 0% 100%;--success:152 62% 45%;--success-foreground:0 0% 100%;--warning:38 92% 58%;--warning-foreground:30 45% 12%}
+html[data-palette="claro"].light{--destructive:4 70% 46%;--destructive-foreground:0 0% 100%;--success:142 63% 28%;--success-foreground:0 0% 100%;--warning:32 92% 32%;--warning-foreground:0 0% 100%}
+html[data-palette="escuro"].dark{--destructive:4 92% 70%;--destructive-foreground:6 58% 10%;--success:142 60% 58%;--success-foreground:139 70% 8%;--warning:45 96% 60%;--warning-foreground:45 75% 9%}
+/* "Álbum de adesivos" (16/11/2026): solid pastel stickers in the mascot's colours, the same in both palettes, always
+   with --sticker-ink text and contour (AA on every one: src/lib/__tests__/paletteContrast.contract.test.ts). */
+html[data-palette="claro"],html[data-palette="escuro"]{--sticker-ink:219 42% 19%;--st-sun:42 100% 68%;--st-sky:199 88% 74%;--st-leaf:142 52% 66%;--st-cap:6 90% 78%;--st-blue:221 100% 80%;--st-tangerine:30 100% 70%}

@@ -1,0 +1,120 @@
+/* Original glass-and-glitter treatment, isolated to Galaxy. */
+html[data-palette="galaxy"] .space-ui-main {
+  isolation:isolate;
+  background:transparent!important;
+}
+
+html[data-palette="galaxy"] .space-ui-main>div,
+html[data-palette="galaxy"] .space-ui-main>[class*="min-h-"],
+html[data-palette="galaxy"] .space-ui-main>div>[class*="min-h-"] {
+  background-color:transparent!important;
+  background-image:none!important;
+}
+
+html[data-palette="galaxy"] .space-ui-main::after {
+  content:"";
+  position:fixed;
+  inset:4rem 0 4.5rem;
+  z-index:20;
+  pointer-events:none;
+  opacity:.12;
+  mix-blend-mode:screen;
+  background-image:
+    radial-gradient(circle at 8% 18%,hsl(0 0% 100%/.92) 0 1px,transparent 2px),
+    radial-gradient(circle at 26% 72%,hsl(280 100% 91%/.82) 0 1px,transparent 2px),
+    radial-gradient(circle at 47% 32%,hsl(222 100% 92%/.78) 0 1px,transparent 2px),
+    radial-gradient(circle at 68% 78%,hsl(0 0% 100%/.84) 0 1px,transparent 2px),
+    radial-gradient(circle at 89% 24%,hsl(292 100% 91%/.82) 0 1px,transparent 2px);
+  background-size:360px 360px,440px 440px,520px 520px,610px 610px,470px 470px;
+  animation:glitter-pulse 5s ease-in-out infinite alternate;
+}
+
+html[data-palette="galaxy"] .space-ui .bg-card,
+html[data-palette="galaxy"] .space-ui main .rounded-lg.border,
+html[data-palette="galaxy"] .space-ui main .rounded-xl.border,
+html[data-palette="galaxy"] .space-ui main .rounded-2xl.border,
+html[data-palette="galaxy"] .space-ui .stat-tile,
+html[data-palette="galaxy"] .space-ui .card-premium,
+html[data-palette="galaxy"] .space-ui .glass-panel,
+html[data-palette="galaxy"] .space-ui .space-ui-list-card,
+html[data-palette="galaxy"] .space-ui .space-ui-folder-card,
+html[data-palette="galaxy"] .space-ui .space-ui-class-card,
+html[data-palette="galaxy"] .space-ui .space-ui-class-row {
+  background:
+    radial-gradient(circle at 14% 22%,hsl(0 0% 100%/.24) 0 .8px,transparent 1.8px),
+    radial-gradient(circle at 78% 18%,hsl(var(--primary-glow)/.22) 0 .9px,transparent 2px),
+    radial-gradient(circle at 62% 76%,hsl(var(--secondary)/.18) 0 .8px,transparent 1.8px),
+    linear-gradient(145deg,hsl(251 46% 13%/.58),hsl(248 48% 8%/.66))!important;
+  background-size:180px 180px,250px 250px,310px 310px,100% 100%!important;
+  border-color:hsl(var(--primary)/.3)!important;
+  backdrop-filter:blur(12px) saturate(124%);
+  -webkit-backdrop-filter:blur(12px) saturate(124%);
+}
+
+/*
+ * Buttons keep the glitter through their surface/background and never through
+ * ::before/::after. Those pseudo-elements are used by semantic UI elsewhere;
+ * taking them over can erase the layout gear and card-status identities.
+ */
+html[data-palette="galaxy"] .space-ui main button:not([role="switch"]),
+html[data-palette="galaxy"] .space-ui .study-tools-floating-trigger {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+
+/* The dashboard must contain only the equipped profile avatar. */
+html[data-palette="galaxy"] .space-ui .welcome-banner::after,
+.space-ui-home-route .welcome-banner::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-image:none!important;
+}
+
+html[data-palette="galaxy"] .space-ui .welcome-banner {
+  min-height:auto!important;
+  background:
+    radial-gradient(circle at 14% 22%,hsl(0 0% 100%/.22) 0 .8px,transparent 1.8px),
+    radial-gradient(circle at 78% 18%,hsl(var(--primary-glow)/.2) 0 .9px,transparent 2px),
+    linear-gradient(145deg,hsl(251 46% 13%/.56),hsl(248 48% 8%/.64))!important;
+}
+
+/* Critical controls are real elements and must always sit above visual paint. */
+html[data-palette="galaxy"] .space-ui .welcome-banner button,
+html[data-palette="galaxy"] .space-ui .study-tools-inline-button,
+html[data-palette="galaxy"] .space-ui .study-tools-floating-trigger {
+  position:relative;
+  z-index:2;
+}
+
+html[data-palette="galaxy"] .space-ui .welcome-banner button > svg,
+html[data-palette="galaxy"] .space-ui .study-tools-inline-button > svg,
+html[data-palette="galaxy"] .space-ui .study-tools-floating-trigger > svg {
+  display:inline-flex!important;
+  opacity:1!important;
+  visibility:visible!important;
+  position:relative;
+  z-index:3;
+}
+
+@keyframes glitter-pulse { from{opacity:.08} to{opacity:.16} }
+
+@media(max-width:767px),(update:slow) {
+  html[data-palette="galaxy"] .space-ui-main::after {
+    opacity:.1;
+    inset:3.5rem 0 4.25rem;
+    animation:none!important;
+  }
+  html[data-palette="galaxy"] .space-ui .bg-card,
+  html[data-palette="galaxy"] .space-ui main .rounded-lg.border,
+  html[data-palette="galaxy"] .space-ui main .rounded-xl.border,
+  html[data-palette="galaxy"] .space-ui main .rounded-2xl.border {
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html[data-palette="galaxy"] .space-ui-main::after { animation:none!important; }
+}

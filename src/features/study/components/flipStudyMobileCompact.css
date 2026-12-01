@@ -1,0 +1,123 @@
+/*
+ * The size and the line breaks of a card's text belong to FitText alone (measured, whole words), and the card's height
+ * to FlipStudyView (it follows the phone's height). Rules here that set them fought FitText: overflow-wrap:anywhere
+ * split "presumed" in two after FitText had measured it whole, and a fixed 14rem took the room tall phones have.
+ */
+@media (max-width: 640px) {
+  .flip-study-mobile-compact {
+    gap: 0.5rem;
+  }
+
+  .flip-study-mobile-compact .flip-autoplay-controls {
+    border-radius: 0.75rem;
+    padding: 0.45rem;
+  }
+
+  .flip-study-mobile-compact .flip-autoplay-controls button {
+    min-height: 2.15rem;
+  }
+
+  .flip-study-mobile-compact .flip-autoplay-controls [data-autoplay-side-options] {
+    gap: 0.3rem;
+  }
+
+  /* The deck is narrower than the screen on a phone (about 276 px at 360): arrow, "Em sequência" and "Concluir"
+     only fit side by side with small gaps. */
+  .flip-study-mobile-compact .flip-navigation-buttons {
+    gap: 0.25rem;
+    margin-top: -0.1rem;
+  }
+
+  /* Only the two arrows are squared; "Tocar em sequência" and "Concluir" keep the width of their label. */
+  .flip-study-mobile-compact .flip-navigation-buttons .flip-nav-arrow {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    width: 2.25rem;
+  }
+
+  .flip-study-mobile-compact .flip-action-buttons {
+    gap: 0.5rem;
+  }
+
+  .flip-study-mobile-compact .flip-action-buttons button {
+    min-height: 2.35rem;
+    padding-inline: 0.75rem;
+  }
+
+  /* Topo da tela de estudo: menos respiro vertical no mobile. */
+  .study-page.container > .mb-4.space-y-3,
+  .study-page.container > .sm\:mb-6.space-y-3 {
+    margin-bottom: 0.5rem !important;
+    gap: 0.45rem !important;
+  }
+
+  .study-page.container .space-y-2 {
+    gap: 0.25rem !important;
+  }
+
+  .study-page.container .flex.sm\:hidden.justify-center.gap-6.text-sm.py-2 {
+    padding-block: 0.25rem !important;
+  }
+
+  /* Compacta o aviso de camadas acima do card. Só ele: uma regra por pedaços de classe ("border-primary/30",
+     "bg-primary/5") pegava também os cartões de lista, que têm essas classes no hover, e no celular sumia com os
+     textos dos botões e empurrava o botão de ações para fora da tela. Este arquivo vale para o app inteiro depois
+     do primeiro estudo, então tudo aqui fica preso às classes da tela de estudo. */
+  .study-layers-notice {
+    align-items: center !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 0.35rem !important;
+    justify-content: flex-start !important;
+    margin-bottom: 0.45rem !important;
+    overflow: hidden !important;
+    padding: 0.3rem 0.45rem !important;
+    width: 100% !important;
+  }
+
+  .study-layers-notice > svg {
+    height: 0.85rem !important;
+    min-width: 0.85rem !important;
+    width: 0.85rem !important;
+  }
+
+  .study-layers-notice > span {
+    flex: 1 1 auto !important;
+    font-size: 0.72rem !important;
+    line-height: 1rem !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .study-layers-notice > div {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    gap: 0.15rem !important;
+    margin-left: 0 !important;
+  }
+
+  .study-layers-notice button {
+    border-radius: 999px !important;
+    font-size: 0 !important;
+    gap: 0 !important;
+    height: 1.85rem !important;
+    min-height: 1.85rem !important;
+    min-width: 1.85rem !important;
+    padding: 0 !important;
+    width: 1.85rem !important;
+  }
+
+  .study-layers-notice button svg {
+    height: 0.95rem !important;
+    margin: 0 !important;
+    width: 0.95rem !important;
+  }
+
+  /* Se houver textos auxiliares do modo estudo, eles somem no mobile. */
+  .flip-study-mobile-compact > p.text-center.text-xs.text-muted-foreground {
+    display: none !important;
+  }
+}

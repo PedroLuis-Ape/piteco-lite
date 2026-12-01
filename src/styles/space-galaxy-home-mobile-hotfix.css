@@ -1,0 +1,135 @@
+/* Galaxy may change paint, never mobile geometry. */
+@media (max-width: 767px), (update: slow) {
+  html[data-palette="galaxy"],
+  html[data-palette="galaxy"] body,
+  html[data-palette="galaxy"] #root {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  html[data-palette="galaxy"] .space-ui-shell {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    transform: none !important;
+    filter: none !important;
+    contain: none !important;
+    isolation: auto !important;
+  }
+
+  html[data-palette="galaxy"] .space-ui-app-frame {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  html[data-palette="galaxy"] .space-ui-content,
+  html[data-palette="galaxy"] .space-ui-main,
+  html[data-palette="galaxy"] .space-ui-footer-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+    filter: none !important;
+    contain: none !important;
+  }
+
+  html[data-palette="galaxy"] .space-ui-tabbar {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    z-index: 50 !important;
+  }
+
+  html[data-palette="galaxy"] .space-ui-tabbar > div,
+  html[data-palette="galaxy"] .space-ui-main > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  html[data-palette="galaxy"] .space-galaxy-effects,
+  html[data-palette="galaxy"] .space-ui-shell::before,
+  html[data-palette="galaxy"] .space-ui-shell::after,
+  html[data-palette="galaxy"] .space-ui-main::before,
+  html[data-palette="galaxy"] .space-ui-main::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
+  }
+
+  html[data-palette="galaxy"] .space-ui .bg-card,
+  html[data-palette="galaxy"] .space-ui [class*="bg-card/"],
+  html[data-palette="galaxy"] .space-ui .welcome-banner,
+  html[data-palette="galaxy"] .space-ui .stat-tile,
+  html[data-palette="galaxy"] .space-ui .card-premium,
+  html[data-palette="galaxy"] .space-ui .glass-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    mix-blend-mode: normal !important;
+  }
+
+  /*
+   * Keep button pseudo-elements intact. They carry the emoji replacements used
+   * by important controls such as layout settings, favorites, red list and
+   * special cards. Removing them while the native SVG is hidden creates blank
+   * buttons and can trap the user inside the Galaxy layout.
+   */
+
+  html[data-palette="galaxy"] .space-ui-version-badge {
+    display: none !important;
+  }
+}
+
+/* Auth install button: the route is wrapped by transition and error-boundary
+   containers, so this must not depend on Auth being a direct child of
+   .space-ui-main. Keep the complete login in one vertical mobile column. */
+@media (max-width: 767px) {
+  .space-ui-main main.min-h-screen.flex.items-center.justify-center {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 1rem !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-top: max(1rem, env(safe-area-inset-top)) !important;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  .space-ui-main main.min-h-screen.flex.items-center.justify-center > button.fixed.top-4.right-4 {
+    position: static !important;
+    inset: auto !important;
+    order: 0;
+    width: 100% !important;
+    max-width: 28rem !important;
+    min-height: 48px;
+    margin: 0 auto !important;
+    flex: 0 0 auto;
+  }
+
+  .space-ui-main main.min-h-screen.flex.items-center.justify-center > div.w-full.max-w-md {
+    order: 1;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 28rem !important;
+    margin-inline: auto !important;
+    flex: 0 0 auto;
+  }
+
+  .space-ui-main main.min-h-screen.flex.items-center.justify-center > img.fixed.bottom-0 {
+    display: none !important;
+  }
+}

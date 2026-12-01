@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "note": "Os três formatos oficiais de imagem do Piteco. Fonte única para a interface, o MCP, o Knowledge Pack e os importadores. Imagens com outras proporções continuam aceitas e nunca são cortadas nem deformadas.",
+  "tolerance": 0.06,
+  "formats": [
+    {
+      "id": "square",
+      "ratio": "1:1",
+      "width": 1024,
+      "height": 1024,
+      "label": "Quadrado",
+      "purpose": "Imagem individual de um flashcard de vocabulário: animais, frutas, vegetais, objetos e conceitos visuais.",
+      "uses": ["vocabulary", "animal", "fruit", "vegetable", "object", "visual_concept"],
+      "scopes": ["card"]
+    },
+    {
+      "id": "standard",
+      "ratio": "4:3",
+      "width": 1600,
+      "height": 1200,
+      "label": "Retangular",
+      "purpose": "Infográficos pedagógicos, regras gramaticais, fórmulas, explicações estruturais e a imagem global de uma lista.",
+      "uses": ["infographic", "grammar_rule", "formula", "structure", "list_image"],
+      "scopes": ["list", "rule", "explanation"]
+    },
+    {
+      "id": "wide",
+      "ratio": "16:9",
+      "width": 1600,
+      "height": 900,
+      "label": "Panorâmico",
+      "purpose": "Contextualização de frases: situações, acontecimentos, ambientes e cenários.",
+      "uses": ["sentence", "situation", "event", "environment", "scene"],
+      "scopes": ["card"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+@import "./space-layouts.css";
+html:has(.space-ui-shell) body{background-image:none!important;background-attachment:scroll!important}.space-ui .interactive-card{will-change:auto!important}
+@media(hover:hover) and (pointer:fine){.space-ui .interactive-card:hover{will-change:transform}}
+html:not([data-perf-backdrop]) .space-ui .bg-card,html:not([data-perf-backdrop]) .space-ui .stat-tile,html:not([data-perf-backdrop]) .space-ui .card-premium,html:not([data-perf-backdrop]) .space-ui .glass-panel,html[data-perf-no-decor] .space-ui .bg-card,html[data-perf-no-decor] .space-ui .stat-tile,html[data-perf-no-decor] .space-ui .card-premium,html[data-perf-no-decor] .space-ui .glass-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-perf-no-anim] .space-galaxy-arm,html[data-perf-no-anim] .space-twinkle-star,html[data-perf-no-anim] .space-shooting-star{animation:none!important}
+@media(max-width:767px),(update:slow){.space-ui .space-ui-header,.space-ui .space-ui-tabbar,.space-ui .bg-card,.space-ui .stat-tile,.space-ui .card-premium,.space-ui .glass-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* Super Importer: keep the wizard action bar above every decorative or shell layer. */
+.space-ui-main .min-h-screen>.fixed.inset-x-0.bottom-0.z-30{
+  z-index:1000!important;
+  pointer-events:auto!important;
+  isolation:isolate;
+  transform:translateZ(0);
+}
+.space-ui-main .min-h-screen>.fixed.inset-x-0.bottom-0.z-30 button{
+  position:relative;
+  z-index:1;
+  pointer-events:auto!important;
+  touch-action:manipulation;
+}

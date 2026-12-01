@@ -1,0 +1,39 @@
+/* Static Galaxy containment.
+   Applies to mobile, reduced-motion, data-saver and limited-device tiers.
+   The moving comet and off-screen transforms must never expand the viewport. */
+
+html[data-palette="galaxy"][data-galaxy-motion="static"],
+html[data-palette="galaxy"][data-galaxy-motion="static"] body,
+html[data-palette="galaxy"][data-galaxy-motion="static"] #root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+html[data-palette="galaxy"][data-galaxy-motion="static"] .space-galaxy-effects {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  contain: paint;
+  transform: none;
+}
+
+html[data-palette="galaxy"][data-galaxy-motion="static"] .space-galaxy-arm {
+  animation: none !important;
+  transform: none !important;
+}
+
+html[data-palette="galaxy"][data-galaxy-motion="static"] .space-twinkle-star {
+  animation: none !important;
+  transform: none !important;
+}
+
+html[data-palette="galaxy"][data-galaxy-motion="static"] .space-shooting-star {
+  display: none !important;
+  animation: none !important;
+  transform: none !important;
+}

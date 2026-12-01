@@ -1,0 +1,85 @@
+# Official Windows build, started by the maintainer for a version tag. It runs only in the protected "release"
+# environment (required reviewer), so forks and pull requests can never reach the signing key.
+#
+# What it proves: the installer was built by GitHub from this exact commit (build provenance attestation), with the
+# voice files checked against their pinned SHA-256, and signed for the in-app updater.
+# The Android APK is built and signed by the maintainer on a local machine (docs/BUILDING.md), with the same hashes
+# published in SHA256SUMS.txt.
+name: Release (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (must match src-tauri/tauri.conf.json), e.g. 1.0.1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Version matches the config
+        shell: pwsh
+        run: |
+          $config = Get-Content -Raw src-tauri/tauri.conf.json | ConvertFrom-Json
+          if ($config.version -ne '${{ inputs.version }}') { throw "tauri.conf.json has $($config.version)" }
+      - name: Install (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Tests
+        run: npm test
+      - name: Download the Supertonic 3 voice (pinned revision, every file checked by SHA-256)
+        shell: pwsh
+        run: |
+          $ref = Get-Content -Raw scripts/windows-qa/supertonic-reference.json | ConvertFrom-Json
+          $dir = Join-Path $env:RUNNER_TEMP 'supertonic-3'
+          foreach ($file in $ref.files) {
+            $target = Join-Path $dir $file.path
+            New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+            Invoke-WebRequest -Uri "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/$($ref.revision)/$($file.path)" -OutFile $target
+            $hash = (Get-FileHash -Algorithm SHA256 $target).Hash.ToLowerInvariant()
+            if ($hash -ne $file.sha256) { throw "SHA-256 mismatch for $($file.path)" }
+          }
+          "PITECO_TTS_MODEL_DIR=$dir" >> $env:GITHUB_ENV
+      - name: Build and sign for the updater
+        shell: pwsh
+        env:
+          PITECO_TTS_REQUIRED: "1"
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          PITECO_PRIVATE_MARKERS: ${{ secrets.PITECO_PRIVATE_MARKERS }}
+        run: |
+          $pub = Join-Path $env:RUNNER_TEMP 'updater.pub'
+          Set-Content -Path $pub -Value '${{ vars.PITECO_LITE_UPDATER_PUBKEY }}' -NoNewline
+          $env:PITECO_LITE_UPDATER_PUBKEY_FILE = $pub
+          node scripts/lite/tauri-lite.mjs build
+      - name: Collect, hash and write latest.json
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'release'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis -Filter "*_${{ inputs.version }}_x64-setup.exe" | Select-Object -First 1
+          Copy-Item $setup.FullName (Join-Path $out "Piteco-Lite_${{ inputs.version }}_x64-setup.exe")
+          Copy-Item "$($setup.FullName).sig" (Join-Path $out "Piteco-Lite_${{ inputs.version }}_x64-setup.exe.sig")
+          node scripts/lite/make-release-manifest.mjs --dir $out --version ${{ inputs.version }}
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ runner.temp }}/release/Piteco-Lite_*_x64-setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piteco-lite-windows-${{ inputs.version }}
+          path: ${{ runner.temp }}/release

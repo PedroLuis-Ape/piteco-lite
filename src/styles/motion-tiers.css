@@ -1,0 +1,234 @@
+/*
+ * Motion by level (Configurações › Desempenho). PerformanceContext sets html[data-motion]:
+ *   rich = Alto (PC): screens enter in sequence, dialogs open with weight, the end of a round celebrates.
+ *   standard = Equilibrado: the quick, quiet motion the app always had.
+ *   minimal = Leve (phone): html[data-perf-no-anim] also zeroes every transition and animation (index.css), so
+ *   nothing here runs; the hand-made animations read the level in src/lib/motionTier.ts.
+ * The system "reduce motion" setting makes the level minimal.
+ * Nothing starts hidden: every entrance fills backwards only, so a skipped animation leaves the content in place.
+ */
+
+/* ── Motion tokens: the only durations and curves the app uses (JS mirror: src/lib/motionTokens.ts) ── */
+:root {
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* A soft spring (about 5% overshoot), as a linear() curve: lifts, pop-ups, toggles. */
+  --motion-spring: linear(0, 0.06 3%, 0.22 7%, 0.55 14%, 0.82 22%, 0.97 30%, 1.04 38%, 1.05 44%, 1.03 54%, 1.005 66%, 0.998 78%, 1);
+  --motion-dur-instant: 90ms;
+  --motion-dur-fast: 150ms;
+  --motion-dur-base: 220ms;
+  --motion-dur-slow: 340ms;
+  --motion-dur-emphasis: 480ms;
+  --motion-stagger: 40ms;
+}
+
+/* ── Motion avançado (rich, desktop only): the theme's hover lift and press get the spring ──
+ * Pressing stays quick (a click must feel immediate); only the release and the hover breathe. Nothing here delays a
+ * click: transitions run on transform and box-shadow only. */
+html[data-motion="rich"]:not([data-perf-no-hover])[data-calm] :is(.space-ui-folder-card, .space-ui-list-card, .ape-interactive-card) {
+  transition: transform var(--motion-dur-slow) var(--motion-spring), box-shadow var(--motion-dur-base) var(--motion-ease-out);
+}
+html[data-motion="rich"][data-calm] :is(.space-ui-folder-card, .space-ui-list-card, .ape-interactive-card):active,
+html[data-motion="rich"][data-calm] [data-btn]:active {
+  transition-duration: var(--motion-dur-instant);
+}
+html[data-motion="rich"]:not([data-perf-no-hover])[data-calm] [data-btn] {
+  transition: transform var(--motion-dur-base) var(--motion-spring), box-shadow var(--motion-dur-fast) var(--motion-ease-out), background-color var(--motion-dur-fast) ease, color var(--motion-dur-fast) ease;
+}
+/* The icon tile of a card leans in under the mouse: a small sign of what will open. */
+html[data-motion="rich"]:not([data-perf-no-hover]) :is(.space-ui-folder-card, .space-ui-list-card, .ape-interactive-card) :is(.icon-tile, [data-sticker-icon]) {
+  transition: transform var(--motion-dur-slow) var(--motion-spring);
+}
+html[data-motion="rich"]:not([data-perf-no-hover]) :is(.space-ui-folder-card, .space-ui-list-card, .ape-interactive-card):hover :is(.icon-tile, [data-sticker-icon]) {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+/* ── Pop-ups: menus, selects, popovers and tooltips open with the spring from where they come ── */
+html[data-motion="rich"] [data-radix-popper-content-wrapper] > [data-state="open"],
+html[data-motion="rich"] [data-radix-popper-content-wrapper] > [data-state="delayed-open"] {
+  animation-duration: var(--motion-dur-base);
+  animation-timing-function: var(--motion-spring);
+}
+html[data-motion="rich"] [data-radix-popper-content-wrapper] > [data-state="closed"] {
+  animation-duration: var(--motion-dur-fast);
+  animation-timing-function: var(--motion-ease-exit);
+}
+
+/* ── Expanding and collapsing sections, progress, toggles ── */
+html[data-motion="rich"] [data-state].animate-accordion-down,
+html[data-motion="rich"] [data-state].animate-accordion-up {
+  animation-duration: var(--motion-dur-slow);
+  animation-timing-function: var(--motion-ease-out);
+}
+html[data-motion="rich"] [role="progressbar"] > * {
+  transition: transform var(--motion-dur-emphasis) var(--motion-ease-out), width var(--motion-dur-emphasis) var(--motion-ease-out);
+}
+html[data-motion="rich"] [role="switch"] > span {
+  transition: transform var(--motion-dur-base) var(--motion-spring);
+}
+
+/* ── The side bar collapses and opens with one smooth width change ── */
+html[data-motion="rich"] [data-personal-sidenav] {
+  transition: width var(--motion-dur-slow) var(--motion-ease-in-out);
+}
+
+/* ── Grids that rearrange (order, view, favourites): the cards glide to their new place (View Transitions, see
+ * lib/motionLayout.ts). Only the changed grid moves; the rest of the page cross-fades quickly. ── */
+::view-transition-group(*) {
+  animation-duration: var(--motion-dur-slow);
+  animation-timing-function: var(--motion-spring);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-dur-fast);
+}
+
+@keyframes motion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motion-rise-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Alto: screens ──────────────────────────────────────────────────────────
+ * The page itself only fades: a transform on it would make it the frame of the fixed bars inside (the study footer).
+ * The cards on it rise in sequence, capped so the last one is in place within half a second. */
+html[data-motion="rich"] .page-transition {
+  animation: motion-fade-in 280ms var(--motion-ease-out) backwards;
+}
+
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card),
+html[data-motion="rich"] .page-transition .grid-adaptive > *,
+html[data-motion="rich"] .page-transition [data-motion-stagger] > * {
+  --motion-i: 0;
+  animation: motion-rise-in 460ms var(--motion-ease-out) backwards;
+  animation-delay: calc(60ms + var(--motion-i) * 40ms);
+}
+
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(2) { --motion-i: 1; }
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(3) { --motion-i: 2; }
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(4) { --motion-i: 3; }
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(5) { --motion-i: 4; }
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(6) { --motion-i: 5; }
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(7) { --motion-i: 6; }
+html[data-motion="rich"] .page-transition :is(.space-ui-folder-card, .space-ui-list-card, [data-motion-stagger] > *, .grid-adaptive > *):nth-child(n + 8) { --motion-i: 7; }
+
+/* ── Alto: dialogs and sheets open with a confident deceleration, and close quickly ── */
+html[data-motion="rich"] :is([role="dialog"], [role="alertdialog"])[data-state="open"] {
+  animation-duration: 340ms;
+  animation-timing-function: var(--motion-ease-out);
+}
+
+html[data-motion="rich"] :is([role="dialog"], [role="alertdialog"])[data-state="closed"] {
+  animation-duration: 160ms;
+}
+
+/* ── Alto: right and wrong answers are felt, not only seen ── */
+html[data-motion="rich"] .ape-feedback-success:not([role="dialog"]) {
+  animation-name: motion-answer-right;
+  animation-duration: 520ms;
+  animation-timing-function: var(--motion-ease-out);
+}
+
+html[data-motion="rich"] .ape-feedback-error:not([role="dialog"]) {
+  animation-name: motion-answer-wrong;
+  animation-duration: 380ms;
+  animation-timing-function: ease-out;
+}
+
+@keyframes motion-answer-right {
+  0% { box-shadow: 0 0 0 0 hsl(var(--success, var(--primary)) / 0.34); }
+  100% { box-shadow: 0 0 0 14px hsl(var(--success, var(--primary)) / 0); }
+}
+
+@keyframes motion-answer-wrong {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ── The end of a round: the trophy and the numbers (.ape-celebrate, .ape-celebrate-stats) ──
+ * Alto: the trophy springs in, a ring of the mascot's colors bursts around it, the numbers follow one by one.
+ * Equilibrado: the trophy pops in once. Leve: still. */
+.ape-celebrate {
+  position: relative;
+}
+
+html[data-motion="rich"] .ape-celebrate {
+  animation: motion-trophy-in 720ms var(--motion-ease-out) 80ms backwards;
+}
+
+html[data-motion="rich"] .ape-celebrate::after {
+  position: absolute;
+  inset: -18px;
+  content: "";
+  pointer-events: none;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 2%, hsl(var(--st-sun, 42 100% 68%)) 0 4px, transparent 5px),
+    radial-gradient(circle at 88% 18%, hsl(var(--st-sky, 199 88% 74%)) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 98% 56%, hsl(var(--st-leaf, 142 52% 66%)) 0 4px, transparent 5px),
+    radial-gradient(circle at 80% 92%, hsl(var(--st-cap, 6 90% 78%)) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 40% 99%, hsl(var(--st-tangerine, 30 100% 70%)) 0 4px, transparent 5px),
+    radial-gradient(circle at 8% 74%, hsl(var(--st-blue, 221 100% 80%)) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 4% 30%, hsl(var(--st-sun, 42 100% 68%)) 0 3px, transparent 4px),
+    radial-gradient(circle at 22% 6%, hsl(var(--st-leaf, 142 52% 66%)) 0 3px, transparent 4px);
+  animation: motion-trophy-burst 900ms var(--motion-ease-out) 240ms both;
+}
+
+html[data-motion="standard"] .ape-celebrate {
+  animation: motion-trophy-pop 280ms var(--motion-ease-out) backwards;
+}
+
+html[data-motion="rich"] .ape-celebrate-stats > * {
+  --motion-i: 0;
+  animation: motion-rise-in 420ms var(--motion-ease-out) backwards;
+  animation-delay: calc(320ms + var(--motion-i) * 70ms);
+}
+
+html[data-motion="rich"] .ape-celebrate-stats > :nth-child(2) { --motion-i: 1; }
+html[data-motion="rich"] .ape-celebrate-stats > :nth-child(3) { --motion-i: 2; }
+html[data-motion="rich"] .ape-celebrate-stats > :nth-child(4) { --motion-i: 3; }
+html[data-motion="rich"] .ape-celebrate-stats > :nth-child(n + 5) { --motion-i: 4; }
+
+@keyframes motion-trophy-in {
+  0% { opacity: 0; transform: scale(0.45) rotate(-16deg); }
+  55% { opacity: 1; transform: scale(1.1) rotate(5deg); }
+  80% { transform: scale(0.97) rotate(-1.5deg); }
+  100% { transform: none; }
+}
+
+@keyframes motion-trophy-pop {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-trophy-burst {
+  0% { opacity: 0; transform: scale(0.55) rotate(0deg); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.3) rotate(24deg); }
+}
+
+/* Leve and the system setting: whatever reached here still never moves. */
+html[data-motion="minimal"] .ape-celebrate,
+html[data-motion="minimal"] .ape-celebrate::after,
+html[data-motion="minimal"] .ape-celebrate-stats > * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ape-celebrate,
+  .ape-celebrate::after,
+  .ape-celebrate-stats > *,
+  .page-transition :is(.space-ui-folder-card, .space-ui-list-card),
+  .grid-adaptive > *,
+  [data-motion-stagger] > * {
+    animation: none !important;
+  }
+}

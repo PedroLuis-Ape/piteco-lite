@@ -1,0 +1,159 @@
+.study-tools-anchor-placeholder {
+  display: none;
+}
+
+.study-tools-portal-slot {
+  position: relative;
+  z-index: 32;
+  display: flex;
+  min-height: 2.5rem;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.study-review-flag-toolbar-button {
+  /* 2.75rem no celular: o alvo de 40px ficava abaixo do confortavel para o
+     polegar. O desktop mantem 2.5rem. */
+  flex: 0 0 2.75rem;
+}
+
+@media (min-width: 640px) {
+  .study-review-flag-toolbar-button {
+    flex: 0 0 2.5rem;
+  }
+}
+
+/* O menu compacto antigo fica oculto em todas as larguras. As ações diretas,
+   que já existiam no desktop, passam a ser a única interface de ferramentas. */
+.study-tools-portal-slot > div:first-child {
+  display: none !important;
+}
+
+.study-tools-floating-trigger,
+.study-tools-inline-button {
+  position: relative;
+  z-index: 1;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+  box-shadow: 0 4px 14px hsl(0 0% 0% / 0.12);
+}
+
+.study-tools-floating-trigger:hover,
+.study-tools-inline-button:hover {
+  background: hsl(var(--muted));
+}
+
+.study-tools-desktop-actions {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  .study-tools-portal-slot {
+    min-height: 2rem;
+    justify-content: center;
+    margin-bottom: 0.125rem;
+  }
+
+  .study-tools-portal-slot > div:first-child {
+    display: flex !important;
+  }
+
+  .study-tools-desktop-actions {
+    display: none !important;
+  }
+
+  /* Every game mode mounts its shared tools slot directly inside the mode root.
+     Compact only the vertical rhythm on mobile; card contents keep their own
+     responsive sizing and remain free to scroll when the content is genuinely long. */
+  .max-w-2xl:has(> .study-tools-portal-slot) {
+    gap: 0.75rem !important;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 760px) {
+  .study-tools-portal-slot {
+    min-height: 1.75rem;
+    margin-bottom: 0;
+  }
+
+  .max-w-2xl:has(> .study-tools-portal-slot) {
+    gap: 0.5rem !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .study-tools-portal-slot {
+    min-height: 2.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .study-tools-desktop-actions {
+    display: flex !important;
+  }
+}
+
+/* Atenção é a ação de estudo menos óbvia: mantém o rótulo visível para que
+   o diamante não pareça apenas uma decoração. Nos telefones, o botão ganha
+   largura própria e pode quebrar para uma segunda linha sem espremer o card. */
+.study-tools-attention-button {
+  min-width: 10.5rem;
+}
+
+@media (max-width: 767px) {
+  .study-tools-attention-button {
+    width: auto;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .study-tools-portal-slot > div:first-child {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0.35rem;
+    overflow: visible;
+  }
+
+  .study-tools-portal-slot > div:first-child .study-tools-inline-button {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .study-tools-rate-button {
+    flex: 0 0 4.25rem !important;
+    width: 4.25rem !important;
+    min-width: 4.25rem !important;
+  }
+
+  .study-tools-attention-button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+
+  .study-tools-floating-trigger {
+    flex: 0 0 2.75rem !important;
+    width: 2.75rem !important;
+    min-width: 2.75rem !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .study-tools-attention-button > span:last-child {
+    display: none;
+  }
+
+  .study-tools-attention-button {
+    flex: 0 0 2.75rem !important;
+    width: 2.75rem !important;
+  }
+}

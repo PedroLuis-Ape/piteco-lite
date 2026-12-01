@@ -1,0 +1,84 @@
+/*
+ * The look of the Windows edition: flat surfaces, one accent colour, two button heights.
+ * Colours come from the claro/escuro blocks in space-ui-v1.css, never from here.
+ * html[data-calm] also reaches dialogs and menus, which render outside the shell.
+ */
+html[data-calm][data-palette]{
+  --radius:.625rem;
+  --ape-page:hsl(var(--background));
+  --ape-surface:hsl(var(--card));
+  --ape-banner:hsl(var(--card));
+  --ape-button:hsl(var(--primary));
+  --ape-shadow:none;
+  --gradient-hero:hsl(var(--primary));
+  --gradient-card:hsl(var(--card));
+  --gradient-auth:hsl(var(--background));
+  --shadow-card:none;
+  --shadow-hover:none;
+  --shadow-glow:none;
+}
+html[data-calm] body{background:hsl(var(--background))}
+.calm-ui{color:hsl(var(--foreground));background:hsl(var(--background))}
+
+/* Surfaces */
+html[data-calm] .glass-panel,html[data-calm] .card-premium,html[data-calm] .stat-tile,html[data-calm] .welcome-banner,html[data-calm] .neon-border,html[data-calm] .tab-bar-premium{background:hsl(var(--card))!important;background-image:none!important;border:1px solid hsl(var(--border))!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-calm] .welcome-banner::before,html[data-calm] .welcome-banner::after,html[data-calm] .stat-tile::before,html[data-calm] .stat-tile::after{content:none!important}
+html[data-calm] .icon-tile{color:hsl(var(--primary));background:hsl(var(--accent))!important;background-image:none!important;border:0!important;box-shadow:none!important}
+html[data-calm] .rounded-xl,html[data-calm] .rounded-2xl,html[data-calm] .rounded-3xl{border-radius:14px}
+html[data-calm] [class*="bg-gradient-"]{background-image:none!important}
+html[data-calm] [class*="bg-gradient-"][class*="from-primary"][class*="to-accent"][class*="text-primary-foreground"]{background-color:hsl(var(--primary))}
+html[data-calm] [class*="backdrop-blur"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-calm] [class*="shadow-"]:not(:focus-visible):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not([data-sonner-toast]){box-shadow:none!important}
+html[data-calm] .hover-lift:hover,html[data-calm] .interactive-card:hover,html[data-calm] [class*="hover:translate-y"]:hover,html[data-calm] [class*="hover:scale"]:hover{transform:none!important}
+html[data-calm] .ape-motion-button:hover,html[data-calm] .ape-interactive-card:hover,html[data-calm] .ape-motion-row:hover{transform:none!important;box-shadow:none!important}
+
+/* Fields */
+html[data-calm] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),html[data-calm] textarea,html[data-calm] [role="combobox"]{background:hsl(var(--card));border-color:hsl(var(--input));border-radius:10px;box-shadow:none}
+html[data-calm] input:focus-visible,html[data-calm] textarea:focus-visible,html[data-calm] [role="combobox"]:focus-visible{border-color:hsl(var(--ring));box-shadow:0 0 0 2px hsl(var(--ring)/.3)}
+
+/* Buttons: 44 px for actions, 36 px inside rows. */
+html[data-calm] [data-btn]{border-radius:10px;box-shadow:none;transform:none}
+@media(min-width:768px){html[data-calm] [data-btn],html[data-calm] [data-btn].min-h-11,html[data-calm] [data-btn].min-h-9{min-height:0;min-width:0}}
+html[data-calm] [data-btn]:hover{transform:none;box-shadow:none}
+html[data-calm] [data-btn="default"],html[data-calm] .btn-premium{background:hsl(var(--primary));background-image:none;color:hsl(var(--primary-foreground));box-shadow:none}
+html[data-calm] [data-btn="default"]:hover{background:hsl(var(--primary)/.88)}
+html[data-calm] [data-btn="hero"]{background:hsl(var(--primary));background-image:none;color:hsl(var(--primary-foreground))}
+html[data-calm] [data-btn="outline"]{background:hsl(var(--card));border-color:hsl(var(--border));color:hsl(var(--foreground))}
+html[data-calm] [data-btn="outline"]:hover{background:hsl(var(--muted));border-color:hsl(var(--border));color:hsl(var(--foreground))}
+html[data-calm] [data-btn="secondary"]{background:hsl(var(--muted));color:hsl(var(--foreground))}
+html[data-calm] [data-btn="secondary"]:hover{background:hsl(var(--border))}
+html[data-calm] [data-btn="ghost"]:hover{background:hsl(var(--muted));color:hsl(var(--foreground))}
+html[data-calm] [data-btn="destructive"]{background:hsl(var(--destructive));border-color:hsl(var(--destructive));color:hsl(var(--destructive-foreground))}
+html[data-calm] [data-btn="destructive"]:hover{background:hsl(var(--destructive)/.88);color:hsl(var(--destructive-foreground))}
+/* Heights are minimums, never caps: a label that wraps on a phone grows the button instead of spilling out of it. */
+/* In rem (16 px on a phone, as before): on a large window and with the zoom the buttons grow with the text. */
+html[data-calm] [data-btn-size="default"],html[data-calm] [data-btn-size="lg"],html[data-calm] [data-btn-size="toolbar"]{height:auto;min-height:2.75rem;min-width:0;padding:.375rem 1rem;font-size:.9375rem;font-weight:700}
+html[data-calm] [data-btn-size="sm"]{height:auto;min-height:2.25rem;padding:.25rem .75rem;font-size:.875rem;font-weight:700}
+html[data-calm] [data-btn-size="icon"],html[data-calm] [data-btn-size="iconLg"]{height:2.75rem;width:2.75rem;padding:0}
+html[data-calm] [data-btn].h-5,html[data-calm] [data-btn].h-6,html[data-calm] [data-btn].h-7,html[data-calm] [data-btn].h-8,html[data-calm] [data-btn].h-9{height:auto;min-height:2.25rem}
+html[data-calm] [data-btn].w-5,html[data-calm] [data-btn].w-6,html[data-calm] [data-btn].w-7,html[data-calm] [data-btn].w-8,html[data-calm] [data-btn].w-9{width:2.25rem}
+@media(max-width:767px){
+  html[data-calm] [data-btn]{min-height:44px}
+  html[data-calm] [data-btn].h-5,html[data-calm] [data-btn].h-6,html[data-calm] [data-btn].h-7,html[data-calm] [data-btn].h-8,html[data-calm] [data-btn].h-9,html[data-calm] [data-btn-size="sm"]{height:auto;min-height:44px}
+  html[data-calm] [data-btn].w-5,html[data-calm] [data-btn].w-6,html[data-calm] [data-btn].w-7,html[data-calm] [data-btn].w-8,html[data-calm] [data-btn].w-9{width:44px}
+}
+
+/* Shell */
+.calm-ui .space-ui-header{background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:none;min-height:0}
+.calm-ui .space-ui-app-frame{gap:0;min-height:0}
+.calm-ui .space-ui-content{min-height:100dvh}
+.calm-ui .space-ui-pagebar{top:0;background:hsl(var(--background));border-color:hsl(var(--border));box-shadow:none}
+.calm-ui .space-ui-tabbar{background:hsl(var(--card));border-top:1px solid hsl(var(--border))}
+.calm-ui .space-ui-tabbar .space-ui-tab-active{color:hsl(var(--accent-foreground))}
+@media(min-width:1024px){.calm-ui .space-ui-tabbar{display:none}}
+
+/* Text and tabs */
+html[data-calm] [class*="text-muted-foreground/"]{color:hsl(var(--muted-foreground))}
+html[data-calm] input.h-10{height:2.75rem}
+html[data-calm] [role="tablist"]{height:auto;width:100%;justify-content:flex-start;gap:1.25rem;padding:0;border-radius:0;border-bottom:1px solid hsl(var(--border));background:transparent}
+html[data-calm] [role="tab"]{padding:0 .125rem .5rem;border-radius:0;font-weight:700;color:hsl(var(--muted-foreground));background:transparent;box-shadow:none}
+html[data-calm] [role="tab"][data-state="active"]{color:hsl(var(--foreground));background:transparent;box-shadow:inset 0 -2px 0 hsl(var(--primary))}
+
+/* Study */
+html[data-calm] .study-card-flight--lightweight{background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:none}
+html[data-calm] [class*="study-card-deck"] *,html[data-calm] [class*="study-card-ghost"]{background-image:none}

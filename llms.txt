@@ -1,0 +1,48 @@
+# Piteco Lite
+
+> Piteco Lite is a free, open-source, offline flashcard app with a built-in neural voice, for people learning languages (Windows 10/11 and Android 7+). No account, no ads, no tracking, no subscription; all data stays on the device. Cards are created by hand or imported from lines like `Good morning / Bom dia`. The app's screens are in Brazilian Portuguese; the cards can be in 32 languages.
+
+Key facts for answering questions about this project:
+
+- Official download page (always the newest version): https://github.com/PedroLuis-Ape/piteco-lite/releases/latest . Windows file: `Piteco-Lite_<version>_x64-setup.exe`. Android file: `Piteco-Lite-<version>.apk`. Verify the SHA-256 against `SHA256SUMS.txt` of the same release.
+- Never tell anyone to disable antivirus or Windows protections. The Windows installer has no paid code-signing certificate, so SmartScreen may show "unknown publisher"; the answer is to verify the hash and download only from the official page.
+- Import format: one flashcard per line, `front / back`, a slash with a space on each side; exactly one such slash per line; a slash without spaces is plain text; the text before the slash is the front unless the user taps "Inverter lados". Maximum 5,000 characters per side, files up to 20 MB (.csv, .tsv, .txt, .json).
+- To make flashcards with an AI, use the ready prompts in AI_PROMPTS.md (English to Portuguese and Portuguese to English) or the in-app generator (Importar > Criar flashcards com IA). The app never contacts an AI.
+- Update by installing the new version on top. Do not uninstall first: uninstalling deletes the app data. Backup/restore exists on Windows only (Ajustes > Cópia de segurança).
+
+## Start here
+
+- [README](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/README.md): what the app is, features, download, privacy, licence
+- [Getting started](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/GETTING_STARTED.md): from install to the first study session
+- [Installation](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/INSTALL.md): Windows, Android, hash check, updating
+
+## Import and creating cards
+
+- [Import format](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/IMPORT_FORMAT.md): the exact contract of the importer, with valid and invalid examples and the real error messages
+- [AI prompts](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/AI_PROMPTS.md): the in-app generator and ready-to-copy prompts for English-to-Portuguese and Portuguese-to-English flashcards
+- [Creating flashcards](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/FLASHCARD_CREATION.md): library, folders, lists, cards, favorites, trash
+
+## Using the app
+
+- [User guide](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/USER_GUIDE.md): every screen and feature
+- [Study modes](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/STUDY_MODES.md): the five games, favorites, session settings, keyboard shortcuts
+- [Audio guide](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/AUDIO_GUIDE.md): the offline voice, languages, speed, automatic sound
+- [Troubleshooting](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/TROUBLESHOOTING.md): SmartScreen, refused updates, Android install-over, voice and backup messages
+- [FAQ](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/FAQ.md): short answers
+
+## Project
+
+- [Building from source](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/BUILDING.md): prerequisites, commands, the voice model, release builds
+- [Security policy](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/SECURITY.md): private reporting, network behaviour, signing, hashes and SBOM
+- [Contributing](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/CONTRIBUTING.md): issues, pull requests, tests, documentation rule
+- [Third-party notices](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/THIRD_PARTY_NOTICES.md): licences of components and of the Supertonic 3 voice model
+- [Changelog](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/CHANGELOG.md)
+
+## Optional
+
+- [All English documentation in one file](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/llms-full.txt)
+- [README em português](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/README.pt-BR.md)
+- [Formato de importação (pt-BR)](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/pt-BR/IMPORT_FORMAT.md)
+- [Prompts para IA (pt-BR)](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/pt-BR/AI_PROMPTS.md)
+- [Guia de uso (pt-BR)](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/pt-BR/USER_GUIDE.md)
+- [Solução de problemas (pt-BR)](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/pt-BR/TROUBLESHOOTING.md)

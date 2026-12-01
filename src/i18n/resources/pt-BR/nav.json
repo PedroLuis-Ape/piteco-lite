@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "home": "Início",
+    "folders": "Minhas Pastas",
+    "library": "Biblioteca",
+    "notebook": "APE Notebook",
+    "goals": "Metas",
+    "store": "Loja",
+    "classes": "Turmas",
+    "myClasses": "Minhas Turmas",
+    "myTeachers": "Meus Professores",
+    "professorPanel": "Painel do Professor",
+    "profile": "Perfil",
+    "settings": "Configurações",
+    "notes": "Minhas Notas",
+    "trash": "Lixeira",
+    "search": "Buscar",
+    "landing": "Página inicial",
+    "logout": "Sair",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "goBack": "Voltar",
+    "searchUsers": "Pesquisar usuários"
+  }
+}

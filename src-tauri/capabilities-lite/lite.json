@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "lite",
+  "description": "Permissões mínimas do Piteco Lite: banco local, mensagens e zoom da janela. Sem deep link, sem rede própria.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:webview:allow-set-webview-zoom",
+    "sql:default",
+    "sql:allow-execute",
+    "dialog:allow-message"
+  ]
+}

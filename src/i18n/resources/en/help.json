@@ -1,0 +1,191 @@
+{
+  "help": {
+    "guide": {
+      "title": "App Guide",
+      "subtitle": "Discover what you can do and start with the next step.",
+      "whatCanIDo": "What can I do?",
+      "searchPlaceholder": "Search for a feature, like glossary or favorites",
+      "searchLabel": "Search for a feature",
+      "emptySearch": "Type something to find a feature.",
+      "noResults": "No feature found. Try another word.",
+      "open": "Open feature",
+      "howItWorks": "How does it work?",
+      "close": "Close help",
+      "restart": "Restart the Guide",
+      "restartSuccess": "The Guide will appear again when you next open the app.",
+      "allFeatures": "All features",
+      "essentials": "Start here",
+      "advanced": "When you want to go further",
+      "powerUser": "Advanced tools",
+      "keywords": "Also found by"
+    },
+    "actions": {
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip",
+      "finish": "Finish",
+      "gotIt": "Got it",
+      "seeGuide": "See in Guide",
+      "openGuide": "Open the Guide"
+    },
+    "levels": {
+      "essential": "Essential",
+      "advanced": "Advanced",
+      "power-user": "For explorers"
+    },
+    "goals": {
+      "create-content": "Create content",
+      "organize-content": "Organize content",
+      "study": "Study",
+      "review-mistakes": "Review what I get wrong",
+      "import": "Import content",
+      "export": "Export content",
+      "track-progress": "Track my progress",
+      "teach-students": "Teach and support students",
+      "personalize": "Personalize my study"
+    },
+    "categories": {
+      "library": "Library",
+      "cards": "Cards",
+      "study": "Study",
+      "progress": "Progress",
+      "review": "Review",
+      "vocabulary": "Vocabulary",
+      "kingdom": "Kingdom Mode"
+    },
+    "contextual": {
+      "fallbackTitle": "Quick help",
+      "fallbackSummary": "This feature is part of the app. Open the Guide to see what is available.",
+      "fallbackStep": "Use the main action on this screen to get started."
+    },
+    "onboarding": {
+      "eyebrow": "First steps",
+      "title": "Learn the app path",
+      "description": "In a few steps, you will know where to create, study, and track your progress.",
+      "library": {
+        "title": "Start in the Library",
+        "summary": "This is where your folders, lists, and cards stay organized."
+      },
+      "folderList": {
+        "title": "Create a list",
+        "summary": "A folder organizes the subject; a list holds the cards you will study."
+      },
+      "cards": {
+        "title": "Build your cards",
+        "summary": "Create or import terms and translations to make your study material."
+      },
+      "study": {
+        "title": "Choose how to study",
+        "summary": "Open the Games Hub and choose the mode that fits the moment."
+      },
+      "progress": {
+        "title": "Resume and keep track",
+        "summary": "Home shows where you stopped and helps you keep your rhythm."
+      }
+    },
+    "entries": {
+      "library": {
+        "browse": {
+          "title": "Explore the Library",
+          "summary": "See your folders, lists, favorites, and teachers in one place.",
+          "steps": {
+            "0": "Open Library from the main menu.",
+            "1": "Enter a folder or use search to find a list."
+          }
+        },
+        "createFolderList": {
+          "title": "Create a folder and list",
+          "summary": "Organize a new subject and prepare the place where your cards will live.",
+          "steps": {
+            "0": "In Library, choose New folder and name the subject.",
+            "1": "Open the folder and create a list to start adding cards."
+          }
+        }
+      },
+      "cards": {
+        "createEdit": {
+          "title": "Create and edit cards",
+          "summary": "Build study material with terms and translations that make sense to you.",
+          "steps": {
+            "0": "Open a list and use the add-card action.",
+            "1": "Edit the term or translation whenever you want to improve the material."
+          }
+        },
+        "import": {
+          "title": "Import cards",
+          "summary": "Bring in many cards at once when the content is already prepared.",
+          "steps": {
+            "0": "Open Super Importer from the Tools menu.",
+            "1": "Paste or upload content, review the preview, and confirm the destination list."
+          }
+        }
+      },
+      "study": {
+        "start": {
+          "title": "Start studying",
+          "summary": "Open a list and turn your cards into a practice session.",
+          "steps": {
+            "0": "In Library, open the list you want to practice.",
+            "1": "Choose Play to open the Games Hub."
+          }
+        },
+        "chooseMode": {
+          "title": "Choose a study mode",
+          "summary": "Pick the kind of practice that fits your goal right now.",
+          "steps": {
+            "0": "In the Hub, choose Flip, Write, Multiple Choice, Unscramble, Mixed, or Pronunciation.",
+            "1": "Start with the recommended mode and try others as your confidence grows."
+          }
+        },
+        "sessionTools": {
+          "title": "Use favorites and session tools",
+          "summary": "Adjust the session where you are already studying.",
+          "steps": {
+            "0": "In the Hub, turn on Study favorites only when you want a smaller set.",
+            "1": "During study, use the available tools without leaving the session."
+          }
+        }
+      },
+      "progress": {
+        "resume": {
+          "title": "Resume and track progress",
+          "summary": "Return to your last session and see how your rhythm is developing.",
+          "steps": {
+            "0": "Open Home to find the continue card.",
+            "1": "Use Continue studying or check your goals to follow your path."
+          }
+        }
+      },
+      "review": {
+        "reinforcement": {
+          "title": "Review difficult cards",
+          "summary": "Give the cards that need it another round of practice.",
+          "steps": {
+            "0": "Open Reinforcement from the menu or Home shortcut.",
+            "1": "Start the session with the cards selected for review."
+          }
+        }
+      },
+      "vocabulary": {
+        "searchGlossary": {
+          "title": "Search terms and understand the Glossary",
+          "summary": "Find a term in Library and check vocabulary coverage when you need it.",
+          "steps": {
+            "0": "In Library, search by folder or term; results show Folder › List.",
+            "1": "Open Glossary to review and maintain coverage for your terms."
+          }
+        }
+      },
+      "kingdom": {
+        "mode": {
+          "title": "Kingdom Mode",
+          "summary": "Learn through a gamified journey of Kingdom → Phases → Activities → Unlocks.",
+          "steps": {
+            "0": "Open Kingdom Mode and choose an available Kingdom.",
+            "1": "Complete activities to move through phases and unlock the next path."
+          }
+        }
+      }
+    }
+  }
+}

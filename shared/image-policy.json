@@ -1,0 +1,19 @@
+{
+  "max_source_bytes": 20971520,
+  "max_pixels": 40000000,
+  "native_mime_types": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+  "input_mime_types": ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"],
+  "legacy_max_side": 1000,
+  "legacy_jpeg_quality": 0.82,
+  "mcp_max_files_per_operation": 100,
+  "mcp_max_total_bytes": 209715200,
+  "queue_max_enqueue_batch": 100,
+  "max_concurrent_transfers": 3,
+  "legacy_migration_batch": 10,
+  "legacy_migration_scan": 100,
+  "transfer_lease_ms": 1800000,
+  "transfer_retry_max_ms": 3600000,
+  "transfer_chunk_bytes": 6291456,
+  "optimization_min_savings_percent": 2,
+  "url_max_redirects": 5
+}

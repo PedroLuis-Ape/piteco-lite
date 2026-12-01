@@ -1,0 +1,349 @@
+.study-card-deck {
+  --deck-surface-top: 0px;
+  --deck-surface-left: 0px;
+  --deck-surface-width: 0px;
+  --deck-surface-height: 0px;
+  --deck-surface-radius: 0.75rem;
+  position: relative;
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  margin-bottom: 0.55rem;
+  isolation: isolate;
+  overflow: visible;
+}
+
+/* Study actions must remain easy to click even when an old component still
+ * requests h-7/w-7 or h-8. Audio is a primary card action, so it follows the
+ * same comfortable hit-area language as the toolbar controls. */
+.study-card-deck button:has(.lucide-volume-2) {
+  width: 3rem !important;
+  min-width: 3rem !important;
+  height: 3rem !important;
+  min-height: 3rem !important;
+  padding: 0 !important;
+  border: 1px solid hsl(var(--primary) / 0.28);
+  border-radius: 0.9rem;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card) / 0.88);
+  box-shadow:
+    0 5px 16px -10px hsl(var(--primary) / 0.5),
+    inset 0 1px 0 hsl(var(--primary-glow) / 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.study-card-deck button:has(.lucide-volume-2):hover {
+  border-color: hsl(var(--primary) / 0.5);
+  color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.12);
+  box-shadow:
+    0 8px 22px -12px hsl(var(--primary) / 0.62),
+    inset 0 1px 0 hsl(var(--primary-glow) / 0.12);
+}
+
+.study-card-deck button:has(.lucide-volume-2):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+.study-card-deck button:has(.lucide-volume-2) .lucide-volume-2 {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  stroke-width: 2.2;
+}
+
+.study-card-deck__layer {
+  position: absolute;
+  top: var(--deck-surface-top);
+  left: var(--deck-surface-left);
+  width: var(--deck-surface-width);
+  height: var(--deck-surface-height);
+  border-radius: var(--deck-surface-radius);
+  border: 1px solid hsl(var(--primary) / 0.16);
+  background:
+    linear-gradient(145deg, hsl(var(--card) / 0.94), hsl(var(--primary) / 0.055));
+  box-shadow:
+    0 10px 24px -22px hsl(var(--primary) / 0.34),
+    inset 0 1px 0 hsl(var(--primary-glow) / 0.05);
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 86%;
+}
+
+.study-card-deck__layer--back {
+  z-index: 0;
+}
+
+.study-card-deck__layer--middle {
+  z-index: 1;
+}
+
+.study-card-deck__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.study-card-deck__surface {
+  position: relative;
+  z-index: 2;
+  transform-origin: 50% 86%;
+  will-change: transform, opacity;
+}
+
+.study-card-deck[data-deck-surface-ready="true"] .study-card-deck__layer--back {
+  opacity: 0.11;
+  transform: translate3d(0, 9px, 0) rotate(-0.3deg) scale(0.99);
+}
+
+.study-card-deck[data-deck-surface-ready="true"] .study-card-deck__layer--middle {
+  opacity: 0.17;
+  transform: translate3d(0, 5px, 0) rotate(0.16deg) scale(0.995);
+}
+
+.study-card-deck[data-deck-enter="next"] .study-card-deck__surface {
+  animation: deck-card-enter-next 300ms cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+
+.study-card-deck[data-deck-enter="previous"] .study-card-deck__surface {
+  animation: deck-card-enter-previous 320ms cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+
+.study-card-deck--swipe {
+  cursor: grab;
+}
+
+.study-card-deck--swipe:active {
+  cursor: grabbing;
+}
+
+.study-card-flight {
+  position: fixed;
+  z-index: 120;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 86%;
+  will-change: transform, opacity;
+  contain: layout paint style;
+}
+
+.study-card-flight > * {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+
+.study-card-flight--lightweight {
+  overflow: hidden;
+  border: 1px solid hsl(var(--primary) / 0.18);
+  background:
+    radial-gradient(circle at 84% 12%, hsl(var(--primary) / 0.13), transparent 34%),
+    linear-gradient(145deg, hsl(var(--card)), hsl(var(--card) / 0.96));
+  box-shadow:
+    0 14px 28px -22px hsl(var(--foreground) / 0.22),
+    inset 0 1px 0 hsl(var(--primary-glow) / 0.08);
+}
+
+.study-card-flight--lightweight::before,
+.study-card-flight--lightweight::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.1);
+}
+
+.study-card-flight--lightweight::before {
+  top: 22%;
+  width: 58%;
+  height: 0.7rem;
+  box-shadow: 0 1.55rem 0 hsl(var(--foreground) / 0.065);
+}
+
+.study-card-flight--lightweight::after {
+  bottom: 16%;
+  width: 80%;
+  height: 0.42rem;
+  background: hsl(var(--primary) / 0.13);
+}
+
+.study-card-flight--next.study-card-flight--active {
+  animation: deck-card-flight-next 360ms cubic-bezier(0.42, 0, 0.75, 0.42) both;
+}
+
+.study-card-flight--previous.study-card-flight--active {
+  animation: deck-card-flight-previous 380ms cubic-bezier(0.38, 0, 0.7, 0.36) both;
+}
+
+@keyframes deck-card-flight-next {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: drop-shadow(0 12px 22px hsl(var(--foreground) / 0.08));
+  }
+  55% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-118px, -22px, 0) rotate(-5.5deg) scale(0.965);
+    filter: drop-shadow(0 28px 36px hsl(var(--foreground) / 0.14));
+  }
+}
+
+@keyframes deck-card-flight-previous {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: drop-shadow(0 12px 22px hsl(var(--foreground) / 0.08));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(58px, 34px, 0) rotate(3deg) scale(0.955);
+    filter: drop-shadow(0 22px 34px hsl(var(--foreground) / 0.12));
+  }
+}
+
+@keyframes deck-card-enter-next {
+  0% {
+    opacity: 0.68;
+    transform: translate3d(0, 13px, 0) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes deck-card-enter-previous {
+  0% {
+    opacity: 0.62;
+    transform: translate3d(-68px, -14px, 0) rotate(-2.4deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .study-card-deck {
+    margin-bottom: 0.45rem;
+  }
+
+  .study-card-deck button:has(.lucide-volume-2) {
+    width: 2.875rem !important;
+    min-width: 2.875rem !important;
+    height: 2.875rem !important;
+    min-height: 2.875rem !important;
+    border-radius: 0.85rem;
+  }
+
+  .study-card-deck[data-deck-surface-ready="true"] .study-card-deck__layer--back {
+    opacity: 0.08;
+    transform: translate3d(0, 6px, 0) rotate(-0.18deg) scale(0.993);
+  }
+
+  .study-card-deck[data-deck-surface-ready="true"] .study-card-deck__layer--middle {
+    opacity: 0.13;
+    transform: translate3d(0, 3px, 0) rotate(0.08deg) scale(0.997);
+  }
+
+  .study-card-flight--lightweight {
+    box-shadow:
+      0 10px 20px -18px hsl(var(--foreground) / 0.16),
+      inset 0 1px 0 hsl(var(--primary-glow) / 0.06);
+  }
+
+  .study-card-flight--next.study-card-flight--active {
+    animation-name: deck-card-flight-next-mobile;
+    animation-duration: 300ms;
+  }
+
+  .study-card-flight--previous.study-card-flight--active {
+    animation-name: deck-card-flight-previous-mobile;
+    animation-duration: 310ms;
+  }
+
+  .study-card-deck[data-deck-enter="next"] .study-card-deck__surface {
+    animation-name: deck-card-enter-next-mobile;
+    animation-duration: 260ms;
+  }
+
+  .study-card-deck[data-deck-enter="previous"] .study-card-deck__surface {
+    animation-name: deck-card-enter-previous-mobile;
+    animation-duration: 270ms;
+  }
+}
+
+@keyframes deck-card-flight-next-mobile {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-52px, -9px, 0) rotate(-2.4deg) scale(0.982);
+  }
+}
+
+@keyframes deck-card-flight-previous-mobile {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(26px, 17px, 0) rotate(1.3deg) scale(0.978);
+  }
+}
+
+@keyframes deck-card-enter-next-mobile {
+  0% {
+    opacity: 0.76;
+    transform: translate3d(0, 7px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes deck-card-enter-previous-mobile {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-28px, -6px, 0) rotate(-1deg) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+[data-perf-no-anim] .study-card-flight {
+  display: none !important;
+}
+
+[data-perf-no-anim] .study-card-deck__surface,
+[data-perf-no-anim] .study-card-deck__layer {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-card-flight {
+    display: none !important;
+  }
+
+  .study-card-deck__surface,
+  .study-card-deck__layer {
+    animation: none !important;
+  }
+}
+
+[data-perf-no-decor] .study-card-deck__layer {
+  opacity: 0.04 !important;
+  box-shadow: none;
+}

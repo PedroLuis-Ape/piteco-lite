@@ -1,0 +1,85 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Piteco Lite",
+  "version": "1.0.0",
+  "identifier": "org.apeeducation.piteco.lite",
+  "build": {
+    "beforeDevCommand": "npm run dev:lite -- --host 127.0.0.1",
+    "devUrl": "http://127.0.0.1:8080",
+    "beforeBuildCommand": "npm run build:lite && node scripts/lite/scan-package.mjs dist",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Piteco Lite",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 620,
+        "resizable": true,
+        "fullscreen": false,
+        "create": false
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$RESOURCE/**"
+        ]
+      },
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ],
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "credentialless"
+      },
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; media-src 'self' asset: http://asset.localhost https://asset.localhost blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost http://asset.localhost https://asset.localhost https://api.github.com; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "languages": [
+          "PortugueseBR"
+        ]
+      }
+    },
+    "resources": [
+      "resources/tts"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "publisher": "APE Education",
+    "copyright": "© 2026 APE Education",
+    "shortDescription": "Piteco Lite — flashcards com voz neural offline",
+    "longDescription": "Piteco Lite: flashcards de idiomas com cinco jogos, voz neural offline e biblioteca local. Sem conta, sem nuvem e sem coleta de dados."
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERDQUU4RUI0RDhGMjhENTcKUldSWGpmTFl0STZ1M0RqQWdTcm9RbGF5UTVkRmQwaFpZUk1henB6WUVHS253VmV1eVJTVTNnQzAK",
+      "endpoints": [
+        "https://github.com/PedroLuis-Ape/piteco-lite/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
+  "mainBinaryName": "piteco-lite"
+}

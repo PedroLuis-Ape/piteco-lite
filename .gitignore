@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+release/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/tts/supertonic-3/
+src-tauri/target-lite-config/
+*.log
+.env*
+*.key
+*.jks
+*.keystore

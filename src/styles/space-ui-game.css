@@ -1,0 +1,22 @@
+.space-ui main .max-w-6xl,.space-ui main .max-w-2xl,.space-ui main .max-w-3xl,.space-ui main .max-w-4xl{position:relative}.space-ui main .max-w-6xl::before{content:"";position:absolute;inset:-2rem -3rem auto;height:12rem;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,hsl(var(--primary)/.1),transparent 70%);z-index:-1}
+.space-ui main .max-w-6xl>.grid:first-child,.space-ui main .max-w-6xl>.flex[class*="border"]{border:1px solid hsl(var(--border));border-radius:1.2rem;background:var(--ape-surface)!important;box-shadow:var(--ape-shadow)}.space-ui main .max-w-6xl>.grid:first-child{padding:1rem}.space-ui main .max-w-6xl>.flex[class*="border"]{padding:.9rem 1rem!important}
+.space-ui main .max-w-6xl .grid>button.flex.flex-col{position:relative;overflow:hidden;min-height:9.5rem;justify-content:center;border-radius:1.2rem!important;border-color:hsl(var(--border))!important;background:var(--ape-surface)!important;background-image:none!important;box-shadow:var(--ape-shadow)}.space-ui main .max-w-6xl .grid>button.flex.flex-col::before{content:"";position:absolute;inset:auto -2.5rem -3.5rem;height:7rem;border-radius:50%;border-top:1px solid hsl(var(--primary)/.12);background:radial-gradient(ellipse at 50% 0%,hsl(var(--primary)/.1),transparent 66%);pointer-events:none}.space-ui main .max-w-6xl .grid>button.flex.flex-col:hover{transform:translateY(-3px)!important;border-color:hsl(var(--primary)/.42)!important;background:var(--ape-soft)!important;box-shadow:0 24px 54px -38px hsl(var(--primary)/.5)!important}.space-ui main .max-w-6xl .grid>button.flex.flex-col span{position:relative;z-index:1;max-width:8rem;line-height:1.2}
+.space-ui main .max-w-2xl>.bg-gradient-to-br,.space-ui main .max-w-3xl>.bg-gradient-to-br,.space-ui main .max-w-4xl>.bg-gradient-to-br{overflow:hidden;border:1px solid hsl(var(--border))!important;border-radius:1.35rem!important;background:var(--ape-surface)!important;background-image:none!important;box-shadow:var(--ape-shadow)}.space-ui main .max-w-2xl input,.space-ui main .max-w-3xl input,.space-ui main .max-w-4xl input{min-height:3.5rem;border-radius:1rem;font-size:1rem}.space-ui main .sticky.bottom-4{border:1px solid hsl(var(--border));border-radius:1.15rem!important;background:var(--ape-surface)!important;background-image:none!important;box-shadow:var(--ape-shadow)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.space-ui main [class*="border-green-500"],.space-ui main [class*="bg-green-50"]{border-color:hsl(142 62% 42%/.45)!important;background:hsl(142 55% 45%/.12)!important}.space-ui main [class*="border-red-500"],.space-ui main [class*="bg-red-50"]{border-color:hsl(0 68% 52%/.45)!important;background:hsl(0 65% 52%/.12)!important}.space-ui main [class*="border-yellow-500"],.space-ui main [class*="bg-yellow-50"]{border-color:hsl(43 82% 48%/.45)!important;background:hsl(43 80% 48%/.12)!important}
+@media(max-width:639px){.space-ui main .max-w-6xl .grid>button.flex.flex-col{min-height:8rem;padding:.9rem!important}.space-ui main .max-w-6xl .grid>button.flex.flex-col:hover{transform:none!important}}
+
+/* Doom Scroll: no modo de gesto vertical o card e o dono do eixo Y.
+   A superficie ja declara pan-x, mas o card declarava pan-y — a declaracao
+   conflitante deixava o compositor iniciar a rolagem da pagina no primeiro
+   touchmove. Quando isso acontece o evento deixa de ser cancelavel e o gesto
+   morre antes de o JS conseguir cancelar. Alinhar as duas declaracoes torna a
+   posse do gesto previsivel, sem z-index nem hacks de timing. */
+[data-doom-scroll-surface="true"] [data-doom-card="true"]{touch-action:none}
+
+/* Controles dentro da superficie (audio, ferramentas do card, favorito) herdam
+   `touch-action: manipulation` da base do Button, que autoriza o pan. O toque
+   neles e do controle, mas o arraste vertical nao pode virar rolagem da pagina
+   no meio da jogada — a pilha e quem responde ao eixo Y. */
+[data-doom-scroll-surface="true"] button,
+[data-doom-scroll-surface="true"] [role="button"],
+[data-doom-scroll-surface="true"] a{touch-action:none}

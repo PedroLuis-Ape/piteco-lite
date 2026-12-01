@@ -1,0 +1,37 @@
+PITECO LITE — TERMOS DE USO E PRIVACIDADE
+
+O Piteco Lite é um aplicativo gratuito de flashcards da APE Education.
+
+1. Privacidade
+- O Piteco Lite funciona sem conta, sem login e sem internet.
+- Os seus cards, pastas, anotações, favoritos, progresso, preferências e áudios ficam somente neste aparelho, na pasta do aplicativo.
+- O aplicativo não envia o seu conteúdo para ninguém, não tem publicidade, não usa rastreamento e não coleta estatísticas de uso.
+- A única conexão que o aplicativo faz é procurar uma versão nova no canal oficial do Piteco Lite (GitHub). Essa consulta não envia o seu conteúdo. Sem internet, o aplicativo funciona normalmente.
+- Cópias de segurança e exportações são arquivos que você mesmo salva e decide para quem enviar.
+
+2. Voz neural (Supertonic 3)
+A voz do aplicativo usa o modelo Supertonic 3, da Supertone Inc., distribuído sob a licença BigScience OpenRAIL-M (Copyright (c) 2026 Supertone Inc.). Uma cópia integral da licença acompanha o aplicativo (arquivo LICENSE-supertonic-3.txt e tela Ajustes > Privacidade e licenças).
+Ao usar o Piteco Lite, você concorda em NÃO usar a voz gerada pelo aplicativo, nem o modelo:
+ a) de forma que viole qualquer lei ou regulamento nacional, federal, estadual, local ou internacional;
+ b) para explorar, prejudicar ou tentar explorar ou prejudicar menores de qualquer forma;
+ c) para gerar ou espalhar informação comprovadamente falsa com o objetivo de prejudicar outras pessoas;
+ d) para gerar ou espalhar informação pessoal identificável que possa ser usada para prejudicar uma pessoa;
+ e) para gerar ou espalhar conteúdo gerado por máquina sem informar claramente que ele foi gerado por máquina;
+ f) para difamar, depreciar ou assediar outras pessoas;
+ g) para se passar por outra pessoa ou tentar se passar por outra pessoa sem consentimento (inclusive deepfakes);
+ h) para decisões totalmente automatizadas que prejudiquem direitos legais de uma pessoa ou criem obrigações legais vinculantes;
+ i) para discriminar ou prejudicar pessoas ou grupos com base em comportamento social ou características pessoais;
+ j) para explorar vulnerabilidades de um grupo específico de pessoas (idade, características sociais, físicas ou mentais) de modo a causar dano;
+ k) para discriminar pessoas ou grupos com base em características protegidas por lei;
+ l) para dar conselho médico ou interpretar resultados médicos;
+ m) para gerar ou espalhar informação usada na administração da justiça, aplicação da lei, imigração ou asilo, inclusive para prever se uma pessoa cometerá um crime.
+Esta lista reproduz as restrições de uso (Attachment A) da licença OpenRAIL-M; em caso de dúvida, vale o texto original em inglês da licença.
+
+3. Conteúdo
+Você é responsável pelo conteúdo que cria ou importa. Textos gerados por inteligências artificiais externas podem conter erros: revise antes de estudar.
+
+4. Garantia
+O aplicativo é oferecido "no estado em que se encontra", sem garantias, na medida permitida pela lei.
+
+5. Atualizações
+Instale versões novas somente pelo próprio aplicativo ou pelo link oficial do Piteco Lite. Nunca é necessário desativar o antivírus ou criar exceções para instalar ou usar o Piteco Lite.

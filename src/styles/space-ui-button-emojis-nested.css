@@ -1,0 +1,11 @@
+/* Speech-rate controls keep the real gauge icon visible in every layout. */
+.space-ui :is(button,a):has(svg.lucide-gauge) {
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.space-ui :is(button,a) svg.lucide-gauge {
+  display: inline-flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}

@@ -1,0 +1,76 @@
+/* Phone shell contract for the personal Android layout. Keep this layer small:
+   navigation and safe areas live here; page-specific study surfaces own their
+   own rhythm and visual language. */
+.space-ui-mobile-shell {
+  --ape-mobile-tabbar-height: 4.5rem;
+}
+
+@media (max-width: 1023px) {
+  .space-ui-mobile-shell {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  .space-ui-mobile-shell .space-ui-mobile-topbar {
+    /* Android WebView may report a zero CSS safe-area inset while the
+       system status bar still occupies the top edge. Keep the institution
+       switcher below that touch target even when env() is unavailable. */
+    padding-top: max(env(safe-area-inset-top, 0px), 1.5rem);
+    min-height: calc(3.5rem + max(env(safe-area-inset-top, 0px), 1.5rem));
+  }
+
+  .space-ui-mobile-shell .space-ui-content {
+    min-height: 100dvh;
+  }
+
+  .space-ui-mobile-shell .space-ui-main {
+    min-width: 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .space-ui-mobile-shell .space-ui-tabbar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .space-ui-mobile-shell :is(button, [role="button"], a) {
+    touch-action: manipulation;
+  }
+
+  /* Prevent WebView zoom when a form field receives focus. */
+  .space-ui-mobile-shell :is(input, textarea, select, [role="combobox"]) {
+    font-size: 16px;
+  }
+
+  /* Dialogs and bottom sheets remain reachable above the gesture bar and do
+     not trap the page behind a second scroll container. */
+  .space-ui-mobile-shell [role="dialog"] {
+    max-height: min(90dvh, calc(100svh - env(safe-area-inset-top, 0px)));
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 639px) {
+  .space-ui-mobile-shell {
+    --ape-mobile-tabbar-height: 4.25rem;
+  }
+
+  .space-ui-mobile-shell .space-ui-mobile-topbar {
+    min-height: calc(3.5rem + max(env(safe-area-inset-top, 0px), 1.5rem));
+    padding-left: max(.75rem, env(safe-area-inset-left, 0px));
+    padding-right: max(.75rem, env(safe-area-inset-right, 0px));
+  }
+
+  .space-ui-mobile-shell .space-ui-pagebar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .space-ui-mobile-shell .space-ui-pagebar > div {
+    min-height: 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .space-ui-mobile-shell .space-ui-mobile-topbar {
+    display: none;
+  }
+}
