@@ -39,7 +39,7 @@ jobs:
       - name: Scan the built app for secrets, private hosts and e-mail addresses
         run: node scripts/lite/scan-package.mjs dist
       - name: Upload the frontend report (input of the SBOM)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-report
           path: ${{ runner.temp }}/frontend-report.json
@@ -90,7 +90,7 @@ jobs:
           path: ${{ runner.temp }}
       - name: SBOM (CycloneDX) and OSV audit of what ships
         run: node scripts/lite/sbom-audit.mjs --frontend-report "${{ runner.temp }}/frontend-report.json" --out sbom
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: sbom
