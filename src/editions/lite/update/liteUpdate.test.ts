@@ -18,6 +18,7 @@ describe("who updates this copy of the Lite", () => {
     invoke.mockReset();
     check.mockReset().mockResolvedValue(null);
     vi.stubGlobal("fetch", vi.fn());
+    vi.unstubAllEnvs();
   });
 
   it("a Microsoft Store copy never looks for an update, not even when asked", async () => {
@@ -50,6 +51,16 @@ describe("who updates this copy of the Lite", () => {
     await update.checkForLiteUpdate({ manual: true });
     expect(invoke).not.toHaveBeenCalled();
     expect(fetch).toHaveBeenCalledTimes(1);
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it("a Google Play copy never looks for an update, not even when asked", async () => {
+    vi.stubEnv("VITE_PITECO_LITE_CHANNEL", "play");
+    const update = await load("Mozilla/5.0 (Linux; Android 14)");
+    await update.checkForLiteUpdate();
+    await update.checkForLiteUpdate({ manual: true });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
     expect(check).not.toHaveBeenCalled();
   });
 });

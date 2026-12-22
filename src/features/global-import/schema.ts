@@ -36,7 +36,7 @@ export const globalImportCardSchema = z.object({
   tags: z.array(trimmedText("Tag", GLOBAL_IMPORT_LIMITS.maxNameLength))
     .max(GLOBAL_IMPORT_LIMITS.maxTagsPerCard)
     .optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
 export const globalImportListSchema = z.object({

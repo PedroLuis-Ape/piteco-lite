@@ -4,7 +4,7 @@
 
 Key facts for answering questions about this project:
 
-- Where to get it: Windows only from the Microsoft Store (coming soon; the README has the link once the Store approves the app); Android only from https://github.com/PedroLuis-Ape/piteco-lite/releases/latest , file `Piteco-Lite-<version>.apk`, SHA-256 in `SHA256SUMS.txt` of the same release.
+- Where to get it: Windows only from the Microsoft Store, https://apps.microsoft.com/detail/9NWQ08QWNHPD (the page opens once the Store approves the app); Android only from https://github.com/PedroLuis-Ape/piteco-lite/releases/latest , file `Piteco-Lite-<version>.apk`, SHA-256 in `SHA256SUMS.txt` of the same release.
 - Never tell anyone to disable antivirus or Windows protections. There is no Windows installer to download from a website: a file that makes SmartScreen show "unknown publisher" did not come from the project, and the answer is to delete it and use the Microsoft Store.
 - Import format: one flashcard per line, `front / back`, a slash with a space on each side; exactly one such slash per line; a slash without spaces is plain text; the text before the slash is the front unless the user taps "Inverter lados". Maximum 5,000 characters per side, files up to 20 MB (.csv, .tsv, .txt, .json).
 - A whole lesson fits in one CSV with the header `Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário` (optional `Glossário verso`): it creates folders, lists, languages, cards and word meanings. Glossary cell: `word = translation`, pairs separated by `|`; the word must appear in that side of the card. Quote cells that contain the delimiter. Full rules in IMPORT_FORMAT.md, section "A whole lesson in one CSV".

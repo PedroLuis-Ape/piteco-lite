@@ -48,7 +48,7 @@ As telas do app são em **português do Brasil**. Os cards podem estar em qualqu
 
 | Plataforma | Onde | Observações |
 | --- | --- | --- |
-| Windows 10 ou 11 (64 bits) | **Microsoft Store** | Em breve: o link entra aqui assim que a loja aprovar o app. Cerca de 400 MB, porque a voz vai dentro. |
+| Windows 10 ou 11 (64 bits) | [**Microsoft Store**](https://apps.microsoft.com/detail/9NWQ08QWNHPD) | A página abre assim que a loja aprovar o app. Cerca de 400 MB, porque a voz vai dentro. |
 | Android 7.0 ou mais novo (ARM de 64 bits) | [**Página oficial de versões**](https://github.com/PedroLuis-Ape/piteco-lite/releases/latest): `Piteco-Lite-<versão>.apk` | O Android pede para permitir a instalação pelo navegador ou gerenciador de arquivos. Permita só para essa instalação. Cerca de 420 MB. |
 
 Não existe outro lugar oficial. **Não há instalador de Windows para baixar de um site:** se alguém mandar um, não abra.

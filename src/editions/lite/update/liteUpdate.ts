@@ -12,6 +12,8 @@
  *   version exists and opens the official download page; Android itself refuses an APK signed with another key.
  * - Microsoft Store: the Store updates the app. This copy never checks, downloads or installs anything
  *   (src-tauri/src/lite_channel.rs says which copy it is; the Store one is compiled the same, but gets no updater).
+ * - Google Play: Play updates the app and its policy forbids any other way, so the bundle built for it
+ *   (build-android-lite.ps1 -Distribution aab sets VITE_PITECO_LITE_CHANNEL=play) never checks or opens the APK page.
  *
  * Checking needs the internet; studying never does. Every failure here is silent for the student unless they asked
  * to check, and never blocks the app.
@@ -39,8 +41,8 @@ export interface LiteUpdateState {
   percent: number | null;
   message: string | null;
   platform: "windows" | "android" | "other";
-  /** "store" when the Microsoft Store installed this copy; the Store is then the only one that updates it. */
-  channel: "store" | "direct";
+  /** "store" (Microsoft Store) and "play" (Google Play) copies are updated only by the shop they came from. */
+  channel: "store" | "play" | "direct";
 }
 
 type DesktopUpdate = {
@@ -127,8 +129,9 @@ async function checkAndroid(current: string): Promise<void> {
 
 let channel: Promise<LiteUpdateState["channel"]> | null = null;
 
-/** Which copy this is. Only Windows has a Store copy; an answer that never comes counts as the direct installer. */
+/** Which copy this is. On Windows, an answer that never comes counts as the direct installer. */
 function installChannel(): Promise<LiteUpdateState["channel"]> {
+  if (state.platform === "android" && import.meta.env.VITE_PITECO_LITE_CHANNEL === "play") return Promise.resolve("play");
   if (state.platform !== "windows") return Promise.resolve("direct");
   channel ??= invoke<string>("lite_install_channel").then(
     (value) => (value === "store" ? "store" : "direct"),
@@ -140,8 +143,9 @@ function installChannel(): Promise<LiteUpdateState["channel"]> {
 /** Asks the Lite channel for a newer version. `manual` shows errors; the automatic check stays silent. */
 export async function checkForLiteUpdate({ manual = false }: { manual?: boolean } = {}): Promise<void> {
   if (state.status === "checking" || state.status === "downloading" || state.status === "installing") return;
-  if ((await installChannel()) === "store") {
-    set({ channel: "store", currentVersion: await getVersion().catch(() => null) });
+  const from = await installChannel();
+  if (from !== "direct") {
+    set({ channel: from, currentVersion: await getVersion().catch(() => null) });
     return;
   }
   if (!manual) {

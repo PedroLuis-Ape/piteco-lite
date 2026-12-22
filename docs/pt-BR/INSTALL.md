@@ -4,7 +4,7 @@ Português | [English](../INSTALL.md)
 
 ## Onde baixar
 
-- **Windows:** só pela **Microsoft Store**. Em breve: o link entra no [README](../../README.pt-BR.md#baixar) assim que a loja aprovar o app.
+- **Windows:** só pela [**Microsoft Store**](https://apps.microsoft.com/detail/9NWQ08QWNHPD). A página abre assim que a loja aprovar o app.
 - **Android:** só pela página oficial de versões, **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**
 
 Não baixe o Piteco Lite de outros sites, conversas ou links de compartilhamento. Ninguém precisa que você desligue o antivírus para instalá-lo.

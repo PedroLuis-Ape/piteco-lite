@@ -14,7 +14,8 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - **Word meanings in the five games**, offline: the underlined word opens by tap, click or keyboard. A meaning that is the whole answer waits for the answer.
 - The AI prompt generator can ask for a whole lesson (CSV with lists and glossary).
 - Study with the phone lying down: question on the left, answer on the right.
-- A Microsoft Store package for Windows. The Store updates that copy; the app never looks for updates by itself there.
+- A Microsoft Store package for Windows and a Google Play bundle for Android. The shop updates that copy; the app never looks for updates by itself there.
+- The licence text and copyright notice of every component are inside the app, in **Ajustes > Privacidade e licenças**.
 
 ### Changed
 
@@ -34,6 +35,11 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - Keyboard and screen reader: names on icon buttons, selected options announced, focus kept visible and returned when a dialog closes.
 - The virtual keyboard and the bottom bar no longer cover the field being typed in.
 - On very small screens and with the text very enlarged, words are no longer cut in two and the bar of sections no longer squeezes the page.
+- A card with an opening bracket that never closed and many slashes could freeze the app when the voice read it.
+
+### Security
+
+- React Router 7.18.3 and Zod 4.6.6, the first versions without two known high-severity flaws.
 
 ## 1.0.0 (source code only / só o código)
 

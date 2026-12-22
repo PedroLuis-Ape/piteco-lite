@@ -4,7 +4,7 @@
 
 ## Where to download
 
-- **Windows:** only from the **Microsoft Store**. Coming soon: the link will be in the [README](../README.md#download) as soon as the Store approves the app.
+- **Windows:** only from the [**Microsoft Store**](https://apps.microsoft.com/detail/9NWQ08QWNHPD). The page opens as soon as the Store approves the app.
 - **Android:** only from the official release page, **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**
 
 Do not download Piteco Lite from other sites, chats or file-sharing links. Nobody needs your antivirus switched off to install it.

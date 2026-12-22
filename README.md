@@ -49,7 +49,7 @@ The app screens are in **Portuguese (Brazil)**. The cards can be in any of 32 la
 
 | Platform | Where | Notes |
 | --- | --- | --- |
-| Windows 10 or 11 (64-bit) | **Microsoft Store** | Coming soon: the link will be here as soon as the Store approves the app. About 400 MB, because the voice is inside. |
+| Windows 10 or 11 (64-bit) | [**Microsoft Store**](https://apps.microsoft.com/detail/9NWQ08QWNHPD) | The page opens as soon as the Store approves the app. About 400 MB, because the voice is inside. |
 | Android 7.0 or newer (64-bit ARM) | [**Official release page**](https://github.com/PedroLuis-Ape/piteco-lite/releases/latest): `Piteco-Lite-<version>.apk` | Android asks you to allow installing from the browser or file manager. Allow it only for this install. About 420 MB. |
 
 There is no other official place. **There is no Windows installer to download from a website:** if someone sends you one, do not open it.

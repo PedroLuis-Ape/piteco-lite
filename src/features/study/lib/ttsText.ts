@@ -37,7 +37,7 @@ export function cleanTextForTTS(text: string): string {
   cleaned = cleaned.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ''); // Regional Indicator Symbols
   
   // 3. Trata colchetes com alternativas [opção1 / opção2] - escolhe a primeira
-  cleaned = cleaned.replace(/\[([^\]\/]+)(?:\/[^\]]+)*\]/g, '$1');
+  cleaned = cleaned.replace(/\[([^\]\/]+)(?:\/[^\]]+)?\]/g, '$1');
   
   // 4. Remove espaços múltiplos e trim
   cleaned = cleaned.replace(/\s+/g, ' ').trim();
