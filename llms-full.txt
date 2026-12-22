@@ -1622,7 +1622,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ### Security
 
-- React Router 7.18.3 and Zod 4.6.6, the first versions without two known high-severity flaws.
+- React Router 7.18.5 and Zod 4.6.6, the first versions without two known high-severity flaws.
 
 ## 1.0.0 (source code only / só o código)
 
