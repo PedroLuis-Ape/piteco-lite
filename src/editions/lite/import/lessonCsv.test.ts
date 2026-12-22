@@ -1,7 +1,7 @@
 // A CSV that brings the whole lesson: folders, lists, languages and glossary, from the text to the plan.
 import { describe, expect, it } from "vitest";
 import {
-  buildImportPlan, checkGlossary, CREATE_NEW, NO_CHOICES, pairKey, resolveGroups,
+  buildImportPlan, checkGlossary, CREATE_NEW, NO_CHOICES, pairKey, resolveGroups, singleGroup,
   type ExistingCard, type Library, type PairFixes, type PlanChoices, type ResolveOptions,
 } from "./importPlan";
 import { LESSON_TEMPLATE_CSV, LESSON_TEMPLATE_FILE, lessonTemplateFileText } from "./lessonTemplate";
@@ -264,5 +264,22 @@ describe("glossary problems", () => {
     expect(fixed).toMatchObject({ unresolved: 0, excluded: 1, issues: [{ raw: "good = bom", problem: null }] });
     expect(fixed.pairs.get(0)?.map((p) => p.text)).toEqual(["good", "morning", "dia"]);
     expect(checkGlossary(entries, { [pairKey(0, 0)]: "" }).issues[0].problem).toMatch(/deixe-o de fora/);
+  });
+});
+
+describe("plain text with the languages in the first line", () => {
+  const { entries } = parseSimpleCards("Francês / Português\nbonjour / olá\nmerci / obrigado");
+  const target = { list: null, folderId: null, folderTitle: "Minhas listas", listTitle: "Francês 1" };
+
+  it("a new list gets those languages, also with the sides inverted", () => {
+    expect(entries).toHaveLength(2);
+    expect(singleGroup(entries, target, resolveOptions())).toMatchObject({ langA: "fr", langB: "pt", questions: [] });
+    expect(singleGroup(entries, target, resolveOptions({ swapped: true }))).toMatchObject({ langA: "pt", langB: "fr", questions: [] });
+  });
+
+  it("a list in another language is not changed without asking", () => {
+    const existing = list("l1", "f1", "Inglês 1");
+    const group = singleGroup(entries, { ...target, list: existing, folderId: "f1" }, resolveOptions({ library: { folders: [folder("f1", "Minhas listas")], lists: [existing] } }));
+    expect(group).toMatchObject({ setLanguages: false, questions: [{ kind: "other-languages", langA: "fr", langB: "pt" }] });
   });
 });

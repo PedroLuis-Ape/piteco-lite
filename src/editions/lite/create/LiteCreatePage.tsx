@@ -154,6 +154,11 @@ export default function LiteCreatePage() {
   const sample = destination && buildExampleLines(destination.langA, destination.langB);
   const example = sample && !sample.generic ? sample.lines[0].split(" / ") : undefined;
 
+  const changeDestination = (next: QuickDestination) => {
+    savedListId.current = null;
+    setDestination(next);
+  };
+
   const closeEditor = () => {
     setEditing(false);
     changeButton.current?.focus();
@@ -190,7 +195,7 @@ export default function LiteCreatePage() {
                 {editing ? "Fechar" : "Alterar"}
               </Button>
             </div>
-            {editing && <DestinationEditor id={editorId} library={library} destination={destination} onChange={setDestination} onDone={closeEditor} />}
+            {editing && <DestinationEditor id={editorId} library={library} destination={destination} onChange={changeDestination} onDone={closeEditor} />}
           </Card>
 
           <CreateFlashcardForm

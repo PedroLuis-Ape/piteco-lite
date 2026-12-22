@@ -568,6 +568,8 @@ function parseLines(text: string): ParseResult {
   let fences = 0;
   let sawFirst = false;
   const suggested: NonNullable<ParseResult["suggestedList"]> = {};
+  /** The languages the header names go on every card, as the language columns of a CSV do. */
+  const languages: Pick<ParsedEntry, "langLeft" | "langRight"> = {};
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const t = lines[i].trim();
@@ -583,10 +585,12 @@ function parseLines(text: string): ParseResult {
         hadHeader = true;
         suggested.langA = languageFromText(p.left) ?? undefined;
         suggested.langB = languageFromText(p.right) ?? undefined;
+        if (suggested.langA) languages.langLeft = p.left;
+        if (suggested.langB) languages.langRight = p.right;
         continue;
       }
     }
-    entries.push(entryFromLine(entries.length, i + 1, t));
+    entries.push({ ...entryFromLine(entries.length, i + 1, t), ...languages });
   }
   if (hadHeader) warnings.push("A primeira linha parece um cabeçalho e não foi contada como flashcard.");
   if (fences) warnings.push("Ignorei as marcas ``` de bloco de código que algumas IAs colocam.");

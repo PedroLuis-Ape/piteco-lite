@@ -1618,6 +1618,8 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - Keyboard and screen reader: names on icon buttons, selected options announced, focus kept visible and returned when a dialog closes.
 - The virtual keyboard and the bottom bar no longer cover the field being typed in.
 - On very small screens and with the text very enlarged, words are no longer cut in two and the bar of sections no longer squeezes the page.
+- Pasted text whose first line names the languages ("Francês / Português") creates the list in those languages.
+- **Salvar e estudar** opens the list shown on the screen after you change it.
 - A card with an opening bracket that never closed and many slashes could freeze the app when the voice read it.
 
 ### Security
