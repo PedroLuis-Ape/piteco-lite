@@ -33,6 +33,7 @@ const ListDetail = lazy(() => import("@/pages/ListDetail"));
 const GamesHub = lazy(() => import("@/pages/GamesHub"));
 const Study = lazy(() => import("@/pages/Study"));
 const MixedStudy = lazy(() => import("@/pages/MixedStudy"));
+const LiteCreatePage = lazy(() => import("./create/LiteCreatePage"));
 const LiteImportPage = lazy(() => import("./import/LiteImportPage"));
 const LiteBackupPage = lazy(() => import("./backup/LiteBackupPage"));
 const Trash = lazy(() => import("@/pages/Trash"));
@@ -81,6 +82,7 @@ const LiteApp = () => (
                           <Route path="/list/:id/games" element={<ListDirectionGate><GamesHub /></ListDirectionGate>} />
                           <Route path="/list/:id/study" element={<ListDirectionGate><Study /></ListDirectionGate>} />
                           <Route path="/list/:id/mixed-study" element={<ListDirectionGate><MixedStudy /></ListDirectionGate>} />
+                          <Route path="/create" element={<LiteCreatePage />} />
                           <Route path="/import" element={<LiteImportPage />} />
                           <Route path="/local-backup" element={<LiteBackupPage />} />
                           <Route path="/trash" element={<Trash />} />

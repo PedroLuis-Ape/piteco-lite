@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { EDITION_FEATURES } from "@/editions/features";
 import { useLocation } from "react-router-dom";
 import { useListGlossary } from "@/hooks/useListGlossary";
 import {
@@ -37,8 +38,10 @@ export function useResolvedStudyGlossaryHints(
 ): { mergedHintsA?: MergedHint[]; mergedHintsB?: MergedHint[]; isLoading: boolean } {
   const location = useLocation();
   const sideAgnosticStudy = isSideAgnosticStudyType(input.studyType);
+  // The Lite has only the meanings stored in each card; it never reads a list or folder glossary.
   const needsRuntimeGlossary =
-    FEATURE_FLAGS.glossary_enabled
+    EDITION_FEATURES.glossary
+    && FEATURE_FLAGS.glossary_enabled
     && FEATURE_FLAGS.word_hints_enabled
     && (input.mergedHintsA === undefined || input.mergedHintsB === undefined);
   const listId = needsRuntimeGlossary ? listIdFromPath(location.pathname) : undefined;

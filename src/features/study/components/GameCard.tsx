@@ -23,7 +23,7 @@ export function GameCardHeader({ badge, actions, className }: { badge?: ReactNod
 type BadgeTone = "primary" | "amber" | "muted";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  primary: "bg-primary/15 text-primary",
+  primary: "bg-primary/10 text-primary",
   amber: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
   muted: "bg-muted text-muted-foreground",
 };

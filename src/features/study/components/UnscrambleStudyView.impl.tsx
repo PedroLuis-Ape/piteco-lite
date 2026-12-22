@@ -269,7 +269,7 @@ export const UnscrambleStudyView = ({
         />
         <FitText measureKey={question} range="prompt" maxHeight="26dvh" className="mt-3 sm:mt-4" dataAttributes={{ "data-study-prompt": "true" }}
           textClassName="text-balance px-1 text-center font-bold leading-snug">
-          <InteractiveText text={promptSide.display ?? question} wordHints={promptWordHints} mergedHints={promptMergedHints} side={isAFirst ? "A" : "B"} speakOnHintClick={ttsEnabled} speakLang={questionLang} />
+          <InteractiveText text={promptSide.display ?? question} wordHints={promptWordHints} mergedHints={promptMergedHints} side={isAFirst ? "A" : "B"} speakOnHintClick={ttsEnabled} speakLang={questionLang} pendingAnswer={submitted ? undefined : correctSentence} />
         </FitText>
       </Card>
 

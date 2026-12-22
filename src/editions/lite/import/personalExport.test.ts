@@ -19,14 +19,17 @@ describe("Personal plain-text export", () => {
     "key card / cartão-chave",
   ].join("\n");
 
-  it("keeps every card, drops the markers and warns about what changed", () => {
+  it("keeps every card in its folder and list, drops the markers and warns about what changed", () => {
     const r = parseSimpleCards(exported);
     expect(r.format).toBe("personal-text");
     expect(r.entries.map((e) => `${e.left}|${e.right}`)).toEqual([
       "check-in|fazer o check-in", "bank|banco", "bank|margem", "key card|cartão-chave",
     ]);
     expect(r.entries.every((e) => !e.error)).toBe(true);
-    expect(r.warnings.join(" ")).toMatch(/2 listas/);
+    expect(r.structured).toBe(true);
+    expect(r.entries.map((e) => `${e.folder} › ${e.list}`)).toEqual([
+      "Viagens › Aeroporto", "Viagens › Aeroporto", "Viagens › Aeroporto", "Viagens › Hotel",
+    ]);
     expect(r.warnings.join(" ")).toMatch(/camadas/);
     expect(r.suggestedList?.title).toBe("Aeroporto");
   });
@@ -77,8 +80,21 @@ describe("Personal JSON export (app-piteco-super-import)", () => {
     expect(warnings).toMatch(/explicações detalhadas/);
     expect(warnings).toMatch(/glossário/);
     expect(warnings).toMatch(/camadas/);
+    // The highlight has no translation, so it cannot be a meaning; it is listed as left out, not invented.
+    expect(r.entries[0].glossary).toBeUndefined();
     // The source text is never rewritten.
     expect(JSON.stringify(pkg)).toBe(original);
+  });
+
+  it("keeps the folder, the list, the languages and the meanings of each card", () => {
+    const card = { type: "normal", front: "I give up", back: "Eu desisto", word_hints: [{ side: "A", text: "give up", translation: "desistir", note: "phrasal verb" }, { side: "B", text: "desisto", translation: "give up" }] };
+    const data = { ...pkg, package: { ...pkg.package, folders: [{ name: "Viagens", lists: [{ ...pkg.package.folders[0].lists[0], cards: [card] }] }] } };
+    const [entry] = parseSimpleCards(JSON.stringify(data)).entries;
+    expect(entry).toMatchObject({ folder: "Viagens", list: "Aeroporto", langLeft: "en", langRight: "pt-BR" });
+    expect(entry.glossary).toMatchObject([
+      { of: "left", text: "give up", translation: "desistir", note: "phrasal verb", error: null },
+      { of: "right", text: "desisto", translation: "give up", error: null },
+    ]);
   });
 
   it("a JSON that is not a Piteco export is refused with a clear line, not guessed", () => {
@@ -110,11 +126,12 @@ describe("Personal special-cards CSV", () => {
     expect(r.warnings.join(" ")).toMatch(/ignoradas/);
   });
 
-  it("the global CSV (folder_name, list_name, front, back) suggests the list name", () => {
+  it("the global CSV (folder_name, list_name, front, back) keeps the folder and the list", () => {
     const csv = '"folder_name","list_name","front","back"\n"Viagens","Aeroporto","luggage","bagagem"';
     const r = parseSimpleCards(csv, { kind: "csv" });
-    expect(r.entries[0]).toMatchObject({ left: "luggage", right: "bagagem" });
+    expect(r.entries[0]).toMatchObject({ left: "luggage", right: "bagagem", folder: "Viagens", list: "Aeroporto" });
+    expect(r.structured).toBe(true);
     expect(r.suggestedList?.title).toBe("Aeroporto");
-    expect(r.warnings.join(" ")).toMatch(/folder_name/);
+    expect(r.warnings.join(" ")).not.toMatch(/ignoradas/);
   });
 });

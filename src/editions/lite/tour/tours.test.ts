@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./startPaths", () => ({
@@ -13,7 +14,7 @@ const SAMPLE_ROUTES: Record<string, string> = {
   stats: "/dashboard",
   library: "/folders",
   "folder-lists": "/folder/abc",
-  "flashcard-create": "/list/abc",
+  "flashcard-create": "/create",
   "list-study": "/list/abc",
   games: "/list/abc/games",
   favorites: "/list/abc",
@@ -68,10 +69,10 @@ describe("tour registry", () => {
     }
   });
 
-  it("uses relative docs paths that end in .md", () => {
+  it("links only to pages the public documentation has", () => {
     for (const tour of TOURS) {
       for (const path of [tour.docs, ...tour.steps.map((step) => step.docs)]) {
-        if (path !== undefined) expect(path, tour.id).toMatch(/^[a-z0-9\-/]+\.md$/);
+        if (path !== undefined) expect(existsSync(`docs/${path}`), `${tour.id}: ${path}`).toBe(true);
       }
     }
   });
@@ -84,6 +85,13 @@ describe("tour registry", () => {
       expect(tour.match(`${route}/`, "", ""), `${tour.id} trailing slash`).toBe(true);
       // Never on the screens of the Personal app.
       for (const foreign of ["/store", "/classes", "/profile", "/list/abc/itens"]) expect(tour.match(foreign, "", ""), `${tour.id} ${foreign}`).toBe(false);
+    }
+  });
+
+  it("creating and importing are never interrupted by a tour", () => {
+    for (const tour of TOURS) {
+      const interrupts = ["/create", "/import"].some((path) => tour.match(path, "", ""));
+      if (interrupts) expect(tour.onRequest, tour.id).toBe(true);
     }
   });
 

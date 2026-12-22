@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildAiPrompt, buildExampleLines, clampQuantity } from "./buildAiPrompt";
+import { buildAiPrompt, buildExampleLines, buildLessonExample, clampQuantity, LESSON_HEADER } from "./buildAiPrompt";
 import { findDuplicates, toStoredCard } from "./duplicates";
+import { checkGlossary } from "./importPlan";
 import { parseSimpleCards } from "./parseSimpleCards";
 
 const FULL = {
@@ -71,6 +72,31 @@ describe("prompt text", () => {
     expect(clampQuantity("abc")).toBe(20);
     expect(clampQuantity(99999)).toBe(500);
     expect(clampQuantity(7.9)).toBe(7);
+  });
+});
+
+describe("asking for a whole lesson", () => {
+  it("asks for the CSV with its exact header, the languages and the glossary rules", () => {
+    const p = buildAiPrompt({ ...FULL, format: "lesson" });
+    expect(p).toContain("Crie 12 flashcards sobre viagens");
+    expect(p).toContain(`\n${LESSON_HEADER}\n`);
+    expect(p).toContain("Em Idioma frente escreva en e em Idioma verso escreva pt.");
+    expect(p).toContain("Copie a palavra exatamente como ela aparece na frente");
+    expect(p).toMatch(/Orientações adicionais do estudante/);
+    expect(p).not.toContain("separador ' / '");
+    expect(p).not.toMatch(PLACEHOLDER);
+  });
+
+  it("the example of the request is a lesson the importer accepts, glossary included", () => {
+    for (const [a, b] of [["en", "pt"], ["pt-BR", "en"], ["es", "pt"], ["fr", "de"], ["it", "ru"], ["ja", "pt"], ["pl", "tr"]]) {
+      const example = buildLessonExample(a, b);
+      const r = parseSimpleCards(example.lines.join("\n"));
+      expect(r.structured, `${a}-${b}`).toBe(true);
+      expect(r.entries.map((e) => [e.folder, e.list, e.error])).toEqual([["Aula 1", "Gostos", null], ["Aula 1", "Na cidade", null]]);
+      const glossary = checkGlossary(r.entries, {});
+      expect(glossary.issues, `${a}-${b}`).toEqual([]);
+      if (!example.generic && a !== "ja") expect(glossary.pairs.size, `${a}-${b}`).toBe(2);
+    }
   });
 });
 

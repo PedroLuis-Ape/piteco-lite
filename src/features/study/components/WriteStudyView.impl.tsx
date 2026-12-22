@@ -680,6 +680,7 @@ export const WriteStudyView = ({
                   side={isAFirst ? "A" : "B"}
                   speakOnHintClick={ttsEnabled}
                   speakLang={promptLang}
+                  pendingAnswer={hasFeedback ? undefined : correctAnswer}
                 />
               </FitText>
             )}

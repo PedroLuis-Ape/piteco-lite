@@ -29,6 +29,9 @@ import { useTTS } from "@/features/study/hooks/useTTS";
 import { HintButton } from "@/features/study/components/HintButton";
 import { toBCP47 } from "@/features/study/lib/resolveStudySides";
 import { isPersonalEdition } from "@/local/personalEdition";
+import { isLiteEdition } from "@/editions/edition";
+import { firstStudyPath } from "@/features/study/lib/studyLaunchParams";
+import { languageNameInPortuguese } from "@/features/study/lib/cardOrientation";
 import { CreateFlashcardForm } from "@/components/CreateFlashcardForm";
 import { ItemsSection } from "@/features/items/ItemsSection";
 import { countStudyItemsByList } from "@/local/itemRepository";
@@ -53,6 +56,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ListStudyTypeSelector, ListStudySettings, listRowToSettings, settingsToDbColumns } from "@/features/study/components/ListStudyTypeSelector";
 import { ListGlossaryManager } from "@/features/study/components/ListGlossaryManager";
 import { useListGlossary } from "@/hooks/useListGlossary";
+import { parseStoredWordHints } from "@/features/study/lib/wordHints";
 import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
@@ -144,6 +148,13 @@ const searchableTextForCard = (card: Flashcard) =>
     .toLowerCase();
 
 // ── PERF: Memoized card row to avoid re-render on selection/search ──
+/** Lite: "Frente · Inglês", or only the position when the side has no other name. */
+const sideLabel = (position: string, name: string, lang: string) => {
+  const language = languageNameInPortuguese(lang);
+  const shown = language && name === getLangLabel(lang) ? language.charAt(0).toLocaleUpperCase("pt-BR") + language.slice(1) : name;
+  return !shown || shown === position ? position : `${position} · ${shown}`;
+};
+
 const FlashcardRow = memo(({
   flashcard,
   isSelected,
@@ -192,7 +203,7 @@ const FlashcardRow = memo(({
       }
     }}
   >
-    <div className="flex items-start gap-3">
+    <div data-card-row className="flex items-start gap-3">
       {canEdit && (
         <div className="pt-1" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           <Checkbox
@@ -379,6 +390,7 @@ const ListDetail = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const personal = isPersonalEdition();
+  const lite = isLiteEdition();
   const [importRequest, setImportRequest] = useState(0);
   const { speak } = useTTS();
   const playLanguage = useRef("");
@@ -543,7 +555,9 @@ const ListDetail = () => {
         to - from + 1,
       );
       if (signal?.aborted) throw new DOMException("The operation was aborted.", "AbortError");
-      return { data: localCards, error: null };
+      // The database keeps the word meanings as JSON text. Without this the edit dialog would open without them and
+      // saving any correction would erase the glossary of the card.
+      return { data: localCards.map((card) => ({ ...card, word_hints: parseStoredWordHints(card.word_hints_json) })), error: null };
     }
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -706,7 +720,23 @@ const ListDetail = () => {
     setVisibleLimit(PAGE_SIZE);
   }, [cardSearch, flashcards.length]);
 
-  const handleAddFlashcard = async (term: string, translation: string, hint?: string, imageUrlA?: string, imageUrlB?: string, wordHints?: unknown) => {
+  /**
+   * After a card is stored, the list on screen is read again. A failure here never sends the card again: the card is
+   * already in the list, only the screen is behind.
+   */
+  const refreshAfterAdd = async () => {
+    if (isDesktopLocalRuntime() && id) setFullFlashcardsRequestedFor(id);
+    const result = await refetchAllFlashcards();
+    invalidateFlashcardDerivedState(queryClient);
+    if (!result.isError) return;
+    toast.warning("O card foi salvo, mas a lista não atualizou na tela.", {
+      action: { label: "Atualizar", onClick: () => { void refreshAfterAdd(); } },
+    });
+  };
+
+  /** Resolves once the card is stored and rejects when it is not (the form keeps the text and offers to retry). */
+  const handleAddFlashcard = async (term: string, translation: string, hint?: string, imageUrlA?: string, imageUrlB?: string, wordHints?: unknown): Promise<void> => {
+    const hints = Array.isArray(wordHints) && wordHints.length > 0 ? wordHints : null;
     try {
       if (isDesktopLocalRuntime() && userId && id) {
         await createLocalFlashcard({
@@ -717,38 +747,33 @@ const ListDetail = () => {
           hint: hint || null,
           image_url_a: imageUrlA || null,
           image_url_b: imageUrlB || null,
+          word_hints_json: hints ? JSON.stringify(hints) : null,
         });
-        await loadFlashcards();
-        toast.success(t("library.list.toast.cardAdded", { defaultValue: "Card adicionado" }));
-        return;
+      } else {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) throw new Error(t("library.collection.mustBeSignedIn"));
+
+        const insertData: Record<string, unknown> = {
+          list_id: id,
+          user_id: session.user.id,
+          term,
+          translation,
+          hint: hint || null,
+        };
+        if (imageUrlA) insertData.image_url_a = imageUrlA;
+        if (imageUrlB) insertData.image_url_b = imageUrlB;
+        if (hints) insertData.word_hints = hints;
+
+        const { error } = await supabase
+          .from("flashcards")
+          .insert(insertData as any);
+
+        if (error) throw error;
       }
-
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-
-      const insertData: Record<string, unknown> = {
-        list_id: id,
-        user_id: session.user.id,
-        term,
-        translation,
-        hint: hint || null,
-      };
-      if (imageUrlA) insertData.image_url_a = imageUrlA;
-      if (imageUrlB) insertData.image_url_b = imageUrlB;
-      if (wordHints && Array.isArray(wordHints) && wordHints.length > 0) {
-        insertData.word_hints = wordHints;
-      }
-
-      const { error } = await supabase
-        .from("flashcards")
-        .insert(insertData as any);
-
-      if (error) throw error;
-      loadFlashcards();
-      invalidateFlashcardDerivedState(queryClient);
     } catch (error: any) {
-      toast.error(t("library.list.toast.addCardError", { message: error.message }));
+      throw new Error(t("library.list.toast.addCardError", { message: error?.message ?? String(error) }));
     }
+    void refreshAfterAdd();
   };
 
   const handleDeleteFlashcard = useCallback(async (flashcardId: string) => {
@@ -1324,11 +1349,11 @@ const ListDetail = () => {
               {effectiveSettings.studyType === "language" && (
                 <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-muted-foreground">
                   <span className="px-2 py-0.5 rounded bg-muted font-medium">
-                    A: {effectiveSettings.labelsA}
+                    {lite ? sideLabel("Frente", effectiveSettings.labelsA, effectiveSettings.langA) : `A: ${effectiveSettings.labelsA}`}
                   </span>
                   <span>→</span>
                   <span className="px-2 py-0.5 rounded bg-muted font-medium">
-                    B: {effectiveSettings.labelsB}
+                    {lite ? sideLabel("Verso", effectiveSettings.labelsB, effectiveSettings.langB) : `B: ${effectiveSettings.labelsB}`}
                   </span>
                   {!effectiveSettings.isListOverride && !personal && (
                     <span className="text-muted-foreground/60 italic text-[10px]">{t("library.list.inheritedFromFolder")}</span>
@@ -1419,7 +1444,7 @@ const ListDetail = () => {
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={handleOpenSettings}>
                       <Settings className="mr-2 h-4 w-4" />
-                      Configurações A/B
+                      {lite ? "Configurações da lista" : "Configurações A/B"}
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setSwapDialogOpen(true)}>
                       <ArrowLeftRight className="mr-2 h-4 w-4" />
@@ -1539,9 +1564,9 @@ const ListDetail = () => {
                 Exportar Lista ({flashcards.length} cards)
               </DialogTitle>
               <p className="text-xs text-muted-foreground mt-1">
-                Formato: <span className="font-semibold text-foreground">A ({effectiveSettings.labelsA})</span>
+                Formato: <span className="font-semibold text-foreground">{lite ? sideLabel("Frente", effectiveSettings.labelsA, effectiveSettings.langA) : `A (${effectiveSettings.labelsA})`}</span>
                 {" / "}
-                <span className="font-semibold text-foreground">B ({effectiveSettings.labelsB})</span>
+                <span className="font-semibold text-foreground">{lite ? sideLabel("Verso", effectiveSettings.labelsB, effectiveSettings.langB) : `B (${effectiveSettings.labelsB})`}</span>
               </p>
             </DialogHeader>
             <div className="min-h-0 flex-1 overflow-y-auto space-y-4">
@@ -1621,9 +1646,11 @@ const ListDetail = () => {
           {canEdit && (
             <CreateFlashcardForm 
               onAdd={handleAddFlashcard}
-              labelA={effectiveSettings.labelsA}
-              labelB={effectiveSettings.labelsB}
+              labelA={lite ? sideLabel("Frente", effectiveSettings.labelsA, effectiveSettings.langA) : effectiveSettings.labelsA}
+              labelB={lite ? sideLabel("Verso", effectiveSettings.labelsB, effectiveSettings.langB) : effectiveSettings.labelsB}
               studyType={effectiveSettings.studyType}
+              onStudy={lite && id ? () => navigate(firstStudyPath(id)) : undefined}
+              hasCards={flashcards.length > 0}
             />
           )}
 
@@ -1793,8 +1820,8 @@ const ListDetail = () => {
         onClose={() => setEditingFlashcard(null)}
         onSave={handleUpdateFlashcard}
         studyType={effectiveSettings.studyType}
-        labelA={effectiveSettings.labelsA}
-        labelB={effectiveSettings.labelsB}
+        labelA={lite ? sideLabel("Frente", effectiveSettings.labelsA, effectiveSettings.langA) : effectiveSettings.labelsA}
+        labelB={lite ? sideLabel("Verso", effectiveSettings.labelsB, effectiveSettings.langB) : effectiveSettings.labelsB}
       />
 
       {/* Merge into layers dialog */}

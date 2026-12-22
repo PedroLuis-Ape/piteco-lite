@@ -5,7 +5,8 @@ import { ReinforcementExample } from "@/features/study/components/ReinforcementE
 import { NativeReinforcementNote } from "@/features/study/components/NativeReinforcementNote";
 import { WordSelectionBar } from "@/features/study/components/WordSelectionBar";
 import { WordSelectionContext } from "@/features/study/lib/wordSelection";
-import { useNativeReinforcementContext } from "@/features/study/hooks/useNativeReinforcementContext";
+import { useNativeReinforcementContext, usePrefetchNativeReinforcementOrigins } from "@/features/study/hooks/useNativeReinforcementContext";
+import { reinforcementSideLanguages } from "@/features/study/lib/reinforcementSideLanguages";
 import { useWordSelection } from "@/features/study/hooks/useWordSelection";
 import { useQuery } from "@tanstack/react-query";
 import { useReinforcement, useReinforcementMutation } from "@/hooks/useReinforcement";
@@ -1149,7 +1150,10 @@ export default function MixedStudy() {
     queryFn: () => getLocalList(userId!, listId!),
   });
   const systemKind = nativeList.data?.system_kind ?? "user";
-  const nativeOrigin = useNativeReinforcementContext(userId, currentCard?.id, systemKind === "reinforcement" || systemKind === "word_reinforcement");
+  const isReinforcementList = systemKind === "reinforcement" || systemKind === "word_reinforcement";
+  const nativeOrigin = useNativeReinforcementContext(userId, currentCard?.id, isReinforcementList);
+  // The next card's origin is loaded ahead, so its languages never change after it appears.
+  usePrefetchNativeReinforcementOrigins(userId, [mixed.state?.currentRoundCardIds?.[(mixed.state?.currentIndex ?? 0) + 1]], isReinforcementList);
   const ordinaryGlossary = useQuery({
     queryKey: ["native-reinforcement-list-glossary", userId, listId],
     enabled: EDITION_FEATURES.glossary && isDesktopLocalRuntime() && !!listId && !!userId && !!nativeList.data && systemKind === "user",
@@ -1173,8 +1177,13 @@ export default function MixedStudy() {
       save: () => { if (currentCard && !markedCard) reinforceCard.mutate({ sourceCardId: currentCard.id, enabled: true }); },
     },
   });
-  const sourceLangA = nativeOrigin.data?.source?.lang_a ?? effectiveListSettings.langA;
-  const sourceLangB = nativeOrigin.data?.source?.lang_b ?? effectiveListSettings.langB;
+  // One rule for every Reforço card (reinforcementSideLanguages): words speak the collection's languages,
+  // copied sentences the source list's effective ones. Never the source list's raw lang_a/lang_b.
+  const { langA: sourceLangA, langB: sourceLangB } = reinforcementSideLanguages({
+    systemKind,
+    collection: effectiveListSettings,
+    source: nativeOrigin.data?.sourceLanguages,
+  });
   const currentCardLayers = (currentCard as (MixedFlashcard & { __layers?: MixedFlashcard[] }) | undefined)?.__layers;
   const statusIdentity = useMemo(
     () => resolveCardStatusIdentity({
@@ -1608,7 +1617,7 @@ export default function MixedStudy() {
   return (
     <WordSelectionContext.Provider value={wordSelection.controller}>
     <div className="min-h-screen bg-background px-2 py-2 sm:px-6 sm:py-6">
-      <div className="mx-auto max-w-5xl space-y-2 sm:space-y-4">
+      <div className="mixed-study-page mx-auto max-w-5xl space-y-2 sm:space-y-4">
         <div className="flex items-center justify-between gap-2">
           <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => void askExit()}>
             <ArrowLeft className="mr-1 h-4 w-4" />Sair

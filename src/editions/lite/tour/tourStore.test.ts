@@ -15,10 +15,10 @@ function memoryStorage(initial?: string): TourStorageLike & { data: Map<string, 
 const tour = (version: number, sinces: number[] = [1, 1, 1]) => ({ id: "t", version, steps: sinces.map((since, index) => ({ id: `s${index}`, since })) });
 
 describe("tour store", () => {
-  it("starts empty and persists completed and skipped tours with their version", () => {
+  it("starts empty, with the automatic tours off, and persists completed and skipped tours with their version", () => {
     const storage = memoryStorage();
     const store = createTourStore(storage, () => 123);
-    expect(store.getState()).toEqual({ schema: 1, disabled: false, tours: {} });
+    expect(store.getState()).toEqual({ schema: 1, disabled: true, tours: {} });
     store.finish("home", 2, "completed");
     store.finish("library", 1, "skipped");
     const reloaded = createTourStore(storage);
@@ -33,13 +33,19 @@ describe("tour store", () => {
     const store = createTourStore(storage);
     let calls = 0;
     const off = store.subscribe(() => { calls += 1; });
-    store.setDisabled(true);
+    store.setDisabled(false);
+    store.setDisabled(false);
+    expect(calls).toBe(1);
+    expect(createTourStore(storage).getState().disabled).toBe(false);
+    off();
     store.setDisabled(true);
     expect(calls).toBe(1);
     expect(createTourStore(storage).getState().disabled).toBe(true);
-    off();
-    store.setDisabled(false);
-    expect(calls).toBe(1);
+  });
+
+  it("keeps the choice stored by an earlier version", () => {
+    expect(parseTourState(JSON.stringify({ schema: 1, disabled: false, tours: {} })).disabled).toBe(false);
+    expect(parseTourState(JSON.stringify({ schema: 1, disabled: true, tours: {} })).disabled).toBe(true);
   });
 
   it("resets one tour or all of them, keeping the switch", () => {
@@ -70,7 +76,7 @@ describe("tour store", () => {
     expect(parseTourState("not json").tours).toEqual({});
     expect(parseTourState(JSON.stringify({ tours: { a: { status: "weird", version: 1 }, b: { status: "completed", version: "x" } }, disabled: "yes" }))).toEqual({
       schema: 1,
-      disabled: false,
+      disabled: true,
       tours: { b: { status: "completed", version: 1, at: 0 } },
     });
   });

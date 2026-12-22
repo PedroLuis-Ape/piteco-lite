@@ -3,12 +3,13 @@
  *
  * The Personal home's look (welcome banner with the mascot, the three stat stickers, the resume card, recent folders
  * and lists) without anything the Lite does not have: no Reforço, no store, no classes, no profile page, no search.
- * The first-run state explains the three ways to begin: create a list, import cards, or create cards with an AI.
+ * What the student came to do comes first: continue (only with a practice in progress), create cards, import, or
+ * create with an AI. The numbers and the recent lists come after.
  */
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, FolderPlus, Play, Sparkles, Upload } from "lucide-react";
+import { ChevronRight, PenLine, Play, Sparkles, Upload } from "lucide-react";
 import { ApeAppBar } from "@/components/ape/ApeAppBar";
 import { ApeCardFolder } from "@/components/ape/ApeCardFolder";
 import { ApeCardList } from "@/components/ape/ApeCardList";
@@ -32,9 +33,9 @@ function greeting(): string {
 }
 
 const START_ACTIONS = [
-  { label: "Criar uma lista", description: "Na Biblioteca: crie uma pasta ou uma lista e escreva os cards", icon: FolderPlus, path: "/folders" },
-  { label: "Importar cards", description: "Cole linhas como “Good morning / Bom dia” ou escolha um arquivo CSV", icon: Upload, path: "/import" },
-  { label: "Criar com IA", description: "Gere um pedido pronto para o ChatGPT ou outra IA e cole a resposta aqui", icon: Sparkles, path: "/import?ia=1" },
+  { label: "Criar flashcards", description: "Escreva a frente e o verso e comece a estudar", icon: PenLine, path: "/create" },
+  { label: "Importar material", description: "Escolha o arquivo da aula ou cole o texto", icon: Upload, path: "/import" },
+  { label: "Criar com IA", description: "Copie um pedido pronto, use na sua IA e cole a resposta aqui", icon: Sparkles, path: "/import?ia=1" },
 ] as const;
 
 export default function LiteHome() {
@@ -79,27 +80,13 @@ export default function LiteHome() {
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-bold leading-tight sm:text-2xl">{greeting()}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {empty ? "Vamos montar a sua primeira lista de flashcards." : "Continue de onde parou ou escolha uma lista."}
+                  {empty ? "Crie o seu primeiro card ou importe o material da aula." : resume ? "Continue de onde parou ou crie cards novos." : "Escolha uma lista ou crie cards novos."}
                 </p>
               </div>
               <img src={pitecoMascot} alt="" aria-hidden="true" className="helice-mascot" />
             </div>
           </CardContent>
         </Card>
-
-        <div data-motion-stagger data-tour="home-stats" className="grid grid-cols-3 gap-2 sm:gap-3 xl:gap-4">
-          <PersonalStatTile tone="sun" emoji="⭐" value={weeklyPoints} unit="pontos" label="Pontos da semana" hint="1 por resposta, +1 se acertou. Desde segunda." loading={statsLoading} />
-          <PersonalStatTile
-            tone="tangerine"
-            emoji="🔥"
-            value={streakDays}
-            unit={streakDays === 1 ? "dia" : "dias"}
-            label={streakDays === 1 ? "Dia seguido" : "Dias seguidos"}
-            hint={activity?.studiedToday ? "Você já estudou hoje." : streakDays > 0 ? "Estude hoje para não perder." : "Dias seguidos estudando."}
-            loading={statsLoading}
-          />
-          <PersonalStatTile tone="blue" emoji="📋" value={totalLists} unit="listas" label="Listas" loading={loading} />
-        </div>
 
         {resume && resumeRoute ? (
           <Card className="ape-interactive-card overflow-hidden border-border" data-sticker="leaf" data-resume-card="true">
@@ -143,6 +130,20 @@ export default function LiteHome() {
             ))}
           </div>
         </section>
+
+        <div data-motion-stagger data-tour="home-stats" className="grid grid-cols-3 gap-2 sm:gap-3 xl:gap-4">
+          <PersonalStatTile tone="sun" emoji="⭐" value={weeklyPoints} unit="pontos" label="Pontos da semana" hint="1 por resposta, +1 se acertou. Desde segunda." loading={statsLoading} />
+          <PersonalStatTile
+            tone="tangerine"
+            emoji="🔥"
+            value={streakDays}
+            unit={streakDays === 1 ? "dia" : "dias"}
+            label={streakDays === 1 ? "Dia seguido" : "Dias seguidos"}
+            hint={activity?.studiedToday ? "Você já estudou hoje." : streakDays > 0 ? "Estude hoje para não perder." : "Dias seguidos estudando."}
+            loading={statsLoading}
+          />
+          <PersonalStatTile tone="blue" emoji="📋" value={totalLists} unit="listas" label="Listas" loading={loading} />
+        </div>
 
         <div className="grid items-start gap-6 2xl:grid-cols-2" data-tour="home-recents">
           {(loading || folders.length > 0) && (

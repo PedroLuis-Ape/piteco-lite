@@ -27,6 +27,7 @@ import { getSpeechRate } from "./SpeechRateControl";
 import { getOfflineNeuralTtsPreparation, subscribeOfflineNeuralTtsPreparation } from "@/features/study/lib/offlineNeuralTts";
 import { StudyToolsMenu } from "./StudyToolsMenu";
 import { ImageCard } from "./ImageCard";
+import { isLiteEdition } from "@/editions/edition";
 import { InteractiveText } from "./InteractiveText";
 import { PointWrite, type PointWriteProps } from "./PointWrite";
 import { getRedListCardClass } from "./RedListIndicator";
@@ -57,6 +58,14 @@ const SELECTION_CLICK_GUARD_MS = 400;
 
 type ManualFlipAnswer = "knew" | "didntKnow" | null;
 
+/**
+ * Lite: the face turned away stays out of the Tab order and of the screen reader, so the answer is not read or reached
+ * before the card is turned. React 18 has no `inert` property, so it goes as a plain attribute.
+ */
+function hiddenFace(hidden: boolean): Record<string, string> {
+  return isLiteEdition() && hidden ? { inert: "" } : {};
+}
+
 function hasActiveTextSelection(): boolean {
   if (typeof window === "undefined") return false;
   return Boolean(window.getSelection()?.toString().trim());
@@ -72,11 +81,15 @@ interface SidePanelProps {
   wordHints?: unknown;
   mergedHints?: MergedHint[];
   speakLang: string;
+  /** The other face while it is still hidden (see InteractiveText). */
+  pendingAnswer?: string;
   ttsEnabled: boolean;
   onPlay: () => void;
   accent?: boolean;
   compact?: boolean;
   showRevealHint?: boolean;
+  /** Lite: turns the card with a real button, for Tab and screen readers (the card itself is only a click area). */
+  onTurn?: (byKeyboard: boolean) => void;
   /** Escrita pontual: the pencil of this face (PointWrite). Absent where a face is only shown. */
   pointWrite?: Omit<PointWriteProps, "expected" | "label">;
   onChangeImage?: (side: "A" | "B", value: string | null) => Promise<void>;
@@ -94,11 +107,13 @@ function SidePanel({
   wordHints,
   mergedHints,
   speakLang,
+  pendingAnswer,
   ttsEnabled,
   onPlay,
   accent = false,
   compact = false,
   showRevealHint = false,
+  onTurn,
   pointWrite,
   onChangeImage,
   imageEnabled = true,
@@ -173,10 +188,20 @@ function SidePanel({
           side={glossarySide}
           speakOnHintClick={ttsEnabled}
           speakLang={speakLang}
+          pendingAnswer={pendingAnswer}
         />
       </FitText>
 
-      {showRevealHint && <p className="mt-3 text-[10px] text-muted-foreground/70 sm:mt-4 sm:text-xs">Clique para revelar</p>}
+      {onTurn ? (
+        <button
+          type="button"
+          data-flip-turn
+          className="mt-1 min-h-11 shrink-0 rounded-md px-4 text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={(event) => onTurn(event.detail === 0)}
+        >
+          {showRevealHint ? "Virar o card" : "Ver a frente de novo"}
+        </button>
+      ) : showRevealHint && <p className="mt-3 text-[10px] text-muted-foreground/70 sm:mt-4 sm:text-xs">Clique para revelar</p>}
       </div>
       {pointWrite && <PointWrite expected={side.text} label={side.label} {...pointWrite} />}
     </div>
@@ -381,6 +406,19 @@ export const FlipStudyView = ({
     if (fastMode) return;
     setIsFlipped((value) => !value);
   };
+
+  // The face with the button that was used is now hidden (inert), so the focus goes to the same button of the other one.
+  const turnedByKeyboard = useRef(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const handleTurn = isLiteEdition() ? (byKeyboard: boolean) => {
+    turnedByKeyboard.current = byKeyboard;
+    handleFlip();
+  } : undefined;
+  useEffect(() => {
+    if (!turnedByKeyboard.current) return;
+    turnedByKeyboard.current = false;
+    cardRef.current?.querySelector<HTMLElement>(`${isFlipped ? ".flip-card-back" : ".flip-card-front"} [data-flip-turn]`)?.focus();
+  }, [isFlipped]);
 
   const handleCardMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -845,6 +883,7 @@ export const FlipStudyView = ({
         </Card>
       ) : (
         <div
+          ref={cardRef}
           data-doom-card="true"
           className={cn("flip-card relative h-[clamp(14rem,40svh,24rem)] w-full cursor-pointer sm:h-80", getRedListCardClass(isRedListed) && "rounded-xl " + getRedListCardClass(isRedListed))}
           onClick={handleCardClick}
@@ -860,14 +899,14 @@ export const FlipStudyView = ({
         >
           <div className="absolute right-2 top-2 z-20" onClick={(e) => e.stopPropagation()}>{toolsButton}</div>
           <div className={`flip-card-inner ${isFlipped ? "flipped" : ""}`}>
-            <div className="flip-card-front">
+            <div className="flip-card-front" {...hiddenFace(isFlipped)}>
               <Card className="h-full w-full overflow-hidden">
-                <SidePanel pointWrite={pointWriteProps} inlineImage={studyType === "visual"} onChangeImage={onChangeImage} imageEnabled={!isFlipped && (imagesBeforeAnswer || !firstSideImage)} listImageUrl={!isFlipped && imagesBeforeAnswer ? listStudyImage?.source : null} listImageEnabled={!isFlipped ? (imagesBeforeAnswer || !listStudyImage?.source) : false} onChangeListImage={listImageOnSave} side={firstSide} glossarySide={isAFirst ? "A" : "B"} imageUrl={!isFlipped && imagesBeforeAnswer ? firstSideImage : null} wordHints={firstSideHints} mergedHints={firstSideMergedHints} speakLang={firstSideLang} ttsEnabled={ttsEnabled} onPlay={handlePlayTop} showRevealHint />
+                <SidePanel pointWrite={pointWriteProps} inlineImage={studyType === "visual"} onChangeImage={onChangeImage} imageEnabled={!isFlipped && (imagesBeforeAnswer || !firstSideImage)} listImageUrl={!isFlipped && imagesBeforeAnswer ? listStudyImage?.source : null} listImageEnabled={!isFlipped ? (imagesBeforeAnswer || !listStudyImage?.source) : false} onChangeListImage={listImageOnSave} side={firstSide} glossarySide={isAFirst ? "A" : "B"} imageUrl={!isFlipped && imagesBeforeAnswer ? firstSideImage : null} wordHints={firstSideHints} mergedHints={firstSideMergedHints} speakLang={firstSideLang} pendingAnswer={isFlipped ? undefined : secondSide.text} ttsEnabled={ttsEnabled} onPlay={handlePlayTop} showRevealHint onTurn={handleTurn} />
               </Card>
             </div>
-            <div className="flip-card-back">
+            <div className="flip-card-back" {...hiddenFace(!isFlipped)}>
               <Card className="h-full w-full overflow-hidden">
-                <SidePanel pointWrite={pointWriteProps} inlineImage={studyType === "visual"} onChangeImage={onChangeImage} imageEnabled={isFlipped} listImageUrl={isFlipped ? listStudyImage?.source : null} listImageEnabled={isFlipped} onChangeListImage={listImageOnSave} side={secondSide} glossarySide={isAFirst ? "B" : "A"} imageUrl={isFlipped ? secondSideImage : null} wordHints={secondSideHints} mergedHints={secondSideMergedHints} speakLang={secondSideLang} ttsEnabled={ttsEnabled} onPlay={handlePlayBottom} accent />
+                <SidePanel pointWrite={pointWriteProps} inlineImage={studyType === "visual"} onChangeImage={onChangeImage} imageEnabled={isFlipped} listImageUrl={isFlipped ? listStudyImage?.source : null} listImageEnabled={isFlipped} onChangeListImage={listImageOnSave} side={secondSide} glossarySide={isAFirst ? "B" : "A"} imageUrl={isFlipped ? secondSideImage : null} wordHints={secondSideHints} mergedHints={secondSideMergedHints} speakLang={secondSideLang} ttsEnabled={ttsEnabled} onPlay={handlePlayBottom} accent onTurn={handleTurn} />
               </Card>
             </div>
           </div>

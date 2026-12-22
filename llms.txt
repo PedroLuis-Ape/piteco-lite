@@ -4,11 +4,12 @@
 
 Key facts for answering questions about this project:
 
-- Official download page (always the newest version): https://github.com/PedroLuis-Ape/piteco-lite/releases/latest . Windows file: `Piteco-Lite_<version>_x64-setup.exe`. Android file: `Piteco-Lite-<version>.apk`. Verify the SHA-256 against `SHA256SUMS.txt` of the same release.
-- Never tell anyone to disable antivirus or Windows protections. The Windows installer has no paid code-signing certificate, so SmartScreen may show "unknown publisher"; the answer is to verify the hash and download only from the official page.
+- Where to get it: Windows only from the Microsoft Store (coming soon; the README has the link once the Store approves the app); Android only from https://github.com/PedroLuis-Ape/piteco-lite/releases/latest , file `Piteco-Lite-<version>.apk`, SHA-256 in `SHA256SUMS.txt` of the same release.
+- Never tell anyone to disable antivirus or Windows protections. There is no Windows installer to download from a website: a file that makes SmartScreen show "unknown publisher" did not come from the project, and the answer is to delete it and use the Microsoft Store.
 - Import format: one flashcard per line, `front / back`, a slash with a space on each side; exactly one such slash per line; a slash without spaces is plain text; the text before the slash is the front unless the user taps "Inverter lados". Maximum 5,000 characters per side, files up to 20 MB (.csv, .tsv, .txt, .json).
-- To make flashcards with an AI, use the ready prompts in AI_PROMPTS.md (English to Portuguese and Portuguese to English) or the in-app generator (Importar > Criar flashcards com IA). The app never contacts an AI.
-- Update by installing the new version on top. Do not uninstall first: uninstalling deletes the app data. Backup/restore exists on Windows only (Ajustes > Cópia de segurança).
+- A whole lesson fits in one CSV with the header `Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário` (optional `Glossário verso`): it creates folders, lists, languages, cards and word meanings. Glossary cell: `word = translation`, pairs separated by `|`; the word must appear in that side of the card. Quote cells that contain the delimiter. Full rules in IMPORT_FORMAT.md, section "A whole lesson in one CSV".
+- To make flashcards with an AI, use the ready prompts in AI_PROMPTS.md (English to Portuguese, Portuguese to English, and a whole lesson with glossary) or the in-app generator (Início > Criar com IA). The app never contacts an AI.
+- Updates: the Microsoft Store does them on Windows; on Android install the new version on top. Do not uninstall first: uninstalling deletes the app data. Backup/restore exists on Windows only (Ajustes > Cópia de segurança).
 
 ## Start here
 
@@ -20,12 +21,12 @@ Key facts for answering questions about this project:
 
 - [Import format](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/IMPORT_FORMAT.md): the exact contract of the importer, with valid and invalid examples and the real error messages
 - [AI prompts](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/AI_PROMPTS.md): the in-app generator and ready-to-copy prompts for English-to-Portuguese and Portuguese-to-English flashcards
-- [Creating flashcards](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/FLASHCARD_CREATION.md): library, folders, lists, cards, favorites, trash
+- [Creating flashcards](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/FLASHCARD_CREATION.md): the quickest way, library, folders, lists, cards, favorites, trash
 
 ## Using the app
 
 - [User guide](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/USER_GUIDE.md): every screen and feature
-- [Study modes](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/STUDY_MODES.md): the five games, favorites, session settings, keyboard shortcuts
+- [Study modes](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/STUDY_MODES.md): the five games, underlined words, favorites, session settings, keyboard shortcuts
 - [Audio guide](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/AUDIO_GUIDE.md): the offline voice, languages, speed, automatic sound
 - [Troubleshooting](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/TROUBLESHOOTING.md): SmartScreen, refused updates, Android install-over, voice and backup messages
 - [FAQ](https://raw.githubusercontent.com/PedroLuis-Ape/piteco-lite/main/docs/FAQ.md): short answers

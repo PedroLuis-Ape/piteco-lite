@@ -14,18 +14,19 @@ menu, which you can collapse. The **Voltar** button goes back one step.
 - A greeting and your numbers: **Pontos da semana** (1 point per answer, plus 1 if correct, counted since Monday), **Dias seguidos**
   and **Listas**.
 - **Continuar estudando:** if you left in the middle of a practice, this card takes you back to the same point.
-- **Para começar** (empty library) or **Criar e importar**: shortcuts to **Criar uma lista**, **Importar cards** and **Criar com IA**.
+- **Para começar** (empty library) or **Criar e importar**: **Criar flashcards** opens the form directly, **Importar material** offers to choose a file or
+  paste text, and **Criar com IA** opens the prompt generator.
 - **Pastas recentes** and **Listas recentes**: tap to open, or tap play to study.
 
 ## Biblioteca
 
 Folders and lists. See [Creating flashcards](FLASHCARD_CREATION.md) for creating, renaming, moving, deleting and favoriting.
-**Exportar** on the folder exports the card texts and languages.
+**Exportar** on the folder exports the card texts, the languages and the word meanings.
 
 ## A list
 
 The cards, the form to add a card, a speaker and a menu on each card, and the button **Estudar**. The menu **Mais ações da lista**
-has **Importar para esta lista**, **Exportar**, **Configurações A/B** (languages and labels of the sides) and **Inverter conteúdo dos cards**.
+has **Importar para esta lista**, **Exportar**, **Configurações da lista** (languages, names of the sides and reading aloud) and **Inverter conteúdo dos cards**.
 
 ## Games
 
@@ -33,8 +34,9 @@ has **Importar para esta lista**, **Exportar**, **Configurações A/B** (languag
 
 ## Importar
 
-The import flow in four steps: where the cards go, languages and sides, paste or choose a file, check and confirm. The button
-**Criar flashcards com IA** opens the prompt generator. See the [import format](IMPORT_FORMAT.md) and [AI prompts](AI_PROMPTS.md).
+Choose a file or paste text; then the app shows where the cards go and what will happen, and you confirm with **Importar e estudar** or
+**Só importar**. One CSV can bring a whole lesson. **Criar com IA** opens the prompt generator, and **Como escrever e modelos** has the
+examples and the teacher's template. See the [import format](IMPORT_FORMAT.md) and [AI prompts](AI_PROMPTS.md).
 
 ## Lixeira
 
@@ -53,7 +55,7 @@ Deleted folders, lists and cards wait here, and you can restore them. Permanent 
 | **Ajuda e manual** | A short manual that works offline, a copy of the import template, the AI prompt generator, and links to this documentation. |
 | **Privacidade e licenças** | A summary of what the app stores, the terms of use, and the full licence of the voice model. |
 | **Atualizações** | Installed version, **Procurar atualização**, **Atualizar agora**, **Página oficial**. |
-| **Tutoriais** | Review any guided tour, or turn the automatic tours off. |
+| **Tutoriais** | Start any guided tour, or let the tours show by themselves when you open a new screen (off by default). |
 | **Tema** | Light, dark, or follow the device. |
 
 ## Backup and restore
@@ -70,7 +72,7 @@ Deleted folders, lists and cards wait here, and you can restore them. Permanent 
 **Restaurar uma cópia**: **Escolher cópia…** opens the file dialog. The app checks the file and shows how many folders, lists and cards it has. Tick
 the acknowledgement and tap **Restaurar e reiniciar**. Your current library is kept in a `backups` folder inside the app's data folder.
 
-**Android.** Backup and restore are not available in version 1.0.0. To move cards, use **Exportar** on each list.
+**Android.** Backup and restore are not available yet. To move cards, use **Exportar** on each list.
 
 ## Updates
 

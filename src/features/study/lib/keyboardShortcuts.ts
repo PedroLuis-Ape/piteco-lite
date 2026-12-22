@@ -8,6 +8,8 @@
  * component / hook without React dependencies.
  */
 
+import { isLiteEdition } from "@/editions/edition";
+
 export type ShortcutActionId =
   | "nextCard"
   | "prevCard"
@@ -41,6 +43,12 @@ export const KEYBOARD_ACTIONS: ShortcutActionMeta[] = [
 
 export type ShortcutMap = Record<ShortcutActionId, string>;
 
+/**
+ * In the Lite, Tab only moves the focus: it is how someone without a mouse reaches the underlined words and the buttons
+ * of a game. "Pular" uses F2, which also works while typing the answer.
+ */
+export const tabMovesFocus = (): boolean => isLiteEdition();
+
 export const CLASSIC_PRESET: ShortcutMap = {
   nextCard: "ArrowRight",
   prevCard: "ArrowLeft",
@@ -48,7 +56,7 @@ export const CLASSIC_PRESET: ShortcutMap = {
   confirm: "Enter",
   knew: "ArrowUp",
   didntKnow: "ArrowDown",
-  skip: "Tab",
+  skip: isLiteEdition() ? "F2" : "Tab",
   playAudio: "Enter",
   nextLayer: "L",
   restart: "R",
@@ -109,7 +117,14 @@ export function loadShortcuts(): ShortcutMap {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SHORTCUTS };
     const parsed = JSON.parse(raw) as Partial<ShortcutMap>;
-    return { ...DEFAULT_SHORTCUTS, ...parsed };
+    const map = { ...DEFAULT_SHORTCUTS, ...parsed };
+    // Shortcuts saved before Tab was kept for the focus: only the action that used Tab goes back to its own key.
+    if (tabMovesFocus()) {
+      for (const id of Object.keys(map) as ShortcutActionId[]) {
+        if (map[id] === "Tab") map[id] = DEFAULT_SHORTCUTS[id];
+      }
+    }
+    return map;
   } catch {
     return { ...DEFAULT_SHORTCUTS };
   }

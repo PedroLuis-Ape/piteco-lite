@@ -45,3 +45,11 @@ export function buildStudyLaunchSearchParams(
 
   return params;
 }
+
+/**
+ * "Salvar e estudar" and "Importar e estudar" (Lite): Virar Cartas from the first card, with every card of the list (a
+ * saved "only favorites" would hide the card just written). The side shown first stays the study engine's decision.
+ */
+export function firstStudyPath(listId: string): string {
+  return `/list/${encodeURIComponent(listId)}/study?${new URLSearchParams({ mode: "flip", order: "sequential", favorites: "false" })}`;
+}

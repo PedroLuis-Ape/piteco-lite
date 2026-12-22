@@ -3,6 +3,7 @@ import { cleanTextForTTS } from "@/features/study/lib/speech";
 import { normalizeLangCode, toBCP47 } from "@/features/study/lib/languages";
 import { buildDidacticSpeechPlan } from "@/features/study/lib/didacticPronunciation";
 import {
+  hasQuotedSpan,
   resolveTtsRequest,
   resolveTtsSegments,
   type TtsLanguageConfidence,
@@ -15,8 +16,10 @@ import {
   speakWithOfflineNeuralTts,
   speakWithOfflineNeuralTtsSegments,
   type NeuralGenerationBreakdown,
+  type NeuralRequestPlan,
   type OfflineNeuralTtsStatus,
 } from "@/features/study/lib/offlineNeuralTts";
+import { recordVoicePlay } from "@/features/study/lib/voicePlayLog";
 import {
   getTtsEngineMode,
   type TtsDiagnosticStatus,
@@ -24,7 +27,7 @@ import {
 } from "@/features/study/lib/ttsDiagnostics";
 import { isDesktopLocalRuntime } from "@/local";
 import { isAndroidDevice } from "@/features/study/lib/cloudVoice";
-import { speakNativeVoice, stopNativeVoice } from "@/features/study/lib/nativeVoice";
+import { lastNativeVoiceInfo, speakNativeVoice, stopNativeVoice } from "@/features/study/lib/nativeVoice";
 import { playbackSpeechRate } from "@/features/study/lib/speechRate";
 import { toast } from "sonner";
 
@@ -64,6 +67,21 @@ export interface SpeechPlaybackResult {
   timeToPlaybackMs?: number;
   /** Neural only, when this playback generated the audio (see NeuralGenerationBreakdown). */
   generationBreakdown?: NeuralGenerationBreakdown;
+  /** What the neural engine was asked: text, language code, voice, speed, steps and cache key. */
+  plan?: NeuralRequestPlan;
+  /** How many parts a phrase with a quotation in another language was spoken in. */
+  segments?: number;
+  /** The phone's voice, when Android's own voice spoke (name and language as Android reported them). */
+  phoneVoice?: string;
+  phoneLocale?: string;
+}
+
+/** The phone's own voice is announced once per app session, so the student knows why it sounds different. */
+let phoneVoiceAnnounced = false;
+
+/** Test hook. */
+export function resetPhoneVoiceNoticeForTests(): void {
+  phoneVoiceAnnounced = false;
 }
 
 function pickVoice(lang: string, voices: SpeechSynthesisVoice[]) {
@@ -218,6 +236,33 @@ export function useTTS() {
       sideLanguage: options?.langOverride,
     });
     const lang = resolution.language || toBCP47(normalizeLangCode(options?.langOverride || ""));
+    const record = (result: SpeechPlaybackResult) => {
+      if (result.reason === "cancelled" && result.startedAt === null) return;
+      recordVoicePlay({
+        at: Date.now(),
+        original: text,
+        spoken: cleaned,
+        registered: options?.langOverride ?? null,
+        listLanguage: options?.languageContext?.listLanguage ?? null,
+        folderLanguage: options?.languageContext?.folderLanguage ?? null,
+        resolved: result.language,
+        source: resolution.source,
+        reason: resolution.reason ?? resolution.status,
+        textSignal: resolution.textSignal ? `${resolution.textSignal.code} (${resolution.textSignal.confidence})` : undefined,
+        provider: result.provider,
+        plan: result.plan,
+        phoneVoice: result.phoneVoice,
+        phoneLocale: result.phoneLocale,
+        origin: !result.success ? "none" : result.provider === "native" ? "phone-voice" : result.cacheHit ? "stored" : "generated",
+        segments: result.segments,
+        success: result.success,
+        outcome: result.reason,
+        fallbackReason: result.fallbackReason,
+        generationMs: result.generationMs,
+        timeToPlaybackMs: result.timeToPlaybackMs,
+        error: result.errorCode,
+      });
+    };
     if (!resolution.language || resolution.status !== "identified") {
       const result: SpeechPlaybackResult = {
         success: false,
@@ -232,6 +277,7 @@ export function useTTS() {
         diagnosticStatus: desktop ? (resolution.status === "unsupported" ? "NO_COMPATIBLE_VOICE" : "NEURAL_UNAVAILABLE") : undefined,
       };
       if (desktop && !options?.quiet) toast.info("Não consegui identificar o idioma deste texto. Corrija o idioma do card e tente de novo.");
+      record(result);
       return Promise.resolve(result);
     }
     stop();
@@ -295,7 +341,9 @@ export function useTTS() {
       if (neuralStatus?.available) {
         const controller = new AbortController();
         neuralAbortRef.current = controller;
-        const mixedSegments = resolution.mixed
+        // Only a quoted phrase in another language is ever spoken with another voice (neuralAudioQueue makes the same
+        // split for the background audio, so a tap finds what was prepared).
+        const mixedSegments = hasQuotedSpan(cleaned)
           ? resolveTtsSegments(cleaned, { ...options?.languageContext, sideLanguage: options?.langOverride })
           : [];
         // A phone never makes a tap wait for the voice model (seconds): without the audio ready, Android's own voice
@@ -309,9 +357,14 @@ export function useTTS() {
           nativeVoiceActive = true;
           const outcome = await speakNativeVoice(cleaned, lang, playbackSpeechRate(Math.max(0.5, Math.min(2, options?.rate ?? 1))));
           nativeVoiceActive = false;
+          const phone = lastNativeVoiceInfo();
           if (outcome !== "error") {
             setIsSpeaking(false);
             setActiveMode(null);
+            if (!phoneVoiceAnnounced && !options?.quiet) {
+              phoneVoiceAnnounced = true;
+              toast.info("Voz do celular enquanto a voz neural desta frase é preparada.", { duration: 3000 });
+            }
             return {
               success: outcome === "completed",
               provider: "native",
@@ -322,12 +375,19 @@ export function useTTS() {
               startedAt,
               endedAt: Date.now(),
               fallbackReason: "neural-not-ready",
+              plan: neural.plan,
+              phoneVoice: phone?.voice,
+              phoneLocale: phone?.locale,
             };
           }
+          // No phone voice for this language (or only another language's voice): wait for the neural one, never read it
+          // with the wrong accent.
           if (!options?.quiet) toast.info("A voz desta palavra está sendo preparada. Toque de novo em alguns segundos.");
           setIsSpeaking(false);
           setActiveMode(null);
-          return { success: false, provider: "neural", reason: "cancelled", language: lang, languageStatus: resolution.status, languageConfidence: resolution.confidence, startedAt: null, endedAt: Date.now(), errorCode: "neural-not-ready" };
+          const waited: SpeechPlaybackResult = { success: false, provider: "neural", reason: "error", language: lang, languageStatus: resolution.status, languageConfidence: resolution.confidence, startedAt: null, endedAt: Date.now(), errorCode: "neural-not-ready", fallbackReason: phone?.error ? `phone-voice-refused:${phone.error}` : "phone-voice-failed", plan: neural.plan };
+          record(waited);
+          return { ...waited, reason: "cancelled" };
         }
         if (neuralAbortRef.current === controller) neuralAbortRef.current = null;
         if (sessionRef.current !== session || neural?.reason === "cancelled") {
@@ -360,6 +420,8 @@ export function useTTS() {
             generationMs: neural.generationMs,
             timeToPlaybackMs: neural.timeToPlaybackMs,
             generationBreakdown: neural.generationBreakdown,
+            plan: neural.plan,
+            segments: mixedSegments.length > 1 ? mixedSegments.length : undefined,
             diagnosticStatus: neural.success
               ? "NEURAL_ACTIVE" as const
               : neural.reason === "no-compatible-voice" ? "NO_COMPATIBLE_VOICE" as const
@@ -542,6 +604,7 @@ export function useTTS() {
       if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
         window.dispatchEvent(new CustomEvent("pitecoTtsDiagnostic", { detail: enriched }));
       }
+      record(enriched);
       return enriched;
     });
   }, [clearTimer, stop]);

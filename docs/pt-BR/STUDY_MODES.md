@@ -46,6 +46,17 @@ Em cada card:
 | **Ver dica** | Mostra a descrição do card, quando ele tem uma. |
 | **Ferramentas do card** | Em telas estreitas, um menu com estas ferramentas. |
 
+## Palavras sublinhadas
+
+Quando um card traz glossário, a palavra ou expressão aparece sublinhada nos cinco jogos. Toque nela, ou chegue com Tab e aperte Enter ou Espaço, para
+ver o sentido dela naquela frase e ouvir. Esc ou um toque fora fecha, e o card continua como estava. Se o significado for a resposta
+inteira, ele só aparece depois que você responder ou virar o card. O glossário vem na [aula em CSV](IMPORT_FORMAT.md#uma-aula-inteira-em-um-csv).
+
+## Celular em pé ou deitado
+
+Dá para estudar dos dois jeitos. Deitado, a pergunta fica à esquerda e a resposta à direita. Girar o celular no meio de um card mantém o card,
+o que você digitou e o progresso.
+
 ## Pontos e sequência
 
 Em **Início**, cada resposta vale 1 ponto, mais 1 se você acertou. A semana começa na segunda-feira. **Dias seguidos** conta os dias seguidos
@@ -64,9 +75,11 @@ duas ações trocam, e a tela avisa. **Restaurar padrão** volta ao conjunto cl�
 | Confirmar resposta | Enter | Enter |
 | Marcar como Sabia | Seta para cima | E |
 | Marcar como Não sabia | Seta para baixo | S |
-| Pular | Tab | Q |
+| Pular | F2 | Q |
 | Ouvir áudio | Enter | Espaço |
 | Reiniciar atividade | R | R |
+
+Tab anda entre os botões e as palavras sublinhadas, e Enter ou Espaço aciona o que está em foco. Por isso Tab não pode ser um atalho.
 
 (A lista também tem a ação "Próxima camada", que só vale para tipos de card que o Piteco Lite não tem.)
 

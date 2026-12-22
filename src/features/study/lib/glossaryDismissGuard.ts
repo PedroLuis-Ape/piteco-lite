@@ -64,6 +64,7 @@ export function armGlossaryDismissGuard(doc: GlossaryGuardDocument | null | unde
     doc.removeEventListener("contextmenu", swallow, true);
     doc.removeEventListener("click", swallowClick, true);
     doc.removeEventListener("pointerdown", releaseOnNewInteraction, true);
+    doc.removeEventListener("keydown", releaseOnNewInteraction, true);
     delete doc.documentElement.dataset[GLOSSARY_DISMISS_GUARD_ATTR];
     activeRelease = null;
   };
@@ -91,6 +92,8 @@ export function armGlossaryDismissGuard(doc: GlossaryGuardDocument | null | unde
   doc.addEventListener("contextmenu", swallow, true);
   doc.addEventListener("click", swallowClick, true);
   doc.addEventListener("pointerdown", releaseOnNewInteraction, true);
+  // Um toque cancelado não gera `click`: sem isto, o Enter seguinte num botão era engolido.
+  doc.addEventListener("keydown", releaseOnNewInteraction, true);
   activeRelease = release;
 }
 

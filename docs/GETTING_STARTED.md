@@ -6,7 +6,8 @@ From zero to your first study session in about ten minutes.
 
 ## 1. Install
 
-Download from **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest** and follow [Installation](INSTALL.md).
+Install from the **Microsoft Store** (Windows) or from **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest** (Android). Step by step:
+[Installation](INSTALL.md).
 The voice is already inside the app. There is nothing else to download.
 
 ## 2. Get around
@@ -17,19 +18,20 @@ The app has four places. On a phone they are in the bar at the bottom; on a comp
 | --- | --- |
 | **Início** | Your home: points of the week, days in a row, **Continuar** where you stopped, recent folders and lists, and shortcuts. |
 | **Biblioteca** | Your folders and lists. |
-| **Importar** | Add many cards at once from text or a file. |
+| **Importar** | Add many cards at once, or a whole lesson, from text or a file. |
 | **Ajustes** | Voice, sounds, shortcuts, backup, help, updates, theme. |
 
-The first time you open some screens, a short guided tour appears. You can review or turn off the tours in **Ajustes > Tutoriais**.
+Guided tours never interrupt you: they start when you ask for one, in **Ajustes > Ajuda e manual** or in **Ajustes > Tutoriais**, and **Pular** closes them.
 
 ## 3. Make your first cards
 
-You have two ways. Both lead to a **list**: a set of cards about one subject.
+There are three ways, all on **Início**.
 
-**Option A: type them.** In **Biblioteca**, tap **Nova pasta**, open it, tap **Nova lista**, and open the list. Write the front
-and the back, then tap **Adicionar**. Details: [Creating flashcards](FLASHCARD_CREATION.md).
+**Option A: type them.** Tap **Criar flashcards**, write the front and the back, and tap **Salvar e estudar**. No folder or list to
+create first. Details: [Creating flashcards](FLASHCARD_CREATION.md).
 
-**Option B: paste many at once.** Tap **Importar**, choose where the cards go, check the languages, and paste lines like these:
+**Option B: import the material of your teacher.** Tap **Importar material** and choose the CSV file. It can bring folders, lists, languages,
+cards and the meaning of words. Check the summary and tap **Importar e estudar**. You can also paste lines like these:
 
 <!-- expect
 Good morning | Bom dia
@@ -42,11 +44,10 @@ Apple / Maçã
 I used to live here / Eu costumava morar aqui
 ```
 
-One line is one card: front, a slash with a space on each side, back. Check the preview and tap **Importar**. All the rules are in
-the [import format](IMPORT_FORMAT.md).
+One line is one card: front, a slash with a space on each side, back. All the rules are in the [import format](IMPORT_FORMAT.md).
 
-**Option C: ask an AI to write the cards.** In **Importar**, tap **Criar flashcards com IA**. The app builds the request, you paste it
-into the AI you like, and paste the answer back. See [AI prompts](AI_PROMPTS.md). Always read the preview: AIs make mistakes.
+**Option C: ask an AI to write the cards.** Tap **Criar com IA**. The app builds the request, you paste it
+into the AI you like, and paste the answer back. See [AI prompts](AI_PROMPTS.md). Always read the summary: AIs make mistakes.
 
 ## 4. Study
 

@@ -1,0 +1,39 @@
+/*
+ * Little height (Lite only): the keyboard of a phone is open, the phone is lying down, or the text is very enlarged.
+ */
+
+/* While the student types, the bar of sections would cover the field or its buttons. It returns with the keyboard closed. */
+@media (max-height: 520px) and (max-width: 1023px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea):focus) .space-ui-tabbar {
+    display: none;
+  }
+}
+
+/* At 400% zoom the bar would take a third of the screen: it goes to the end of the page. */
+@media (max-height: 340px) and (max-width: 1023px) {
+  .space-ui-app-frame {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .space-ui-tabbar {
+    position: static;
+    order: 1;
+  }
+}
+
+/* The buttons of a card left its words half of a narrow screen, and cut the longer ones in two. */
+@media (max-width: 399px) {
+  [data-card-row] {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  [data-card-row] > .flex-1 {
+    flex-basis: calc(100% - 3rem);
+  }
+
+  [data-card-row] > .flex-1 + * {
+    margin-inline-start: auto;
+  }
+}

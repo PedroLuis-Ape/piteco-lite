@@ -26,6 +26,7 @@ import { useTTS } from "@/features/study/hooks/useTTS";
 import type { MergedHint } from "@/features/study/lib/glossaryMerge";
 import { folderGlossaryIdentity } from "@/features/study/lib/folderGlossaryCompact";
 import { armGlossaryDismissGuard } from "@/features/study/lib/glossaryDismissGuard";
+import { CardGlossaryText } from "./CardGlossaryText";
 import { getSpeechRate } from "./SpeechRateControl";
 import {
   buildLayeredTextSegments,
@@ -50,6 +51,8 @@ interface InteractiveTextProps {
   speakLang?: string;
   /** Lado físico do texto renderizado (A = termo, B = tradução). */
   side?: "A" | "B";
+  /** Lite: a resposta que o aluno ainda não deu. Um significado igual a ela fica guardado até a resposta. */
+  pendingAnswer?: string;
 }
 
 const normalize = (value: string) => folderGlossaryIdentity(value);
@@ -767,15 +770,19 @@ function LayeredHintToken({
   );
 }
 
-/** The Lite edition shows the card text as it is: no glossary, no word hints, no word selection for Reforço. */
-function PlainCardText({ text = "", className, side = "A" }: InteractiveTextProps) {
-  const safeText = typeof text === "string" ? text : String(text ?? "");
-  return (
-    <span className={className} data-card-text-side={side}>
-      {withBold(safeText)}
-    </span>
-  );
-}
+/** The Lite edition shows only the meanings stored in the card: no folder glossary, no notes, no selection for Reforço. */
+const LiteCardText = ({ text = "", wordHints, mergedHints, className, speakOnHintClick, speakLang, side = "A", pendingAnswer }: InteractiveTextProps) => (
+  <CardGlossaryText
+    text={typeof text === "string" ? text : String(text ?? "")}
+    wordHints={wordHints}
+    mergedHints={mergedHints}
+    className={className}
+    canSpeak={speakOnHintClick}
+    speakLang={speakLang}
+    side={side}
+    pendingAnswer={pendingAnswer}
+  />
+);
 
 export const InteractiveText = (props: InteractiveTextProps) =>
-  EDITION_FEATURES.glossary ? <InteractiveTextFull {...props} /> : <PlainCardText {...props} />;
+  EDITION_FEATURES.glossary ? <InteractiveTextFull {...props} /> : <LiteCardText {...props} />;

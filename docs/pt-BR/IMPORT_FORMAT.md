@@ -22,7 +22,9 @@ I used to live here / Eu costumava morar aqui
 
 - O texto **antes** da barra vira a **frente** (lado A). O texto **depois** vira o **verso** (lado B).
 - Para o contrário, toque em **Inverter lados** antes de importar. O texto não muda.
-- Nada é salvo até você conferir a prévia e confirmar.
+- Nada é salvo até você conferir o resumo e confirmar.
+- O professor pode colocar a aula inteira em **um único CSV**: pastas, listas, idiomas, cards e o sentido das palavras. Veja
+  [Uma aula inteira em um CSV](#uma-aula-inteira-em-um-csv).
 
 ## Regras das linhas
 
@@ -35,7 +37,7 @@ I used to live here / Eu costumava morar aqui
 | Um lado faltando | A linha é recusada (`hello /`, `/ olá`). |
 | Espaços nas pontas de cada lado | São removidos. |
 | Tamanho máximo | **5.000 caracteres por lado**. |
-| Codificação do arquivo | UTF-8. Marca de ordem de bytes no começo e quebras de linha do Windows são tratadas. |
+| Codificação do arquivo | UTF-8, com ou sem marca de ordem de bytes. UTF-16 com a marca também é lido. O resto é lido como arquivo do Windows (Windows-1252), com um aviso para você conferir os acentos. Quebras de linha do Windows são tratadas. |
 | Tamanho máximo do arquivo | **20 MB** por arquivo. |
 
 ### Barras dentro do conteúdo
@@ -112,8 +114,9 @@ Apple / Maçã
 
 ## Linhas que o importador recusa
 
-Uma linha recusada nunca some em silêncio. Ela aparece em **Linhas para corrigir**, com o número da linha. Você corrige o texto
-ali mesmo ou remove a linha. O que continuar errado não é importado. As mensagens do app (em português) são exatamente estas:
+Uma linha recusada nunca some em silêncio. Ela aparece na conferência, com o número da linha e o motivo. Você corrige o texto ali mesmo ou
+deixa a linha de fora. Enquanto houver algo errado, a importação espera você corrigir ou marcar **Importar o resto e deixar de fora…**.
+As mensagens do app são exatamente estas:
 
 <!-- errors
 Não achei a barra com espaço dos dois lados. Escreva assim: frente / verso.
@@ -134,13 +137,18 @@ Good morning /
 | --- | --- |
 | `Não achei a barra com espaço dos dois lados. Escreva assim: frente / verso.` | Não há separador: a linha não tem ` / ` (ou a barra está sem espaços, ou foi usado um hífen). |
 | `Mais de uma barra com espaços: deixe só uma.` | Duas ou mais ` / ` na mesma linha. |
-| `Falta o texto de um dos lados da barra.` | A frente ou o verso está vazio. |
+| `Falta o texto de um dos lados da barra.` | A frente ou o verso de uma linha `frente / verso` está vazio. |
+| `Falta o texto da frente.` / `Falta o texto do verso.` / `Faltam a frente e o verso.` | O mesmo, numa linha de CSV ou num card de arquivo JSON. |
+| `Não achei as colunas Frente e Verso no cabeçalho. Confira os nomes na primeira linha.` | O cabeçalho tem colunas de aula, como `Pasta` ou `Lista`, mas não os dois lados. |
+| `Esta linha tem mais colunas que o cabeçalho. Um texto com o separador do arquivo precisa ficar entre aspas.` | Um texto que contém o separador do arquivo ficou sem aspas. |
 | `Texto muito longo (mais de 5000 letras).` | Um dos lados passa de 5.000 caracteres. |
 | `Mais de uma tabulação: deixe só uma, entre a frente e o verso.` | Duas ou mais tabulações numa linha separada por tabulação. |
 | `Mais de um "\|": deixe só um separador por linha.` | O mesmo separador antigo (aqui `\|`; também `=>`, `—`, `–`) aparece duas vezes. |
 | `Há aspas abertas que não foram fechadas a partir daqui. Confira o arquivo.` | Uma aspa de CSV foi aberta e nunca fechada. |
 | `Este arquivo JSON não é uma exportação do Piteco.` | Um `.json` que não é exportação do Piteco. |
 | `Este arquivo é grande demais. Use um arquivo de até 20 MB.` | O arquivo passa de 20 MB. |
+| `Este arquivo é uma planilha. No Excel ou no Google Planilhas, salve como CSV e escolha o arquivo .csv.` | Um arquivo `.xlsx`, `.xls` ou `.ods`. |
+| `Este arquivo não é de texto. Escolha um arquivo .csv, .tsv, .txt ou .json.` | Uma imagem, um PDF ou outro arquivo que não é texto. |
 | `Não consegui ler este arquivo.` | O arquivo não pôde ser lido. |
 
 Outro caso recusado: separador antigo usado duas vezes.
@@ -154,8 +162,8 @@ Apple | Maçã | Fruit
 
 ## Arquivos: CSV, TSV, TXT
 
-Em **Importar**, toque em **Escolher arquivo**. Aceitos: `.csv`, `.tsv`, `.txt` e `.json`. O texto do arquivo aparece na caixa,
-então você ainda pode editar antes da prévia.
+Em **Importar**, toque em **Escolher arquivo**. Aceitos: `.csv`, `.tsv`, `.txt` e `.json`. **Ver o texto** mostra o texto do arquivo,
+e você ainda pode editar. O arquivo em si nunca é alterado.
 
 ### CSV e TSV
 
@@ -166,9 +174,8 @@ então você ainda pode editar antes da prévia.
   `Word`, `Original`, `Source`, `Lado A`, `Side A` para a frente; `Verso`, `Back`, `Tradução`, `Translation`, `Resposta`,
   `Answer`, `Significado`, `Target`, `Lado B`, `Side B` para o verso) ou tem dois nomes de idioma.
   Com cabeçalho, a ordem das colunas é livre, e colunas com outros nomes são ignoradas.
-- Colunas opcionais que o importador entende como sugestão: idioma da frente (`Front language`, `Lang A`,
-  `Idioma frente`, `Source language`), idioma do verso (`Back language`, `Lang B`, `Idioma verso`, `Target language`) e
-  nome da lista (`List name`, `Lista`, `List`).
+- Colunas opcionais: idioma da frente (`Front language`, `Lang A`, `Idioma frente`, `Source language`), idioma do verso
+  (`Back language`, `Lang B`, `Idioma verso`, `Target language`) e as colunas de uma aula, descritas abaixo.
 - Um arquivo `.csv` cujas linhas são na verdade `frente / verso` é lido como linhas comuns, então vírgulas no texto não atrapalham.
 
 <!-- expect
@@ -224,47 +231,110 @@ Há aspas abertas que não foram fechadas a partir daqui. Confira o arquivo.
 "Good morning,Bom dia
 ```
 
+### Uma aula inteira em um CSV
+
+Um arquivo pode trazer pastas, listas, idiomas, cards e um pequeno glossário. A primeira linha é este cabeçalho:
+
+`Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário`
+
+<!-- expect
+Good morning | Bom dia
+An apple | Uma maçã
+Good morning | Bom dia
+-->
+```text import-valid kind=csv
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Inglês A1;Saudações;Good morning;Bom dia;en;pt;good = bom | morning = manhã
+Inglês A1;Alimentos;An apple;Uma maçã;en;pt;apple = maçã
+Revisão;Semana 1;Good morning;Bom dia;en;pt;morning = manhã
+```
+
+Este arquivo cria 2 pastas, 3 listas, 3 cards e 4 vínculos de glossário. O app entrega este mesmo arquivo para você começar:
+**Importar > Como escrever e modelos > Baixar modelo do professor**.
+
+| Coluna | Outros nomes aceitos | Para que serve |
+| --- | --- | --- |
+| `Pasta` | `Folder`, `Folder name`, `Nome da pasta` | A pasta. Se já existe uma com este nome, ela é usada; se não, é criada. |
+| `Lista` | `List`, `List name`, `Nome da lista` | A lista, dentro daquela pasta. O mesmo nome de lista em duas pastas são duas listas. |
+| `Frente`, `Verso` | os nomes citados em CSV e TSV | Os dois lados do card. Obrigatórias. |
+| `Idioma frente`, `Idioma verso` | `Front language`, `Back language`, `Lang A`, `Lang B` | Os idiomas da lista: um código (`en`, `pt`, `pt-BR`) ou um nome (`Inglês`, `English`). |
+| `Glossário` | `Glossary`, `Glossário frente`, `Front glossary` | O sentido de palavras ou expressões da **frente**. |
+| `Glossário verso` | `Back glossary`, `Glossary back` | O sentido de palavras ou expressões do **verso**. Opcional e quase sempre desnecessária. |
+
+Regras:
+
+- A ordem das colunas é livre, e todas são opcionais, menos os dois lados. O delimitador pode ser ponto e vírgula, vírgula ou tabulação.
+- As linhas da mesma lista não precisam ficar juntas. A ordem do arquivo é mantida dentro de cada lista.
+- Uma linha sem pasta vai para **Minhas listas**. Uma linha sem lista vai para a primeira lista citada no arquivo ou, se nenhuma linha citar uma, para uma lista com o nome do arquivo.
+- Uma linha sem idioma usa os idiomas da lista; uma lista nova começa com inglês na frente e português no verso.
+
+O app pergunta antes de gravar, e nunca adivinha, quando:
+
+- duas pastas, ou duas listas de uma pasta, têm o nome que está no arquivo: você diz qual é, ou pede outra;
+- os idiomas do arquivo não são os da lista que já existe: você mantém a lista, muda a lista ou troca os lados;
+- linhas da mesma lista trazem idiomas diferentes, ou um idioma que o app não conhece.
+
+Se preferir tudo junto, toque em **Juntar tudo em uma lista**.
+
+#### A célula do glossário
+
+- Escreva `palavra = tradução`. Coloque `|` entre dois pares: `good = bom | morning = manhã`.
+- Uma expressão vale como uma peça só: com `give up = desistir`, abre o *give up* inteiro, e não só *give*.
+- A palavra precisa estar no card, escrita do mesmo jeito (maiúsculas e minúsculas não importam). Um par cuja palavra não está no texto aparece
+  na conferência, para corrigir ou deixar de fora. O card entra de qualquer jeito.
+- Para escrever os próprios sinais, coloque uma barra invertida antes: `\|`, `\=` e `\\`. Depois do primeiro `=`, os outros `=` fazem parte da tradução.
+- Uma célula com o delimitador, uma quebra de linha ou aspas fica entre aspas, como qualquer célula de CSV.
+
+| Mensagem no app | Significado |
+| --- | --- |
+| `Falta o sinal de igual. Escreva assim: palavra = tradução.` | O par não tem `=`. |
+| `Falta a palavra antes do sinal de igual.` | Não há nada antes do `=`. |
+| `Falta a tradução depois do sinal de igual.` | Não há nada depois do `=`. |
+| `"…" não aparece na frente deste card.` / `"…" não aparece no verso deste card.` | A palavra não está naquele lado do card. |
+
+O sentido pertence àquele card e àquele lado. No estudo, a palavra aparece sublinhada: toque nela, ou chegue com Tab e aperte Enter, para ver o
+significado. Funciona sem internet. Quando o significado é a resposta inteira do card, o app só o mostra depois que você responder ou virar o card.
+
 ### Arquivos exportados do Piteco
 
 O importador também lê arquivos que o próprio Piteco exportou (o arquivo **Exportar** da biblioteca em JSON, a exportação em texto
-com títulos `=== PASTA: ... ===` e `--- LISTA: ... ---`, e o JSON de super-importação do Piteco completo). Ele guarda só os textos
-da frente e do verso e os idiomas da lista. Dicas, imagens, glossários, camadas e outros campos avançados não existem no Lite:
-são listados num aviso e pulados, e o arquivo original nunca é alterado. Várias listas no mesmo arquivo entram todas na única
-lista que você escolher.
+com títulos `=== PASTA: ... ===` e `--- LISTA: ... ---`, e o JSON de super-importação do Piteco completo). Ele guarda as pastas, as listas,
+os idiomas, os dois lados e o sentido das palavras que está em cada card. Dicas, imagens, camadas, os glossários de uma lista, de uma pasta ou da conta e
+outros campos avançados não existem no Lite: são listados num aviso e pulados, e o arquivo original nunca é alterado.
 
 ## Para onde vão os cards
 
-1. **Para onde vão os flashcards?** Escolha uma lista existente ou crie uma nova (nome + pasta). Sem pasta escolhida, a lista nova
-   vai para a pasta **Minhas listas (padrão)**. Você também pode digitar o nome de uma pasta nova.
-2. **Idiomas e lados.** Escolha o idioma da frente e o do verso. O padrão é inglês na frente e português no verso. Os idiomas
-   aceitos são inglês, português, espanhol, francês, alemão, italiano, japonês, chinês, coreano, russo, árabe, hindi, búlgaro,
-   tcheco, dinamarquês, grego, estoniano, finlandês, croata, húngaro, indonésio, lituano, letão, holandês, polonês, romeno,
-   eslovaco, esloveno, sueco, turco, ucraniano e vietnamita.
-   - Se uma lista existente já tem outros idiomas, o app avisa (**Você escolheu idiomas diferentes dos da lista**) e só muda a
-     lista depois que você marca **Sim, mudar os idiomas desta lista**. A voz dos cards acompanha os idiomas, então uma escolha
-     errada faria a voz errada ler os cards.
-   - Se os dois lados estão no mesmo idioma, o app pede para você confirmar que é isso mesmo.
-3. **Cole ou escolha um arquivo.** Cole as linhas ou escolha um arquivo. Dá para chegar ao importador com a lista já escolhida
-   pela tela da lista: **Mais ações da lista > Importar para esta lista**.
-4. **Confira antes de importar.** Quatro contadores: *prontos*, *com problema*, *repetidos* e *vão entrar*, depois as linhas
-   para corrigir e a prévia dos cards.
+1. **Escolha um arquivo ou cole o texto.** **Início > Importar material** e a aba **Importar** abrem direto neste passo. Numa lista,
+   **Mais ações da lista > Importar para esta lista** abre com ela como destino.
+2. **Para onde vai.** Numa aula, as pastas e listas do arquivo. Em linhas simples, uma lista nova com um nome que o app sugere, na pasta
+   **Minhas listas**, ou uma lista que você escolher. Aqui você pode mudar o nome, a pasta e os idiomas.
+   - Os idiomas aceitos são inglês, português, espanhol, francês, alemão, italiano, japonês, chinês, coreano, russo, árabe, hindi, búlgaro,
+     tcheco, dinamarquês, grego, estoniano, finlandês, croata, húngaro, indonésio, lituano, letão, holandês, polonês, romeno,
+     eslovaco, esloveno, sueco, turco, ucraniano e vietnamita.
+   - Os idiomas de uma lista que já existe só mudam depois que você marca **Sim, mudar os idiomas desta lista**. A voz dos cards acompanha
+     os idiomas, então uma escolha errada faria a voz errada ler os cards.
+3. **Confira antes de importar.** Os números de pastas, listas, cards que vão entrar, vínculos de glossário, repetidos e pendências; depois, o que
+   precisa da sua resposta e os cards de cada lista.
+4. **Importar e estudar** salva e abre a primeira lista. **Só importar** salva e mostra o resultado, com um botão **Estudar** para cada lista.
 
 ## Repetidos
 
 Dois cards são iguais quando a frente e o verso coincidem depois de tirar espaços das pontas, juntar espaços repetidos e ignorar
-maiúsculas e minúsculas. A comparação é feita **depois** de os lados serem colocados (então **Inverter lados** importa), contra
-as linhas anteriores do que você colou e contra os cards que já estão na lista.
+maiúsculas e minúsculas. A comparação é feita **depois** de os lados serem colocados (então **Inverter lados** importa), dentro de cada lista de
+destino: contra as linhas anteriores do arquivo e contra os cards que já estão naquela lista. O mesmo card em duas listas não é repetido.
 
-- Os repetidos são pulados por padrão. Desmarque **Pular os repetidos** para importá-los mesmo assim.
+- Os repetidos são pulados por padrão. Desmarque **Pular os repetidos** para importá-los mesmo assim. Importar o mesmo arquivo duas vezes não cria cópias.
+- Com **Completar o glossário dos cards que já tenho**, um card repetido recebe os significados que ainda não tem. O que você escreveu nunca é trocado.
 - Um card cuja **frente** já existe com um **verso diferente** não é repetido: você pode querer os dois sentidos.
 
 ## O que é salvo, e como
 
-- Os cards são gravados em lotes de **250**, cada lote numa transação do banco, com uma barra de progresso.
-- Se algo falhar no meio, os lotes já salvos ficam, e o app avisa: *"Algo deu errado. N flashcard(s) já foram salvos e não serão
-  repetidos. Toque em "Tentar de novo" para salvar o resto."* **Tentar de novo** salva só o que falta, sem criar repetidos.
-- No fim aparece o relatório: importados, pulados por repetição, não importados (linhas recusadas ou removidas), e os botões
-  **Ver a lista** e **Importar mais**.
+- Os cards são gravados em lotes de **250**, cada lote numa transação do banco, com uma barra de progresso. A pasta e a lista novas são gravadas junto com
+  os primeiros cards delas, então uma falha nunca deixa uma vazia.
+- Se algo falhar no meio, os lotes já salvos ficam, e o app diz quantos são (**A importação parou**). **Tentar de novo** salva só o que falta,
+  sem criar repetidos.
+- Se o app for fechado no meio, importe o mesmo arquivo de novo: os cards já salvos aparecem como repetidos, e só o resto entra.
+- No fim aparece o resultado: cards e vínculos importados, repetidos pulados, o que ficou de fora e as listas para estudar.
 
 ## Tirar os cards de novo
 

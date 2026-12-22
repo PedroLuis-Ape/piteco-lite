@@ -6,7 +6,7 @@
 Yes. No ads, no subscriptions, no paid features, no accounts.
 
 **Does it work without internet?**
-Yes, completely: library, games, importer and voice. The only thing that uses the internet is the optional check for a new version.
+Yes, completely: library, games, importer and voice. The only thing that uses the internet is the check for a new version, on Android.
 
 **Do I need an account?**
 No. There is no login.
@@ -34,6 +34,11 @@ Progress and favorites do not travel that way. On Windows, a full backup file ca
 **How do I make many cards quickly?**
 Use the [importer](IMPORT_FORMAT.md) with lines like `Good morning / Bom dia`, or the [AI prompt generator](AI_PROMPTS.md).
 
+**I am a teacher. How do I send a lesson to my students?**
+Send one CSV file with folders, lists, languages, cards and the meaning of words. The student opens **Importar material**, chooses the file and taps
+**Importar e estudar**. Start from the template in **Importar > Como escrever e modelos**. See
+[a whole lesson in one CSV](IMPORT_FORMAT.md#a-whole-lesson-in-one-csv).
+
 **Does the app use an AI?**
 No. It only builds the text of a request that you paste into an AI of your choice, outside the app. The app never sends anything to an AI.
 
@@ -41,11 +46,11 @@ No. It only builds the text of a request that you paste into an AI of your choic
 Open the lines to fix in the preview and correct them, or ask the AI again using the ready prompts in [AI prompts](AI_PROMPTS.md).
 
 **Windows shows an "unknown publisher" warning. Is it safe?**
-It is a reputation warning, because the installer has no paid code-signing certificate. Check the file's SHA-256 against `SHA256SUMS.txt` and only
-download from the official page. Never turn off protections. See [Troubleshooting](TROUBLESHOOTING.md#windows-says-the-publisher-is-unknown-smartscreen).
+Do not open that file. The Windows app comes only from the Microsoft Store, which signs it, so that warning does not appear. Never turn off protections.
+See [Troubleshooting](TROUBLESHOOTING.md#windows-says-the-publisher-is-unknown-smartscreen).
 
 **How do I update?**
-Install the new version on top of the old one. Do not uninstall. See [Installation](INSTALL.md#updating).
+On Windows, the Microsoft Store updates the app. On Android, install the new version on top of the old one. Do not uninstall. See [Installation](INSTALL.md#updating).
 
 **Will I lose my cards when I update?**
 No. Cards, notes, favorites, progress and audio stay.
@@ -54,7 +59,7 @@ No. Cards, notes, favorites, progress and audio stay.
 Yes: uninstalling removes the app data. Make a backup (Windows) or export your lists first.
 
 **Can I back up on Android?**
-Not in version 1.0.0. Export your lists instead.
+Not yet. Export your lists instead.
 
 **How can I contribute?**
 Read [CONTRIBUTING.md](../CONTRIBUTING.md). Reporting a clear bug is already a great help.

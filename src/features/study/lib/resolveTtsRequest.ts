@@ -31,6 +31,12 @@ export interface TtsLanguageResolution {
   candidates: string[];
   mixed: boolean;
   reason?: string;
+  /**
+   * What the text detector would have said when it disagrees with the metadata that was used. Diagnostic only: it
+   * never changes the language spoken. A card whose side keeps showing a signal here may have the wrong language
+   * registered, which is for the owner to review (see the voice diagnostics and the metadata audit).
+   */
+  textSignal?: { code: string; confidence: TtsLanguageConfidence };
 }
 
 export interface ResolveTtsRequestOptions extends TtsLanguageContext {
@@ -121,6 +127,24 @@ function bestTextLanguage(text: string): { code: string | null; confidence: TtsL
   return { code, confidence, candidates: ranked.map(([candidate]) => candidate), mixed };
 }
 
+/** Languages whose own writing system is not Latin. A Latin-script language is never asked to read these scripts. */
+const NON_LATIN_SCRIPT_CODES = new Set(["ar", "bg", "el", "hi", "ja", "ko", "ru", "uk", "zh"]);
+const LATIN_LETTER = /\p{Script=Latin}/gu;
+const OTHER_SCRIPT_LETTER = /[\p{Script=Arabic}\p{Script=Cyrillic}\p{Script=Devanagari}\p{Script=Greek}\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+
+/**
+ * Whether the registered language can read this text at all. This is about the writing system, never about words:
+ * an English side that mentions "São Paulo", "piñata" or a quoted "bom dia" is still English. Only a text written
+ * mostly in another script (an English side holding Japanese, say) is beyond the registered language.
+ */
+function metadataFitsScript(code: string, text: string): boolean {
+  if (NON_LATIN_SCRIPT_CODES.has(code)) return metadataIsCompatible(code, text);
+  const other = text.match(OTHER_SCRIPT_LETTER)?.length ?? 0;
+  if (other === 0) return true;
+  const latin = text.match(LATIN_LETTER)?.length ?? 0;
+  return latin >= other;
+}
+
 function metadataIsCompatible(code: string, text: string): boolean {
   if ((code === "uk" || code === "bg") && /[\u0400-\u04ff]/u.test(text)) return true;
   const signals = scriptSignals(text);
@@ -144,14 +168,31 @@ export interface TtsTextSegment {
 }
 
 /**
- * Split only quoted foreign-language phrases when both the surrounding
- * language and the quoted phrase are confidently identifiable. This leaves
- * ambiguous short words intact and preserves every character of the source.
+ * A quoted span: straight double quotes, curly double quotes, curly single quotes, or straight single quotes that are
+ * not apostrophes (not touching a letter on the outside, so "don't" and "it's" never open or close a quote).
+ * Group 2 is the quoted text.
+ */
+const QUOTED_SPAN = /(")([^"]{2,})"|(“)([^”]{2,})”|(‘)([^’]{2,})’|(?<![\p{L}\p{N}])(')([^']{2,})'(?![\p{L}\p{N}])/gu;
+
+/** Whether a text has a quoted span that could be in another language (the only case that is ever split). */
+export function hasQuotedSpan(text: string): boolean {
+  QUOTED_SPAN.lastIndex = 0;
+  const found = QUOTED_SPAN.test(text);
+  QUOTED_SPAN.lastIndex = 0;
+  return found;
+}
+
+/**
+ * Split only quoted foreign-language phrases: the surrounding text keeps the language resolved for the whole (the
+ * registered one, when there is one) and a quoted phrase gets its own voice only when the detector is sure it is in
+ * another language. This leaves ambiguous short words intact and preserves every character of the source.
  */
 export function resolveTtsSegments(text: string, context: TtsLanguageContext = {}): TtsTextSegment[] {
   const whole = resolveTtsRequest(text, context);
-  if (!whole.language || !whole.languageCode || whole.confidence !== "high") return [];
-  const quotePattern = /(["“”'‘’])([^"“”'‘’]{2,})\1/g;
+  if (!whole.language || !whole.languageCode) return [];
+  const registered = whole.source === "side-metadata" || whole.source === "list-metadata" || whole.source === "folder-metadata" || whole.source === "preference";
+  if (!registered && whole.confidence !== "high") return [];
+  const quotePattern = new RegExp(QUOTED_SPAN.source, "gu");
   const segments: TtsTextSegment[] = [];
   const addSegment = (segment: TtsTextSegment) => {
     const previous = segments[segments.length - 1];
@@ -164,7 +205,8 @@ export function resolveTtsSegments(text: string, context: TtsLanguageContext = {
   let cursor = 0;
   let match: RegExpExecArray | null;
   while ((match = quotePattern.exec(text)) !== null) {
-    const quoted = match[2];
+    const quoted = match[2] ?? match[4] ?? match[6] ?? match[8];
+    if (!quoted) continue;
     const detected = resolveTtsRequest(quoted);
     if (!detected.language || !detected.languageCode || detected.confidence !== "high" || detected.languageCode === whole.languageCode) continue;
     const before = text.slice(cursor, match.index + 1);
@@ -181,12 +223,34 @@ export function resolveTtsSegments(text: string, context: TtsLanguageContext = {
   return segments;
 }
 
+function registeredLanguage(options: TtsLanguageContext) {
+  const explicit = [
+    [options.sideLanguage, "side-metadata" as const],
+    [options.listLanguage, "list-metadata" as const],
+    [options.folderLanguage, "folder-metadata" as const],
+    [options.preferredLanguage, "preference" as const],
+  ] as const;
+  return {
+    metadata: explicit.map(([value, source]) => ({ code: canonicalCode(value), source })).find((entry) => entry.code),
+    unsupported: explicit.some(([value]) => value && !canonicalCode(value)),
+  };
+}
+
 /**
- * Resolve the language for the text that is actually being spoken.
+ * Resolve the language for the text that is actually being spoken. One order, everywhere (click, autoplay,
+ * background generation, sync):
  *
- * Physical-side metadata is authoritative when compatible with the text. A
- * strong script/text signal can correct stale imported metadata. The function
- * never silently turns uncertain short ASCII text into English.
+ * 1. the language registered for the physical side being spoken;
+ * 2. the list's language for that side;
+ * 3. the folder's language;
+ * 4. a deliberate preference;
+ * 5. only then, the text detector.
+ *
+ * The first one present is authoritative. The word detector never overrules it, whatever the text contains (a
+ * Brazilian place name, a Spanish loanword, a quoted Portuguese greeting): when it disagrees, its guess is reported in
+ * `textSignal` for diagnostics and nothing else. The one exception is the writing system: a Latin-script language is
+ * not asked to read a text written mostly in another script (see metadataFitsScript). Short ambiguous ASCII text is
+ * never silently turned into English.
  */
 export function resolveTtsLanguage(options: ResolveTtsRequestOptions): TtsLanguageResolution {
   const text = options.text.trim();
@@ -194,32 +258,11 @@ export function resolveTtsLanguage(options: ResolveTtsRequestOptions): TtsLangua
     return { language: null, languageCode: null, status: "uncertain", confidence: "low", source: "none", candidates: [], mixed: false, reason: "empty-text" };
   }
 
-  const explicit = [
-    [options.sideLanguage, "side-metadata" as const],
-    [options.listLanguage, "list-metadata" as const],
-    [options.folderLanguage, "folder-metadata" as const],
-    [options.preferredLanguage, "preference" as const],
-  ] as const;
-  const metadata = explicit.map(([value, source]) => ({ code: canonicalCode(value), source, raw: value })).find((entry) => entry.code);
-  const unsupportedMetadata = explicit.some(([value]) => value && !canonicalCode(value));
+  const { metadata, unsupported: unsupportedMetadata } = registeredLanguage(options);
   const detected = bestTextLanguage(text);
 
-  const strongTextConflict = Boolean(
-    metadata?.code
-      && detected.code
-      && detected.confidence === "high"
-      && detected.code !== metadata.code
-      && !detected.mixed,
-  );
-  const hanMetadataWins = Boolean(
-    metadata?.code && ["ja", "zh"].includes(metadata.code)
-      && /[\u4e00-\u9fff]/u.test(text)
-      && !/[\u3040-\u30ff]/u.test(text),
-  );
-
-  const metadataOnlyWins = Boolean(metadata?.code && METADATA_ONLY_CODES.has(metadata.code));
-
-  if (metadata?.code && metadataIsCompatible(metadata.code, text) && (!strongTextConflict || hanMetadataWins || metadataOnlyWins)) {
+  if (metadata?.code && metadataFitsScript(metadata.code, text)) {
+    const disagrees = Boolean(detected.code && detected.code !== metadata.code);
     return {
       language: toBCP47(metadata.code),
       languageCode: metadata.code,
@@ -227,8 +270,9 @@ export function resolveTtsLanguage(options: ResolveTtsRequestOptions): TtsLangua
       confidence: metadata.source === "side-metadata" ? "high" : "medium",
       source: metadata.source,
       candidates: detected.candidates,
-      mixed: metadataOnlyWins ? false : detected.mixed,
-      reason: detected.code && detected.code !== metadata.code ? "metadata-preferred-over-weak-text-signal" : undefined,
+      mixed: METADATA_ONLY_CODES.has(metadata.code) ? false : detected.mixed,
+      reason: disagrees ? "metadata-kept-over-text-signal" : undefined,
+      textSignal: disagrees && detected.code ? { code: detected.code, confidence: detected.confidence } : undefined,
     };
   }
 
@@ -241,7 +285,7 @@ export function resolveTtsLanguage(options: ResolveTtsRequestOptions): TtsLangua
       source: scriptSignals(text).length ? "script" : "text",
       candidates: detected.candidates,
       mixed: detected.mixed,
-      reason: metadata?.code ? "metadata-incompatible-with-text" : undefined,
+      reason: metadata?.code ? "metadata-script-mismatch" : undefined,
     };
   }
 
@@ -259,6 +303,28 @@ export function resolveTtsLanguage(options: ResolveTtsRequestOptions): TtsLangua
 
 export function resolveTtsRequest(text: string, context: TtsLanguageContext = {}): TtsLanguageResolution {
   return resolveTtsLanguage({ text, ...context });
+}
+
+/**
+ * The language the resolver of rc.89 and earlier sent to the voice for this text, when it differs from the registered
+ * one. Those versions let a confident word signal overrule the card ("I went to São Paulo as a child." with an English
+ * side went out as Portuguese) and let any foreign script overrule a Latin side. The audio made that way is stored under
+ * that language, so this names exactly which stored audio is wrong; nothing else uses it.
+ */
+export function legacyOverriddenLanguage(text: string, context: TtsLanguageContext = {}): string | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const { metadata } = registeredLanguage(context);
+  if (!metadata?.code) return null;
+  const detected = bestTextLanguage(trimmed);
+  const strongTextConflict = Boolean(detected.code && detected.confidence === "high" && detected.code !== metadata.code && !detected.mixed);
+  const hasHan = /\p{Script=Han}/u.test(trimmed);
+  const hasKana = /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(trimmed);
+  const hanMetadataWins = ["ja", "zh"].includes(metadata.code) && hasHan && !hasKana;
+  const metadataOnlyWins = METADATA_ONLY_CODES.has(metadata.code);
+  if (metadataIsCompatible(metadata.code, trimmed) && (!strongTextConflict || hanMetadataWins || metadataOnlyWins)) return null;
+  if (!detected.code || detected.code === metadata.code) return null;
+  return detected.code;
 }
 
 export function isNeuralLanguageSupported(code: string | null | undefined): boolean {

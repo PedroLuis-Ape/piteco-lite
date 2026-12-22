@@ -2,10 +2,11 @@
  * The engine of the Piteco Lite guided tours: one provider, one hook (`useTour`), one overlay.
  *
  * Mount it inside the router (LiteShellInner does). It
- *  - starts the first pending tour of the screen by itself, a moment after the screen opens (waiting up to ~4 s for
- *    the first target, skipping steps whose target is missing or hidden, and never marking a tour done if none of
- *    its steps could be shown);
- *  - starts a tour on request (`start(id)`, used by Ajustes > Tutoriais), opening its screen first when needed;
+ *  - starts a tour on request (`start(id)`, used by Ajuda and Ajustes > Tutoriais), opening its screen first when needed;
+ *  - with the automatic tours on (off until the student turns them on), starts the first pending tour of the screen
+ *    by itself, a moment after the screen opens (waiting up to ~4 s for the first target, skipping steps whose target
+ *    is missing or hidden, and never marking a tour done if none of its steps could be shown). The tours of creating
+ *    and importing never do (`onRequest`);
  *  - remembers what finished or was skipped (tourStore.ts) and never repeats a finished tour by itself;
  *  - closes the tour when the route changes, and never blocks navigation: a tap outside or Escape closes it.
  *
@@ -14,7 +15,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useOptionalHelp } from "@/features/help/HelpProvider";
-import { applicableSteps, autoCandidates, autoSteps, canAutoStart, type RouteInfo } from "./eligibility";
+import { applicableSteps, autoCandidates, autoSteps, type RouteInfo } from "./eligibility";
 import { resolveTarget } from "./dom";
 import { TourOverlay } from "./TourOverlay";
 import { TOURS, getTour } from "./tours";
@@ -133,7 +134,7 @@ export function TourProvider({ children, store: injectedStore }: { children: Rea
 
     const candidates = forced
       ? [forced]
-      : autoCandidates(TOURS.filter((tour) => !tour.watch), route, store.getState());
+      : autoCandidates(TOURS, route, store.getState());
     if (candidates.length === 0) return undefined;
 
     const stepsFor = (tour: TourDefinition): TourStep[] => (forced ? applicableSteps(tour.steps) : autoSteps(store.getState(), tour));
@@ -166,36 +167,6 @@ export function TourProvider({ children, store: injectedStore }: { children: Rea
   // Once per navigation; `state` is read from the store at the time, so a finished tour is not re-evaluated here.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, store, begin]);
-
-  // A tour whose target shows up later (a dialog) is watched while its screen is open and nothing else is showing.
-  useEffect(() => {
-    const watched = TOURS.filter((tour) => tour.watch);
-    if (watched.length === 0 || active) return undefined;
-    let scheduled: number | undefined;
-    const check = () => {
-      scheduled = undefined;
-      if (activeRef.current) return;
-      const current = store.getState();
-      const route = routeRef.current;
-      for (const tour of watched) {
-        if (!canAutoStart(tour, route, current)) continue;
-        const steps = autoSteps(current, tour);
-        const first = steps[0];
-        const element = first?.target === undefined ? null : resolveTarget(first.target);
-        if (element && targetAllowed(element) && (tour.ready?.() ?? true) && begin(tour, steps, false)) return;
-      }
-    };
-    const schedule = () => {
-      if (scheduled === undefined) scheduled = window.setTimeout(check, 400);
-    };
-    const observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true });
-    schedule();
-    return () => {
-      observer.disconnect();
-      if (scheduled !== undefined) window.clearTimeout(scheduled);
-    };
-  }, [active, routeKey, state.disabled, state.tours, store, begin]);
 
   const finish = useCallback((status: "completed" | "skipped") => {
     const current = activeRef.current;

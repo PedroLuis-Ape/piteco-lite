@@ -14,10 +14,12 @@ e treina com cinco jogos. Uma voz neural lê os cards em voz alta, mesmo sem int
 
 ## Recursos
 
-- **Biblioteca** de pastas e listas; criação manual de cards com idioma da frente e do verso, descrição opcional (dica),
-  favoritos e lixeira com restauração.
-- **Importador simples**: cole linhas como `Good morning / Bom dia` ou escolha um arquivo `.csv`, `.tsv` ou `.txt`; prévia,
+- **O primeiro card em segundos**: escreva a frente e o verso e comece a estudar; a pasta e a lista são criadas para você.
+- **Biblioteca** de pastas e listas, com idioma da frente e do verso, dica opcional em cada card, favoritos e lixeira com restauração.
+- **Importador simples**: cole linhas como `Good morning / Bom dia` ou escolha um arquivo `.csv`, `.tsv` ou `.txt`; resumo,
   correção de linhas, pular repetidos, inverter lados e importação em lotes seguros. Veja o [formato de importação](docs/pt-BR/IMPORT_FORMAT.md).
+- **Uma aula inteira em um CSV**: o professor envia um arquivo com pastas, listas, idiomas, cards e o sentido das palavras; os significados
+  abrem com um toque dentro dos cinco jogos, sem internet.
 - **Gerador de prompt para IA**: monta um pedido pronto para ChatGPT, Claude, Gemini ou qualquer outra IA, para colar a resposta direto
   no importador. O Piteco Lite nunca fala com uma IA. Veja [prompts para IA](docs/pt-BR/AI_PROMPTS.md).
 - **Cinco jogos de estudo**: Virar Cartas, Escrever, Múltipla Escolha, Desembaralhar e Prática Mista. Uma chave treina só os
@@ -27,14 +29,13 @@ e treina com cinco jogos. Uma voz neural lê os cards em voz alta, mesmo sem int
 - **Anotações e favoritos** em cada card durante o estudo; atalhos de teclado que você pode mudar.
 - **Progresso** salvo sozinho; tela inicial com pontos da semana, dias seguidos e atalho para continuar.
 - **Cópia de segurança e restauração** da biblioteca inteira (Windows). No Android: ainda não disponível.
-- **Atualizações** só pela página oficial de versões, conferidas por assinatura no Windows.
-- **Ajuda offline** dentro do app (Ajustes > Ajuda e manual), temas claro e escuro, tamanho da interface ajustável.
+- **Atualizações** só pela Microsoft Store (Windows) e pela página oficial de versões (Android).
+- **Ajuda offline** dentro do app (Ajustes > Ajuda e manual), temas claro e escuro, tamanho da interface ajustável, estudo com o
+  celular em pé ou deitado e tudo ao alcance do teclado.
 
 As telas do app são em **português do Brasil**. Os cards podem estar em qualquer um de 32 idiomas.
 
 ## Capturas de tela
-
-O mantenedor vai acrescentar as capturas reais (veja [a lista](docs/images/README.md)).
 
 | | |
 | --- | --- |
@@ -45,24 +46,15 @@ O mantenedor vai acrescentar as capturas reais (veja [a lista](docs/images/READM
 
 ## Baixar
 
-Baixe sempre pela página oficial. Ela mostra sempre a versão mais nova:
-
-**https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**
-
-| Plataforma | Arquivo | Observações |
+| Plataforma | Onde | Observações |
 | --- | --- | --- |
-| Windows 10 ou 11 (64 bits) | `Piteco-Lite_<versão>_x64-setup.exe` | Instala só para o seu usuário. Sem senha de administrador. Cerca de 400 MB, porque a voz vai dentro. |
-| Android 7.0 ou mais novo (ARM de 64 bits) | `Piteco-Lite-<versão>.apk` | O Android pede para permitir a instalação pelo navegador ou gerenciador de arquivos. Permita só para essa instalação. Cerca de 420 MB. |
+| Windows 10 ou 11 (64 bits) | **Microsoft Store** | Em breve: o link entra aqui assim que a loja aprovar o app. Cerca de 400 MB, porque a voz vai dentro. |
+| Android 7.0 ou mais novo (ARM de 64 bits) | [**Página oficial de versões**](https://github.com/PedroLuis-Ape/piteco-lite/releases/latest): `Piteco-Lite-<versão>.apk` | O Android pede para permitir a instalação pelo navegador ou gerenciador de arquivos. Permita só para essa instalação. Cerca de 420 MB. |
 
-**Confira o arquivo antes de instalar.** Cada versão publicada tem um `SHA256SUMS.txt`. Compare com o que você baixou:
+Não existe outro lugar oficial. **Não há instalador de Windows para baixar de um site:** se alguém mandar um, não abra.
+**Nunca desative o antivírus nem as proteções do aparelho para instalar o Piteco Lite.** Não é preciso.
 
-```powershell
-Get-FileHash .\Piteco-Lite_1.0.0_x64-setup.exe -Algorithm SHA256
-```
-
-O hash mostrado tem de ser idêntico à linha do seu arquivo no `SHA256SUMS.txt`. Se não for, apague o arquivo e baixe de novo.
-**Nunca desative o antivírus nem as proteções do Windows para instalar o Piteco Lite.** Não é preciso. Se o Windows mostrar um aviso de
-"editor desconhecido", leia [Solução de problemas](docs/pt-BR/TROUBLESHOOTING.md#o-windows-diz-que-o-editor-é-desconhecido-smartscreen).
+Para conferir o arquivo do Android, compare o SHA-256 dele com o `SHA256SUMS.txt` da página de versões (veja [Instalação](docs/pt-BR/INSTALL.md#conferir-o-arquivo-android)).
 
 Passo a passo: [Instalação](docs/pt-BR/INSTALL.md). Primeiros passos: [Começando](docs/pt-BR/GETTING_STARTED.md).
 
@@ -70,8 +62,10 @@ Passo a passo: [Instalação](docs/pt-BR/INSTALL.md). Primeiros passos: [Começa
 
 - Sem conta, sem login, sem nuvem. Cards, anotações, favoritos e progresso ficam no seu aparelho.
 - Sem anúncios, sem rastreamento, sem estatísticas de uso, sem relatórios de erro enviados a ninguém.
-- A única conexão é a **procura por versão nova** na página oficial de versões. Estudar nunca precisa de internet.
+- A única conexão é a **procura por versão nova** no Android, na página oficial de versões. No Windows, quem atualiza é a Microsoft Store.
+  Estudar nunca precisa de internet.
 - Cópias de segurança e exportações são arquivos que você mesmo salva e decide para quem enviar.
+- O texto completo está em [PRIVACY.md](PRIVACY.md#política-de-privacidade).
 
 ## Filosofia
 

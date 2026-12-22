@@ -36,6 +36,7 @@ export const LITE_PAGE_MODULES = Object.freeze([
   "src/pages/MixedStudy.tsx",
   "src/pages/PerformanceSettings.tsx",
   "src/pages/ProfileSettings.tsx",
+  "src/pages/SoundSettings.tsx",
   "src/pages/Study.tsx",
   "src/pages/SuperGlobalImport.tsx",
   "src/pages/TermCheck.tsx",

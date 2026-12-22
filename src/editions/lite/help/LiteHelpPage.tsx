@@ -6,11 +6,12 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { invoke } from "@tauri-apps/api/core";
-import { BookOpen, Copy, ExternalLink, Link2, Sparkles } from "lucide-react";
+import { BookOpen, Copy, ExternalLink, Link2, PenLine, Sparkles, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { ApeAppBar } from "@/components/ape/ApeAppBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TourSettingsSection } from "../tour/TourSettingsSection";
 
 /** The link people share and paste (the repository's front page, which shows the README). */
 export const LITE_MANUAL_LINK = "https://github.com/PedroLuis-Ape/piteco-lite#readme";
@@ -58,9 +59,10 @@ export default function LiteHelpPage() {
       <div className="mx-auto max-w-2xl space-y-3 p-4 pb-32">
         <Section title="Como usar o Piteco Lite">
           <ol className="list-decimal space-y-1 pl-5">
-            <li>Na <strong>Biblioteca</strong>, crie uma pasta e, dentro dela, uma lista. Escolha o idioma da frente e o do verso.</li>
-            <li>Coloque cards na lista: à mão, ou pelo <strong>Importar</strong> (cole várias linhas de uma vez).</li>
-            <li>Abra a lista e toque em <strong>Estudar</strong>. Escolha um jogo: Virar Cartas, Escrever, Múltipla Escolha, Desembaralhar ou Prática Mista.</li>
+            <li>No <strong>Início</strong>, toque em <strong>Criar flashcards</strong> e escreva a frente e o verso, ou em <strong>Importar material</strong> se você recebeu um arquivo.</li>
+            <li>Toque em <strong>Salvar e estudar</strong> ou em <strong>Importar e estudar</strong> para começar na hora. Não é preciso criar pasta nem lista antes.</li>
+            <li>Para escolher outro jogo, abra a lista e toque em <strong>Estudar</strong>: Virar Cartas, Escrever, Múltipla Escolha, Desembaralhar ou Prática Mista.</li>
+            <li>Use a <strong>Biblioteca</strong> quando quiser organizar as listas em pastas.</li>
             <li>Durante o estudo, use o alto-falante para ouvir, a estrela para favoritar e <strong>Anotar</strong> para guardar uma observação.</li>
           </ol>
           <p className="text-muted-foreground">Tudo fica só neste aparelho. Sem conta, sem internet para estudar.</p>
@@ -68,18 +70,25 @@ export default function LiteHelpPage() {
 
         <Section title="Como criar flashcards">
           <p>
-            Abra a lista, escreva a frente e o verso nos campos e toque em <strong>Adicionar</strong>. A descrição é opcional e serve para
-            uma dica. Na estrela de cada card você marca os favoritos; na tela de jogos, a chave <strong>Estudar apenas favoritos</strong> treina só eles.
+            Em <strong>Criar flashcards</strong>, escreva a frente e o verso e toque em <strong>Salvar e criar outro</strong> ou em <strong>Salvar e estudar</strong>.
+            A linha acima dos campos mostra a lista e os idiomas; <strong>Alterar</strong> troca. A lista só é criada junto com o primeiro card.
+            Dentro de uma lista, os mesmos campos guardam o card nela. Na estrela de cada card você marca os favoritos; na tela de jogos, a chave <strong>Estudar apenas favoritos</strong> treina só eles.
           </p>
           <p className="text-muted-foreground">Cards, listas e pastas apagados vão para a Lixeira, de onde podem ser restaurados.</p>
-          <Button variant="outline" className="min-h-[44px]" onClick={() => navigate("/trash")}>
-            Abrir a Lixeira
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button className="min-h-[44px]" onClick={() => navigate("/create")}>
+              <PenLine className="mr-2 h-4 w-4" aria-hidden="true" />
+              Criar flashcards
+            </Button>
+            <Button variant="outline" className="min-h-[44px]" onClick={() => navigate("/trash")}>
+              Abrir a Lixeira
+            </Button>
+          </div>
         </Section>
 
-        <Section title="Como importar listas">
+        <Section title="Como importar">
           <p>
-            Em <strong>Importar</strong>, escolha a lista, confira os idiomas, cole uma linha por card e confirme a prévia. Escreva a frente,
+            Em <strong>Importar</strong>, escolha o arquivo ou cole o texto, confira a prévia e confirme. Para uma lista simples, escreva a frente,
             uma barra com espaço dos dois lados e o verso:
           </p>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md border bg-muted/50 p-3 text-sm" aria-label="Exemplo de importação">
@@ -92,6 +101,21 @@ export default function LiteHelpPage() {
             <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
             Copiar modelo
           </Button>
+          <p>
+            Um arquivo <strong>CSV</strong> pode trazer a aula inteira de uma vez: pastas, listas, idiomas e o glossário de cada card. O modelo do
+            professor está em Importar, em <strong>Como escrever e modelos</strong>. Importar o mesmo arquivo de novo não repete os cards.
+          </p>
+          <Button className="min-h-[44px]" onClick={() => navigate("/import")}>
+            <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
+            Importar material
+          </Button>
+        </Section>
+
+        <Section title="Palavras sublinhadas">
+          <p>
+            Quando o card traz um glossário, a palavra ou expressão aparece sublinhada durante o estudo. Toque nela, ou chegue com a tecla Tab e aperte
+            Enter, para ver o significado neste contexto. Para corrigir ou apagar um significado, edite o card na lista.
+          </p>
         </Section>
 
         <Section title="Copiar prompt para IA">
@@ -104,6 +128,8 @@ export default function LiteHelpPage() {
             Abrir o gerador de prompt
           </Button>
         </Section>
+
+        <TourSettingsSection />
 
         <Section title="Manual completo">
           <p>O manual completo, com todos os formatos de importação, fica na página pública do projeto. Abrir essa página usa a internet; o resto desta tela não.</p>

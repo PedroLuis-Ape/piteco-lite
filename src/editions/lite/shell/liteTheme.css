@@ -1,0 +1,9 @@
+/*
+ * Tema claro of the Lite: the same blue, 3 points darker. As small text on the light blue page and on the badges of the
+ * games it had 4.4:1; WCAG 2.2 asks for 4.5:1.
+ */
+html[data-palette="claro"].light {
+  --primary: 219 74% 49%;
+  --primary-glow: 219 74% 49%;
+  --ring: 219 74% 49%;
+}

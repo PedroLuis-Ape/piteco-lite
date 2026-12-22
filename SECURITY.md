@@ -29,7 +29,8 @@ app tells you when there is a new version.
 - The **only** connection the app makes is the check for a new version on the official release channel,
   `https://github.com/PedroLuis-Ape/piteco-lite`, over HTTPS. It sends no card, no name, no device identifier and no statistics; only what any HTTP
   request carries (IP address and the client's user agent).
-  - **Windows:** the official Tauri updater reads `latest.json` from the latest release.
+  - **Windows:** the Microsoft Store copy makes no connection at all; the Store updates it. A copy you build yourself uses the official Tauri updater,
+    which reads `latest.json` from the latest release.
   - **Android:** the app asks the GitHub releases API (`api.github.com`) for the latest release, compares the version, and opens the official
     page in the browser. It never installs anything itself and does not hold the permission to install packages.
 - The app's content security policy only allows the app's own content and `api.github.com`. The only external address the app can open in the
@@ -41,18 +42,18 @@ app tells you when there is a new version.
 
 ## Signing and update verification
 
-- **Windows updates** are signed with minisign (Ed25519). The app contains only the **public** key and refuses any package whose signature does not
-  match. A tampered package, or a package from another project, is not installed.
+- **Windows:** the package in the Microsoft Store is signed by Microsoft after its review, and Windows refuses a package that was changed. In copies
+  outside the Store, updates are signed with minisign (Ed25519): the app contains only the **public** key and refuses any package whose signature does not match.
 - **Android** installs only an APK signed with the same key and the same application ID as the installed app. This is enforced by the operating system.
-- **Authenticode:** the Windows installer is not signed with a paid code-signing certificate, so Windows SmartScreen may show an "unknown publisher"
-  warning. This is stated openly in the [troubleshooting guide](docs/TROUBLESHOOTING.md). Use the SHA-256 hashes to verify downloads.
+- **There is no official Windows installer outside the Store.** A file that makes Windows SmartScreen show "unknown publisher" did not come from this
+  project. See the [troubleshooting guide](docs/TROUBLESHOOTING.md).
 - **The signing keys are never in this repository** and are never shared with contributors.
 
 ## Hashes and SBOM
 
 Every release publishes:
 
-- `SHA256SUMS.txt`: SHA-256 of the installer, the signature file, the APK and `latest.json`.
+- `SHA256SUMS.txt`: SHA-256 of the APK.
 - A software bill of materials (CycloneDX) listing every component shipped in the package, with licences, checked against public vulnerability
   databases (OSV) before publishing.
 
@@ -72,7 +73,6 @@ Out of scope: attacks that need physical control of an unlocked device or a mali
 vulnerability**. Descreva o que achou, a versão, a plataforma e os passos para reproduzir, sem dados pessoais reais.
 
 Só a **versão mais recente** recebe correções de segurança. O app não tem conta, nuvem, telemetria nem anúncios; a única conexão é a procura por versão
-nova no canal oficial (GitHub), em HTTPS, sem enviar conteúdo seu. As atualizações do Windows são assinadas (minisign) e o app recusa
-pacotes cuja assinatura não confira; no Android, o sistema só aceita APK assinado com a mesma chave. As chaves de assinatura nunca estão no repositório. Cada
-versão publica `SHA256SUMS.txt` e um SBOM. O instalador do Windows não tem certificado pago (Authenticode), então o SmartScreen pode avisar "editor
-desconhecido": confira o hash, não desative proteções.
+nova no Android, no canal oficial (GitHub), em HTTPS, sem enviar conteúdo seu. No Windows, a Microsoft Store assina o pacote e atualiza o app; no Android, o sistema só aceita APK assinado com a mesma chave. As chaves de assinatura nunca estão no repositório. Cada
+versão publica `SHA256SUMS.txt` e um SBOM. Não existe instalador oficial de Windows fora da loja: um arquivo que faça o SmartScreen avisar "editor
+desconhecido" não veio deste projeto. Não desative proteções.
