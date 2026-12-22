@@ -6,7 +6,7 @@ Português | [English](../FAQ.md)
 Sim. Sem anúncios, sem assinaturas, sem recursos pagos, sem contas.
 
 **Funciona sem internet?**
-Sim, por completo: biblioteca, jogos, importador e voz. A única coisa que usa internet é a procura opcional por versão nova.
+Sim, por completo: biblioteca, jogos, importador e voz. A única coisa que usa internet é a procura por versão nova, no Android.
 
 **Preciso de conta?**
 Não. Não há login.
@@ -34,6 +34,11 @@ Progresso e favoritos não viajam assim. No Windows, um arquivo de cópia de seg
 **Como faço muitos cards rápido?**
 Use o [importador](IMPORT_FORMAT.md) com linhas como `Good morning / Bom dia`, ou o [gerador de prompt para IA](AI_PROMPTS.md).
 
+**Sou professor. Como envio uma aula para os meus alunos?**
+Envie um arquivo CSV com pastas, listas, idiomas, cards e o sentido das palavras. O aluno abre **Importar material**, escolhe o arquivo e toca em
+**Importar e estudar**. Comece pelo modelo em **Importar > Como escrever e modelos**. Veja
+[uma aula inteira em um CSV](IMPORT_FORMAT.md#uma-aula-inteira-em-um-csv).
+
 **O app usa uma IA?**
 Não. Ele só monta o texto de um pedido que você cola numa IA de sua escolha, fora do app. O app nunca envia nada a uma IA.
 
@@ -41,11 +46,11 @@ Não. Ele só monta o texto de um pedido que você cola numa IA de sua escolha, 
 Abra as linhas para corrigir na prévia e ajuste, ou peça de novo à IA usando os prompts prontos em [Prompts para IA](AI_PROMPTS.md).
 
 **O Windows mostra um aviso de "editor desconhecido". É seguro?**
-É um aviso de reputação, porque o instalador não tem certificado pago de assinatura de código. Confira o SHA-256 do arquivo com o `SHA256SUMS.txt` e só
-baixe pela página oficial. Nunca desative proteções. Veja [Solução de problemas](TROUBLESHOOTING.md#o-windows-diz-que-o-editor-é-desconhecido-smartscreen).
+Não abra esse arquivo. O app para Windows vem só da Microsoft Store, que assina o pacote, então esse aviso não aparece. Nunca desative proteções. Veja
+[Solução de problemas](TROUBLESHOOTING.md#o-windows-diz-que-o-editor-é-desconhecido-smartscreen).
 
 **Como atualizo?**
-Instale a versão nova por cima da antiga. Não desinstale. Veja [Instalação](INSTALL.md#atualizando).
+No Windows, a Microsoft Store atualiza o app. No Android, instale a versão nova por cima da antiga. Não desinstale. Veja [Instalação](INSTALL.md#atualizando).
 
 **Perco meus cards ao atualizar?**
 Não. Cards, anotações, favoritos, progresso e áudios continuam.
@@ -54,7 +59,7 @@ Não. Cards, anotações, favoritos, progresso e áudios continuam.
 Sim: desinstalar remove os dados do app. Faça uma cópia de segurança (Windows) ou exporte suas listas antes.
 
 **Dá para fazer cópia de segurança no Android?**
-Não na versão 1.0.0. Exporte suas listas.
+Ainda não. Exporte suas listas.
 
 **Como posso contribuir?**
 Leia o [CONTRIBUTING.md](../../CONTRIBUTING.md). Relatar um erro de forma clara já ajuda muito.

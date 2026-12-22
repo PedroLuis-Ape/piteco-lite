@@ -38,7 +38,9 @@ I used to live here / Eu costumava morar aqui
 
 - The text **before** the slash becomes the **front** (side A). The text **after** it becomes the **back** (side B).
 - If you want it the other way round, tap **Inverter lados** before importing. Nothing in the text changes.
-- Nothing is saved until you check the preview and confirm.
+- Nothing is saved until you check the summary and confirm.
+- A teacher can put a whole lesson in **one CSV**: folders, lists, languages, cards and the meaning of words. See
+  [A whole lesson in one CSV](#a-whole-lesson-in-one-csv).
 
 ## Line rules
 
@@ -51,7 +53,7 @@ I used to live here / Eu costumava morar aqui
 | A missing side | The line is refused (`hello /`, `/ olá`). |
 | Spaces around each side | Removed. |
 | Maximum length | **5,000 characters per side**. |
-| File encoding | UTF-8. A byte-order mark at the start and Windows line endings are handled. |
+| File encoding | UTF-8, with or without a byte-order mark. UTF-16 with its mark is read too. Anything else is read as a Windows file (Windows-1252), with a notice asking you to check the accents. Windows line endings are handled. |
 | Maximum file size | **20 MB** per file. |
 
 ### Slashes inside the content
@@ -128,8 +130,8 @@ Apple / Maçã
 
 ## Lines the importer refuses
 
-A refused line is never dropped silently. It appears under **Linhas para corrigir**, with its line number. You can fix the
-text there or remove the line. What stays wrong is not imported.
+A refused line is never dropped silently. It appears in the check with its line number and the reason. You can fix the text
+right there or leave the line out. While something is wrong, importing waits until you fix it or tick **Importar o resto e deixar de fora…**.
 
 The app answers, line by line:
 1. Não achei a barra com espaço dos dois lados. Escreva assim: frente / verso.
@@ -150,13 +152,18 @@ Good morning /
 | --- | --- |
 | `Não achei a barra com espaço dos dois lados. Escreva assim: frente / verso.` | No separator found: the line has no ` / ` (or the slash has no spaces, or a hyphen was used). |
 | `Mais de uma barra com espaços: deixe só uma.` | Two or more ` / ` in one line. |
-| `Falta o texto de um dos lados da barra.` | The front or the back is empty. |
+| `Falta o texto de um dos lados da barra.` | The front or the back of a `front / back` line is empty. |
+| `Falta o texto da frente.` / `Falta o texto do verso.` / `Faltam a frente e o verso.` | The same, in a row of a CSV or a card of a JSON file. |
+| `Não achei as colunas Frente e Verso no cabeçalho. Confira os nomes na primeira linha.` | The header has lesson columns such as `Pasta` or `Lista`, but not the two sides. |
+| `Esta linha tem mais colunas que o cabeçalho. Um texto com o separador do arquivo precisa ficar entre aspas.` | A text that contains the delimiter was not quoted. |
 | `Texto muito longo (mais de 5000 letras).` | One side is longer than 5,000 characters. |
 | `Mais de uma tabulação: deixe só uma, entre a frente e o verso.` | Two or more tabs in a tab-separated line. |
 | `Mais de um "\|": deixe só um separador por linha.` | The same older separator (here `\|`, also `=>`, `—`, `–`) appears twice. |
 | `Há aspas abertas que não foram fechadas a partir daqui. Confira o arquivo.` | A CSV quote was opened and never closed. |
 | `Este arquivo JSON não é uma exportação do Piteco.` | A `.json` file that is not a Piteco export. |
 | `Este arquivo é grande demais. Use um arquivo de até 20 MB.` | The file is over 20 MB. |
+| `Este arquivo é uma planilha. No Excel ou no Google Planilhas, salve como CSV e escolha o arquivo .csv.` | An `.xlsx`, `.xls` or `.ods` file. |
+| `Este arquivo não é de texto. Escolha um arquivo .csv, .tsv, .txt ou .json.` | A picture, a PDF or another file that is not text. |
 | `Não consegui ler este arquivo.` | The file could not be read. |
 
 Another refused case: a legacy separator used twice.
@@ -170,8 +177,8 @@ Apple | Maçã | Fruit
 
 ## Files: CSV, TSV, TXT
 
-On **Importar**, tap **Escolher arquivo**. Accepted: `.csv`, `.tsv`, `.txt` and `.json`. The text of the file appears in the
-box, so you can still edit it before the preview.
+On **Importar**, tap **Escolher arquivo**. Accepted: `.csv`, `.tsv`, `.txt` and `.json`. **Ver o texto** shows the text of the
+file, so you can still edit it. The file itself is never changed.
 
 ### CSV and TSV
 
@@ -182,9 +189,8 @@ box, so you can still edit it before the preview.
   `Word`, `Original`, `Source`, `Lado A`, `Side A` for the front; `Verso`, `Back`, `Tradução`, `Translation`, `Resposta`,
   `Answer`, `Significado`, `Target`, `Lado B`, `Side B` for the back) or has two language names.
   With a header, the order of columns is free, and columns with other names are ignored.
-- Optional header columns that the importer understands as suggestions: front language (`Front language`, `Lang A`,
-  `Idioma frente`, `Source language`), back language (`Back language`, `Lang B`, `Idioma verso`, `Target language`) and
-  list name (`List name`, `Lista`, `List`).
+- Optional header columns: front language (`Front language`, `Lang A`, `Idioma frente`, `Source language`), back language
+  (`Back language`, `Lang B`, `Idioma verso`, `Target language`), and the columns of a lesson, described below.
 - A `.csv` file whose lines are really `front / back` is read as plain lines, so commas inside the text are safe.
 
 Stored as front | back:
@@ -240,48 +246,110 @@ The app answers, line by line:
 "Good morning,Bom dia
 ```
 
+### A whole lesson in one CSV
+
+One file can bring folders, lists, languages, cards and a small glossary. The first line is this header:
+
+`Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário`
+
+Stored as front | back:
+- Good morning | Bom dia
+- An apple | Uma maçã
+- Good morning | Bom dia
+
+```text import-valid kind=csv
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Inglês A1;Saudações;Good morning;Bom dia;en;pt;good = bom | morning = manhã
+Inglês A1;Alimentos;An apple;Uma maçã;en;pt;apple = maçã
+Revisão;Semana 1;Good morning;Bom dia;en;pt;morning = manhã
+```
+
+This file creates 2 folders, 3 lists, 3 cards and 4 glossary meanings. The app gives you the same file to start from:
+**Importar > Como escrever e modelos > Baixar modelo do professor**.
+
+| Column | Other accepted names | What it does |
+| --- | --- | --- |
+| `Pasta` | `Folder`, `Folder name`, `Nome da pasta` | The folder. A folder with this name is reused; otherwise it is created. |
+| `Lista` | `List`, `List name`, `Nome da lista` | The list, inside that folder. The same list name in two folders is two lists. |
+| `Frente`, `Verso` | the names listed under CSV and TSV | The two sides of the card. Required. |
+| `Idioma frente`, `Idioma verso` | `Front language`, `Back language`, `Lang A`, `Lang B` | The languages of the list: a code (`en`, `pt`, `pt-BR`) or a name (`Inglês`, `English`). |
+| `Glossário` | `Glossary`, `Glossário frente`, `Front glossary` | Meanings of words or expressions of the **front**. |
+| `Glossário verso` | `Back glossary`, `Glossary back` | Meanings of words or expressions of the **back**. Optional, and usually not needed. |
+
+Rules:
+
+- The order of the columns is free, and every column except the two sides is optional. The delimiter can be a semicolon, a comma or a tab.
+- Rows of the same list do not have to be together. The order of the file is kept inside each list.
+- A row without a folder goes to **Minhas listas**. A row without a list goes to the first list named in the file or, when no row names one, to a list with the name of the file.
+- A row without a language uses the languages of the list; a new list starts with English on the front and Portuguese on the back.
+
+The app asks before it writes anything, never guesses, when:
+
+- two folders, or two lists of one folder, have the name in the file: you say which one, or ask for another;
+- the languages of the file are not the languages of the list that exists: you keep the list, change it, or swap the sides;
+- rows of the same list name different languages, or a language the app does not know.
+
+If you would rather have everything together, tap **Juntar tudo em uma lista**.
+
+#### The glossary cell
+
+- Write `word = translation`. Put `|` between two pairs: `good = bom | morning = manhã`.
+- An expression counts as one piece: with `give up = desistir`, the whole *give up* opens, not only *give*.
+- The word must be in the card, written the same way (upper and lower case do not matter). A pair whose word is not in the text is
+  listed in the check, to fix or to leave out. The card is imported either way.
+- To write the characters themselves, put a backslash before them: `\|`, `\=` and `\\`. After the first `=`, other `=` belong to the translation.
+- A cell with the delimiter, a line break or a quote goes in quotes, like any other cell of a CSV.
+
+| Message in the app | Meaning |
+| --- | --- |
+| `Falta o sinal de igual. Escreva assim: palavra = tradução.` | The pair has no `=`. |
+| `Falta a palavra antes do sinal de igual.` | Nothing before the `=`. |
+| `Falta a tradução depois do sinal de igual.` | Nothing after the `=`. |
+| `"…" não aparece na frente deste card.` / `"…" não aparece no verso deste card.` | The word is not in that side of the card. |
+
+The meanings belong to that card and that side. During study, the word is underlined: tap it, or reach it with Tab and press Enter, to see
+the meaning. It works offline. When the meaning is the whole answer of the card, the app shows it only after you answer or turn the card.
+
 ### Files exported from Piteco
 
 The importer also reads files that Piteco itself exported (the library **Exportar** file in JSON, the text export with
-`=== PASTA: ... ===` and `--- LISTA: ... ---` headings, and the super-import JSON of the larger Piteco app). It keeps only the
-front and back texts and the list languages. Tips, images, glossaries, layers and other advanced fields do not exist in the
-Lite: they are listed in a warning and skipped, and the original file is never changed. Several lists in one file all go into
-the single list you choose.
+`=== PASTA: ... ===` and `--- LISTA: ... ---` headings, and the super-import JSON of the larger Piteco app). It keeps the folders,
+the lists, the languages, the two sides and the word meanings stored in each card. Tips, images, layers, the glossaries of a list, a folder or the
+account and other advanced fields do not exist in the Lite: they are listed in a warning and skipped, and the original file is never changed.
 
 ## Where the cards go
 
-1. **Para onde vão os flashcards?** Pick an existing list, or create a new one (name + folder). With no folder chosen, the
-   new list goes into the folder **Minhas listas (padrão)**. You can also type a new folder name.
-2. **Idiomas e lados.** Choose the front language and the back language. The default is English on the front and Portuguese on
-   the back. The supported languages are English, Portuguese, Spanish, French, German, Italian, Japanese, Chinese, Korean,
-   Russian, Arabic, Hindi, Bulgarian, Czech, Danish, Greek, Estonian, Finnish, Croatian, Hungarian, Indonesian, Lithuanian,
-   Latvian, Dutch, Polish, Romanian, Slovak, Slovenian, Swedish, Turkish, Ukrainian and Vietnamese.
-   - If an existing list already has other languages, the app warns you (**Você escolheu idiomas diferentes dos da lista**) and
-     only changes the list after you tick **Sim, mudar os idiomas desta lista**. The voice of the cards follows the languages,
-     so a wrong choice would make the wrong voice read the cards.
-   - If both sides are the same language, the app asks you to confirm it was intended.
-3. **Cole ou escolha um arquivo.** Paste the lines or choose a file. You can reach the importer with a list already selected
-   from the list screen, **Mais ações da lista > Importar para esta lista**.
-4. **Confira antes de importar.** Four counters: *prontos* (valid), *com problema* (refused), *repetidos* (duplicates) and
-   *vão entrar* (will be imported), then the lines to fix and a preview of the cards.
+1. **Choose a file or paste the text.** **Início > Importar material** and the **Importar** tab open this step directly. From a list,
+   **Mais ações da lista > Importar para esta lista** opens it with that list as the destination.
+2. **Para onde vai.** For a lesson, the folders and lists of the file. For plain lines, a new list with a name the app suggests, in the folder
+   **Minhas listas**, or a list you pick. You can change the name, the folder and the languages here.
+   - The supported languages are English, Portuguese, Spanish, French, German, Italian, Japanese, Chinese, Korean,
+     Russian, Arabic, Hindi, Bulgarian, Czech, Danish, Greek, Estonian, Finnish, Croatian, Hungarian, Indonesian, Lithuanian,
+     Latvian, Dutch, Polish, Romanian, Slovak, Slovenian, Swedish, Turkish, Ukrainian and Vietnamese.
+   - The languages of a list that already exists change only after you tick **Sim, mudar os idiomas desta lista**. The voice of the
+     cards follows the languages, so a wrong choice would make the wrong voice read the cards.
+3. **Confira antes de importar.** The numbers of folders, lists, cards that will enter, glossary meanings, repeated cards and pending
+   questions; then what needs your answer, and the cards of each list.
+4. **Importar e estudar** saves and opens the first list. **Só importar** saves and shows the result, with an **Estudar** button for each list.
 
 ## Duplicates
 
 Two cards are the same when the front and the back match after trimming, collapsing repeated spaces and ignoring upper and
-lower case. This is compared **after** the sides are placed (so **Inverter lados** matters), against earlier lines of what
-you pasted and against the cards already in the list.
+lower case. This is compared **after** the sides are placed (so **Inverter lados** matters), inside each destination list: against earlier lines of
+the file and against the cards already in that list. The same card in two lists is not a duplicate.
 
-- Duplicates are skipped by default. Untick **Pular os repetidos** to import them anyway.
+- Duplicates are skipped by default. Untick **Pular os repetidos** to import them anyway. Importing the same file twice creates no copy.
+- With **Completar o glossário dos cards que já tenho**, a repeated card receives the meanings it does not have yet. What you wrote is never replaced.
 - A card whose **front** already exists with a **different back** is not a duplicate: you may want both meanings.
 
 ## What is saved, and how
 
-- Cards are written in batches of **250**, each batch in one database transaction, with a progress bar.
-- If something fails halfway, the batches already saved stay, and the app says so: *"Algo deu errado. N flashcard(s) já foram
-  salvos e não serão repetidos. Toque em "Tentar de novo" para salvar o resto."* **Tentar de novo** saves only what is missing,
-  without creating duplicates.
-- At the end you get the report: imported, skipped as duplicates, not imported (refused or removed lines), and the buttons
-  **Ver a lista** and **Importar mais**.
+- Cards are written in batches of **250**, each batch in one database transaction, with a progress bar. A new folder and a new list are written with
+  their first cards, so a failure never leaves an empty one.
+- If something fails halfway, the batches already saved stay, and the app says how many (**A importação parou**). **Tentar de novo** saves only what is
+  missing, without creating duplicates.
+- If the app is closed halfway, import the same file again: the cards already saved appear as repeated, and only the rest enters.
+- At the end you get the result: cards and meanings imported, repeated cards skipped, what was left out, and the lists to study.
 
 ## Getting cards out again
 
@@ -306,8 +374,9 @@ Piteco Lite anywhere.
 
 ## Using the generator inside the app
 
-1. Open **Importar** and tap **Criar flashcards com IA** (or, on **Início**, **Criar com IA**).
-2. Fill in what you want:
+1. On **Início** or in **Importar**, tap **Criar com IA**.
+2. Choose **Uma lista simples** (one line per card) or **Uma aula com listas e glossário** (a CSV with folder, lists, languages and
+   the meaning of words), and fill in what you want:
 
    | Field | What it does | Default |
    | --- | --- | --- |
@@ -320,10 +389,10 @@ Piteco Lite anywhere.
    | Orientações adicionais | Extra wishes, such as an informal tone. They never override the format rules. | empty |
 
 3. Tap **Copiar prompt**, paste it into the AI, and send it.
-4. Copy **only** the flashcard lines of the answer.
+4. Copy the whole answer of the AI. If it comes inside a code block, that is fine.
 5. Back in Piteco, tap **Colar resposta no importador**, paste, check the preview, and confirm.
 
-The generated prompt is in Portuguese. It names the front and back languages, asks for exactly one card per line in the
+The generated prompt is in Portuguese. For a simple list, it names the front and back languages, asks for exactly one card per line in the
 form `front / back`, forbids titles, numbering, tables, code blocks and comments, and shows two example lines. The AI can
 answer in any language you want to learn: only the language pair matters.
 
@@ -417,6 +486,33 @@ Onde fica a estação? / Where is the station?
 If you import a Portuguese-to-English answer into a list that has English on the front, use **Inverter lados** in the importer
 instead of asking the AI again.
 
+### A whole lesson, with lists and glossary
+
+The answer is a CSV. Paste it into **Importar** like any other text; the folders and lists are created for you.
+
+```text
+Você é um assistente de criação de flashcards para estudo de idiomas. Crie QUANTIDADE flashcards sobre TEMA, adequados ao nível LEVEL.
+
+Use como frente o idioma Inglês e como verso o idioma Português. Entregue um CSV separado por ponto e vírgula. A primeira linha deve ser exatamente:
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Depois, uma linha por flashcard. Em Pasta, escreva o nome da aula, igual em todas as linhas. Em Lista, escreva o assunto do flashcard e agrupe os assuntos em listas curtas. Em Idioma frente escreva en e em Idioma verso escreva pt.
+Em Glossário, explique de uma a três palavras ou expressões da frente, com o sentido que elas têm naquela frase, no formato palavra = tradução. Copie a palavra exatamente como ela aparece na frente e separe os pares com | . Se não houver nada útil para explicar, deixe a coluna vazia.
+
+Produza textos naturais, gramaticalmente corretos e traduções semanticamente equivalentes. Evite duplicações acidentais. Se um texto tiver ponto e vírgula ou aspas, coloque a célula inteira entre aspas e dobre as aspas de dentro. Não inclua títulos, numeração, explicações ou comentários. Entregue somente o CSV.
+```
+
+A correct answer looks like this:
+
+Stored as front | back:
+- I like coffee | Eu gosto de café
+- Where is the station? | Onde fica a estação?
+
+```text import-valid kind=csv
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Aula 1;Gostos;I like coffee;Eu gosto de café;en;pt;coffee = café
+Aula 1;Na cidade;Where is the station?;Onde fica a estação?;en;pt;station = estação
+```
+
 ## What makes good flashcards
 
 Share these with the AI (the prompts above already do), and check them yourself in the preview:
@@ -453,10 +549,12 @@ own device.
 
 ## Features
 
-- **Library** of folders and lists; manual card creation with front and back languages, an optional description (hint),
-  favorites, and a trash with restore.
-- **Simple importer**: paste lines like `Good morning / Bom dia` or choose a `.csv`, `.tsv` or `.txt` file; preview, fix lines,
+- **First card in seconds**: write the front and the back and start studying; the folder and the list are created for you.
+- **Library** of folders and lists, with front and back languages, an optional hint on each card, favorites, and a trash with restore.
+- **Simple importer**: paste lines like `Good morning / Bom dia` or choose a `.csv`, `.tsv` or `.txt` file; summary, fix lines,
   skip duplicates, invert sides, import in safe batches. See the [import format](docs/IMPORT_FORMAT.md).
+- **A whole lesson in one CSV**: a teacher sends one file with folders, lists, languages, cards and the meaning of words; the meanings
+  open with a tap inside the five games, offline.
 - **Prompt generator for AI**: builds a ready request for ChatGPT, Claude, Gemini or any other AI, so the answer can be pasted straight
   into the importer. Piteco Lite never contacts an AI. See [AI prompts](docs/AI_PROMPTS.md).
 - **Five study games**: Virar Cartas (flip), Escrever (write), Múltipla Escolha (multiple choice), Desembaralhar (word order)
@@ -466,14 +564,13 @@ own device.
 - **Notes and favorites** on each card during study; keyboard shortcuts you can change.
 - **Progress** kept automatically; home screen with weekly points, days in a row, and a "continue" shortcut.
 - **Backup and restore** of the whole library (Windows). Android: not available yet.
-- **Updates** only from the official release page, checked by signature on Windows.
-- **Offline help** inside the app (Ajustes > Ajuda e manual), light and dark themes, adjustable interface size.
+- **Updates** only from the Microsoft Store (Windows) and the official release page (Android).
+- **Offline help** inside the app (Ajustes > Ajuda e manual), light and dark themes, adjustable interface size, study with the
+  phone upright or lying down, and everything within reach of the keyboard.
 
 The app screens are in **Portuguese (Brazil)**. The cards can be in any of 32 languages.
 
 ## Screenshots
-
-The maintainer will add the real captures (see [the list](docs/images/README.md)).
 
 | | |
 | --- | --- |
@@ -484,24 +581,15 @@ The maintainer will add the real captures (see [the list](docs/images/README.md)
 
 ## Download
 
-Always download from the official page. It always shows the newest version:
-
-**https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**
-
-| Platform | File | Notes |
+| Platform | Where | Notes |
 | --- | --- | --- |
-| Windows 10 or 11 (64-bit) | `Piteco-Lite_<version>_x64-setup.exe` | Installs for your user only. No administrator password. About 400 MB, because the voice is inside. |
-| Android 7.0 or newer (64-bit ARM) | `Piteco-Lite-<version>.apk` | Android asks you to allow installing from the browser or file manager. Allow it only for this install. About 420 MB. |
+| Windows 10 or 11 (64-bit) | [**Microsoft Store**](https://apps.microsoft.com/detail/9NWQ08QWNHPD) | The page opens as soon as the Store approves the app. About 400 MB, because the voice is inside. |
+| Android 7.0 or newer (64-bit ARM) | [**Official release page**](https://github.com/PedroLuis-Ape/piteco-lite/releases/latest): `Piteco-Lite-<version>.apk` | Android asks you to allow installing from the browser or file manager. Allow it only for this install. About 420 MB. |
 
-**Check the file before you install it.** Each release has a `SHA256SUMS.txt`. Compare it with your download:
+There is no other official place. **There is no Windows installer to download from a website:** if someone sends you one, do not open it.
+**Never turn off your antivirus or system protections to install Piteco Lite.** You do not need to.
 
-```powershell
-Get-FileHash .\Piteco-Lite_1.0.0_x64-setup.exe -Algorithm SHA256
-```
-
-The hash printed must be identical to the line for your file in `SHA256SUMS.txt`. If it is not, delete the file and download again.
-**Never turn off your antivirus or Windows protections to install Piteco Lite.** You do not need to. If Windows shows an "unknown
-publisher" warning, read [Troubleshooting](docs/TROUBLESHOOTING.md#windows-says-the-publisher-is-unknown-smartscreen).
+To check the Android file, compare its SHA-256 with `SHA256SUMS.txt` on the release page (see [Installation](docs/INSTALL.md#check-the-file-android)).
 
 Step by step: [Installation](docs/INSTALL.md). First steps: [Getting started](docs/GETTING_STARTED.md).
 
@@ -509,8 +597,10 @@ Step by step: [Installation](docs/INSTALL.md). First steps: [Getting started](do
 
 - No account, no login, no cloud. Cards, notes, favorites and progress stay on your device.
 - No ads, no tracking, no usage statistics, no crash reports sent anywhere.
-- The only network use is the **check for a new version** on the official release page. Studying never needs internet.
+- The only network use is the **check for a new version** on Android, on the official release page. On Windows the Microsoft Store updates the app.
+  Studying never needs internet.
 - Backups and exports are files you save yourself and decide who gets.
+- The full text is in [PRIVACY.md](PRIVACY.md).
 
 ## Philosophy
 
@@ -563,7 +653,8 @@ From zero to your first study session in about ten minutes.
 
 ## 1. Install
 
-Download from **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest** and follow [Installation](INSTALL.md).
+Install from the **Microsoft Store** (Windows) or from **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest** (Android). Step by step:
+[Installation](INSTALL.md).
 The voice is already inside the app. There is nothing else to download.
 
 ## 2. Get around
@@ -574,19 +665,20 @@ The app has four places. On a phone they are in the bar at the bottom; on a comp
 | --- | --- |
 | **Início** | Your home: points of the week, days in a row, **Continuar** where you stopped, recent folders and lists, and shortcuts. |
 | **Biblioteca** | Your folders and lists. |
-| **Importar** | Add many cards at once from text or a file. |
+| **Importar** | Add many cards at once, or a whole lesson, from text or a file. |
 | **Ajustes** | Voice, sounds, shortcuts, backup, help, updates, theme. |
 
-The first time you open some screens, a short guided tour appears. You can review or turn off the tours in **Ajustes > Tutoriais**.
+Guided tours never interrupt you: they start when you ask for one, in **Ajustes > Ajuda e manual** or in **Ajustes > Tutoriais**, and **Pular** closes them.
 
 ## 3. Make your first cards
 
-You have two ways. Both lead to a **list**: a set of cards about one subject.
+There are three ways, all on **Início**.
 
-**Option A: type them.** In **Biblioteca**, tap **Nova pasta**, open it, tap **Nova lista**, and open the list. Write the front
-and the back, then tap **Adicionar**. Details: [Creating flashcards](FLASHCARD_CREATION.md).
+**Option A: type them.** Tap **Criar flashcards**, write the front and the back, and tap **Salvar e estudar**. No folder or list to
+create first. Details: [Creating flashcards](FLASHCARD_CREATION.md).
 
-**Option B: paste many at once.** Tap **Importar**, choose where the cards go, check the languages, and paste lines like these:
+**Option B: import the material of your teacher.** Tap **Importar material** and choose the CSV file. It can bring folders, lists, languages,
+cards and the meaning of words. Check the summary and tap **Importar e estudar**. You can also paste lines like these:
 
 Stored as front | back:
 - Good morning | Bom dia
@@ -599,11 +691,10 @@ Apple / Maçã
 I used to live here / Eu costumava morar aqui
 ```
 
-One line is one card: front, a slash with a space on each side, back. Check the preview and tap **Importar**. All the rules are in
-the [import format](IMPORT_FORMAT.md).
+One line is one card: front, a slash with a space on each side, back. All the rules are in the [import format](IMPORT_FORMAT.md).
 
-**Option C: ask an AI to write the cards.** In **Importar**, tap **Criar flashcards com IA**. The app builds the request, you paste it
-into the AI you like, and paste the answer back. See [AI prompts](AI_PROMPTS.md). Always read the preview: AIs make mistakes.
+**Option C: ask an AI to write the cards.** Tap **Criar com IA**. The app builds the request, you paste it
+into the AI you like, and paste the answer back. See [AI prompts](AI_PROMPTS.md). Always read the summary: AIs make mistakes.
 
 ## 4. Study
 
@@ -631,40 +722,18 @@ Source file: docs/INSTALL.md
 
 ## Where to download
 
-Only from the official release page:
-
-**https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**
+- **Windows:** only from the [**Microsoft Store**](https://apps.microsoft.com/detail/9NWQ08QWNHPD). The page opens as soon as the Store approves the app.
+- **Android:** only from the official release page, **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**
 
 Do not download Piteco Lite from other sites, chats or file-sharing links. Nobody needs your antivirus switched off to install it.
 
-## Check the file (recommended)
-
-Every release lists a `SHA256SUMS.txt`. Each line holds the SHA-256 fingerprint of one file.
-
-**Windows (PowerShell):**
-
-```powershell
-Get-FileHash .\Piteco-Lite_1.0.0_x64-setup.exe -Algorithm SHA256
-```
-
-**Android (on a computer, before copying the file to the phone), or Linux and macOS:**
-
-```bash
-sha256sum Piteco-Lite-1.0.0.apk
-```
-
-The fingerprint must be identical to the one in `SHA256SUMS.txt`. If it differs even by one character, do not install: delete the file
-and download it again from the official page.
-
 ## Windows 10 or 11 (64-bit)
 
-1. Download `Piteco-Lite_<version>_x64-setup.exe` (about 400 MB, because the voice is inside).
-2. Open it. The installer installs for your user only and does not ask for an administrator password.
-3. If Windows shows a warning about an unknown publisher, read [Troubleshooting](TROUBLESHOOTING.md#windows-says-the-publisher-is-unknown-smartscreen).
-   It does not mean you must turn anything off.
-4. Open **Piteco Lite** from the Start menu.
+1. Open **Piteco Lite** in the Microsoft Store and choose **Obter** (Get). The download is about 400 MB, because the voice is inside.
+2. Open **Piteco Lite** from the Start menu.
 
-The app works without internet from the first run.
+No administrator password is needed. The Store checks and signs the app, so Windows shows no warning about an unknown publisher. The app works
+without internet from the first run.
 
 ## Android 7.0 or newer
 
@@ -675,14 +744,26 @@ The APK is built for 64-bit ARM phones, which is almost every phone made in rece
    installation only** and turn it off afterwards in the Android settings.
 3. Confirm the installation and open **Piteco Lite**.
 
+### Check the file (Android)
+
+Every release lists a `SHA256SUMS.txt` with the SHA-256 fingerprint of the APK. On a computer, before copying the file to the phone:
+
+```powershell
+Get-FileHash .\Piteco-Lite-1.1.0.apk -Algorithm SHA256
+```
+
+```bash
+sha256sum Piteco-Lite-1.1.0.apk
+```
+
+The first command is for Windows; the second is for Linux and macOS. The fingerprint must be identical to the one in `SHA256SUMS.txt`. If it
+differs even by one character, do not install: delete the file and download it again from the official page.
+
 ## Updating
 
-Install new versions **on top** of the old one. **Do not uninstall first:** uninstalling deletes the app data (your cards, notes
-and progress).
+**Do not uninstall first:** uninstalling deletes the app data (your cards, notes and progress).
 
-- **Windows:** when a new version exists, the app tells you. In **Ajustes > Atualizações**, tap **Atualizar agora**. The app downloads the
-  update only from the official channel and installs it only if its digital signature matches. The app closes and opens again by itself. You can also tap
-  **Procurar atualização** whenever you want. The app checks automatically at most once every 12 hours, in the background and silently.
+- **Windows:** the Microsoft Store updates the app by itself.
 - **Android:** the app tells you that a new version exists and opens the official page. Download the new APK and install it over the old
   one. Android accepts it only if it was signed with the same key, which protects you from fake copies.
 
@@ -691,11 +772,12 @@ Your cards, favorites, notes, progress and audio stay through an update.
 ## Uninstalling
 
 Uninstalling removes the app **and its data on that device**. On Windows, make a backup first (**Ajustes > Cópia de segurança**), or export
-your lists. On Android there is no backup in version 1.0.0, so export your lists (**Mais ações da lista > Exportar**) before uninstalling.
+your lists. On Android there is no backup yet, so export your lists (**Mais ações da lista > Exportar**) before uninstalling.
 
 ## Where the data lives
 
-Piteco Lite keeps its data in the standard app-data folder of the system, under the app identifier `org.apeeducation.piteco.lite`.
+Piteco Lite keeps its data in the standard app-data folder of the system, under the app identifier `org.apeeducation.piteco.lite`. In the
+Microsoft Store copy, Windows keeps that folder inside the app's own package and removes it when the app is uninstalled.
 It does not share that folder with any other app.
 
 
@@ -708,14 +790,29 @@ Source file: docs/FLASHCARD_CREATION.md
 
 For many cards at once, use the [importer](IMPORT_FORMAT.md). This page is about creating and organising cards one by one.
 
+## The quickest way
+
+1. On **Início**, tap **Criar flashcards**. The cursor is already on the front.
+2. Write the **front** and the **back**.
+3. Tap **Salvar e criar outro** to go on, or **Salvar e estudar** to start with the cards you have.
+
+You do not need to create a folder or a list first. The first card you save creates the folder **Minhas listas** and, in it, the list **Minha primeira
+lista**, with English on the front and Portuguese on the back. Nothing is created if you leave without saving.
+
+The line above the form says where the cards go. **Alterar** lets you pick another list or name a new one and choose its languages (**Inverter idiomas**
+swaps them). The app keeps using the same list until you change it.
+
+If a card cannot be saved, what you wrote stays on the screen and **Tentar novamente** tries again. An empty side is pointed out next to the field.
+
+With a keyboard: Tab goes from the front to the back, and Enter saves.
+
 ## The structure
 
-**Biblioteca** holds **folders**. A folder holds **lists**. A list holds **cards**. A card has a **front** (side A) and a **back**
-(side B), and an optional description.
+**Biblioteca** holds **folders**. A folder holds **lists**. A list holds **cards**. A card has a **front** and a **back**, and an optional hint.
 
 Piteco Lite shows one library. There are no accounts and no separate institutions.
 
-## 1. Create a folder
+## Create a folder
 
 1. Open **Biblioteca** and tap **Nova pasta**.
 2. Write the name (and, if you like, a description) and confirm.
@@ -724,31 +821,32 @@ Folders can be shown as a list or as a grid. The menu of each folder lets you op
 The star keeps the folders you use every day at the top. In a folder, **Idiomas** sets the default languages for the new lists
 created in it.
 
-## 2. Create a list
+## Create a list
 
 1. Open the folder and tap **Nova lista**.
 2. Write the title (a description is optional) and confirm.
 3. Set the language of the front and the language of the back, for example front English, back Portuguese (the new list starts from
    the defaults of its folder). The languages matter: the voice uses them to read each side. You can change them at any time in the
-   list's **Mais ações da lista > Configurações A/B**.
+   list's **Mais ações da lista > Configurações da lista**.
 
 The menu of each list lets you rename, move or delete it. Deleting asks for confirmation. The star keeps favorite lists at the top.
 
-## 3. Add cards
+## Add cards to a list
 
-Open the list. In the form at the top:
+Open the list. The form at the top is the same one as in **Criar flashcards**, and it saves in this list, with its languages:
 
-- **Front** (named after the front language): the word or sentence you want to remember. It is the side shown first.
-- **Back**: the translation or the answer.
-- **Descrição** (optional): an explanation, an example or a hint that helps you remember. During study you can open it with **Ver dica**.
+- **Frente**: the word or sentence you want to remember.
+- **Verso**: the translation or the answer.
+- **Adicionar dica** (optional): an explanation, an example or a hint that helps you remember. During study you can open it with **Ver dica**.
 
-Tap **Adicionar**. The card appears in the list and is ready to study. Side texts can have up to 5,000 characters.
+Each side can have up to 5,000 characters. To bring the meaning of words inside a sentence, use the glossary of a
+[lesson CSV](IMPORT_FORMAT.md#a-whole-lesson-in-one-csv).
 
 Each card in the list has:
 
 - a speaker, to hear it;
 - a star, to mark it as a **favorite**;
-- a menu (**Ações do card**) to edit the front, back or description, or to delete it.
+- a menu (**Ações do card**) to edit the front, back or hint, or to delete it.
 
 You can select several cards (**Selecionar Todos**) to delete them together.
 
@@ -794,18 +892,19 @@ menu, which you can collapse. The **Voltar** button goes back one step.
 - A greeting and your numbers: **Pontos da semana** (1 point per answer, plus 1 if correct, counted since Monday), **Dias seguidos**
   and **Listas**.
 - **Continuar estudando:** if you left in the middle of a practice, this card takes you back to the same point.
-- **Para começar** (empty library) or **Criar e importar**: shortcuts to **Criar uma lista**, **Importar cards** and **Criar com IA**.
+- **Para começar** (empty library) or **Criar e importar**: **Criar flashcards** opens the form directly, **Importar material** offers to choose a file or
+  paste text, and **Criar com IA** opens the prompt generator.
 - **Pastas recentes** and **Listas recentes**: tap to open, or tap play to study.
 
 ## Biblioteca
 
 Folders and lists. See [Creating flashcards](FLASHCARD_CREATION.md) for creating, renaming, moving, deleting and favoriting.
-**Exportar** on the folder exports the card texts and languages.
+**Exportar** on the folder exports the card texts, the languages and the word meanings.
 
 ## A list
 
 The cards, the form to add a card, a speaker and a menu on each card, and the button **Estudar**. The menu **Mais ações da lista**
-has **Importar para esta lista**, **Exportar**, **Configurações A/B** (languages and labels of the sides) and **Inverter conteúdo dos cards**.
+has **Importar para esta lista**, **Exportar**, **Configurações da lista** (languages, names of the sides and reading aloud) and **Inverter conteúdo dos cards**.
 
 ## Games
 
@@ -813,8 +912,9 @@ has **Importar para esta lista**, **Exportar**, **Configurações A/B** (languag
 
 ## Importar
 
-The import flow in four steps: where the cards go, languages and sides, paste or choose a file, check and confirm. The button
-**Criar flashcards com IA** opens the prompt generator. See the [import format](IMPORT_FORMAT.md) and [AI prompts](AI_PROMPTS.md).
+Choose a file or paste text; then the app shows where the cards go and what will happen, and you confirm with **Importar e estudar** or
+**Só importar**. One CSV can bring a whole lesson. **Criar com IA** opens the prompt generator, and **Como escrever e modelos** has the
+examples and the teacher's template. See the [import format](IMPORT_FORMAT.md) and [AI prompts](AI_PROMPTS.md).
 
 ## Lixeira
 
@@ -833,7 +933,7 @@ Deleted folders, lists and cards wait here, and you can restore them. Permanent 
 | **Ajuda e manual** | A short manual that works offline, a copy of the import template, the AI prompt generator, and links to this documentation. |
 | **Privacidade e licenças** | A summary of what the app stores, the terms of use, and the full licence of the voice model. |
 | **Atualizações** | Installed version, **Procurar atualização**, **Atualizar agora**, **Página oficial**. |
-| **Tutoriais** | Review any guided tour, or turn the automatic tours off. |
+| **Tutoriais** | Start any guided tour, or let the tours show by themselves when you open a new screen (off by default). |
 | **Tema** | Light, dark, or follow the device. |
 
 ## Backup and restore
@@ -850,7 +950,7 @@ Deleted folders, lists and cards wait here, and you can restore them. Permanent 
 **Restaurar uma cópia**: **Escolher cópia…** opens the file dialog. The app checks the file and shows how many folders, lists and cards it has. Tick
 the acknowledgement and tap **Restaurar e reiniciar**. Your current library is kept in a `backups` folder inside the app's data folder.
 
-**Android.** Backup and restore are not available in version 1.0.0. To move cards, use **Exportar** on each list.
+**Android.** Backup and restore are not available yet. To move cards, use **Exportar** on each list.
 
 ## Updates
 
@@ -914,6 +1014,17 @@ On each card:
 | **Ver dica** | Shows the card's description, when it has one. |
 | **Ferramentas do card** | On narrow screens, a menu with these tools. |
 
+## Underlined words
+
+When a card carries a glossary, the word or expression appears underlined in the five games. Tap it, or reach it with Tab and press Enter or Space, to
+see its meaning in that sentence and to hear it. Escape or a tap outside closes it, and the card stays as it was. If the meaning is the whole
+answer, it is shown only after you answer or turn the card. The glossary comes with the [lesson CSV](IMPORT_FORMAT.md#a-whole-lesson-in-one-csv).
+
+## Phone upright or lying down
+
+You can study both ways. Lying down, the question stays on the left and the answer on the right. Turning the phone in the middle of a card keeps the
+card, what you typed and your progress.
+
 ## Points and streak
 
 On **Início**, each answer is worth 1 point, plus 1 more if you got it right. The week starts on Monday. **Dias seguidos** counts the
@@ -932,9 +1043,11 @@ two actions swap, and the screen tells you. **Restaurar padrão** returns to the
 | Confirmar resposta | Enter | Enter |
 | Marcar como Sabia | Up arrow | E |
 | Marcar como Não sabia | Down arrow | S |
-| Pular | Tab | Q |
+| Pular | F2 | Q |
 | Ouvir áudio | Enter | Space |
 | Reiniciar atividade | R | R |
+
+Tab moves between the buttons and the underlined words, and Enter or Space activates the one in focus, so Tab cannot be a shortcut.
 
 (The list also has a "next layer" action, which only applies to card types that Piteco Lite does not have.)
 
@@ -966,7 +1079,7 @@ There are ten voices: **M1** to **M5** and **F1** to **F5**. The default is **M1
 Chinese can be chosen as a card language, but it is not among the voice model's languages, so do not expect audio for Chinese cards.
 
 The app reads each side in the language you set for it on the list (front language, back language). If the language of a list is wrong, the
-wrong voice reads the card: fix it in **Mais ações da lista > Configurações A/B**.
+wrong voice reads the card: fix it in **Mais ações da lista > Configurações da lista**.
 
 ## Listening
 
@@ -1023,24 +1136,18 @@ Piteco Lite.** Nothing in this project asks you to. If a guide, a video or a per
 
 ## Windows says the publisher is unknown (SmartScreen)
 
-When you open the installer, Windows may show **"O Windows protegeu o computador"** and an "unknown publisher".
+The Windows app comes only from the **Microsoft Store**, which checks and signs it, so this warning should not appear. If you see **"O Windows protegeu
+o computador"** when opening a file called Piteco Lite, that file did not come from the Store.
 
-**Why it happens.** Windows trusts installers that carry a digital certificate from a paid certificate authority ("code signing"),
-or that many people have already installed. Piteco Lite is a free project, and its installer does not have that paid certificate.
-So Windows has no reputation to show, and displays the warning. It is a warning about reputation, not a finding that the file is
-harmful. Updates inside the app are separate: they are checked with a different digital signature, which the app verifies itself.
+**What to do.** Do not open it. Delete the file and install the app from the Microsoft Store.
 
-**What to do.**
-
-1. Be sure the file came from **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**.
-2. Compare its SHA-256 with `SHA256SUMS.txt` (see [Installation](INSTALL.md#check-the-file-recommended)).
-3. If they match and you trust the source, you decide whether to continue. The warning window has a **Mais informações** link that shows
-   the file name; the decision to run it is yours. If they do not match, delete the file.
-
-You never need to disable any protection. If your antivirus flags the installer, do not add exceptions on someone's advice: report it
-as a false positive to the antivirus vendor, and tell the project in an [issue](https://github.com/PedroLuis-Ape/piteco-lite/issues).
+You never need to disable any protection. If your antivirus flags the app installed from the Store, do not add exceptions on someone's advice: tell the
+project in an [issue](https://github.com/PedroLuis-Ape/piteco-lite/issues).
 
 ## The update was refused or did not finish
+
+On Windows the Microsoft Store does the updates: open the Store, **Biblioteca** (Library), and update from there. The messages below appear on
+Android and in copies you build yourself.
 
 | Message in the app | Meaning | What to do |
 | --- | --- | --- |
@@ -1049,12 +1156,10 @@ as a false positive to the antivirus vendor, and tell the project in an [issue](
 | `Não deu para procurar atualizações agora. Confira a internet e tente de novo. O app continua funcionando normalmente.` | The check for a new version had no answer (no internet, or the page was unreachable). | Try later. Studying is not affected. |
 | `Abra no navegador: https://github.com/PedroLuis-Ape/piteco-lite/releases/latest` | The app could not open your browser by itself. | Copy that address into your browser. |
 
-The Windows update is about 400 MB, because the whole package, voice included, is downloaded each time.
-
 ## Android: installing over the old version
 
-- Install the new APK **on top**. Do not uninstall first, because that deletes your cards and there is no backup on Android in
-  version 1.0.0.
+- Install the new APK **on top**. Do not uninstall first, because that deletes your cards and there is no backup on
+  Android yet.
 - If Android says the app was not installed or conflicts with an existing package, the APK was signed with a different key than the one
   installed (for example a test copy, or an APK from another source). Android blocks this on purpose to protect you. Download the
   APK from the official page. If you must uninstall to proceed, first export your lists (**Mais ações da lista > Exportar**) and copy
@@ -1077,7 +1182,7 @@ See the [import format](IMPORT_FORMAT.md). The most common causes:
 ## The voice
 
 - **"Preparando a voz neural… você pode continuar estudando."**: the audio of the card is being generated. Wait a few seconds or keep studying.
-- **The wrong language is read**: the list's front/back languages are wrong. Fix them in **Mais ações da lista > Configurações A/B**.
+- **The wrong language is read**: the list's front/back languages are wrong. Fix them in **Mais ações da lista > Configurações da lista**.
 - **"o motor de voz não carregou; reinicie o app"**: close the app completely and open it again.
 - **No sound at all**: check the device volume, then the speaker button; in **Ajustes > Som dos jogos** check the effects volume. Automatic
   sound is configured in **Ajustes > Voz > Som ao trocar de card**.
@@ -1094,7 +1199,7 @@ See the [audio guide](AUDIO_GUIDE.md).
 | `A cópia de segurança está danificada (falhou na verificação de integridade). Nada foi alterado.` | The file is corrupted. Use another copy. |
 | `Esta cópia foi feita por uma versão mais nova do Piteco Lite. Atualize o app e tente de novo.` | The backup comes from a newer version. Update the app first. |
 | `Escolha uma cópia salva fora da pasta do app.` | Copy the backup file to another folder (a pen drive, for example) and choose it there. |
-| `Restaurar no celular ainda não está disponível.` | Android cannot restore backups in version 1.0.0. |
+| `Restaurar no celular ainda não está disponível.` | Android cannot restore backups yet. |
 
 Restoring never deletes your current library: it is moved to a `backups` folder inside the app's data folder, under a name that begins with
 `antes-de-restaurar-`.
@@ -1118,7 +1223,7 @@ Source file: docs/FAQ.md
 Yes. No ads, no subscriptions, no paid features, no accounts.
 
 **Does it work without internet?**
-Yes, completely: library, games, importer and voice. The only thing that uses the internet is the optional check for a new version.
+Yes, completely: library, games, importer and voice. The only thing that uses the internet is the check for a new version, on Android.
 
 **Do I need an account?**
 No. There is no login.
@@ -1146,6 +1251,11 @@ Progress and favorites do not travel that way. On Windows, a full backup file ca
 **How do I make many cards quickly?**
 Use the [importer](IMPORT_FORMAT.md) with lines like `Good morning / Bom dia`, or the [AI prompt generator](AI_PROMPTS.md).
 
+**I am a teacher. How do I send a lesson to my students?**
+Send one CSV file with folders, lists, languages, cards and the meaning of words. The student opens **Importar material**, chooses the file and taps
+**Importar e estudar**. Start from the template in **Importar > Como escrever e modelos**. See
+[a whole lesson in one CSV](IMPORT_FORMAT.md#a-whole-lesson-in-one-csv).
+
 **Does the app use an AI?**
 No. It only builds the text of a request that you paste into an AI of your choice, outside the app. The app never sends anything to an AI.
 
@@ -1153,11 +1263,11 @@ No. It only builds the text of a request that you paste into an AI of your choic
 Open the lines to fix in the preview and correct them, or ask the AI again using the ready prompts in [AI prompts](AI_PROMPTS.md).
 
 **Windows shows an "unknown publisher" warning. Is it safe?**
-It is a reputation warning, because the installer has no paid code-signing certificate. Check the file's SHA-256 against `SHA256SUMS.txt` and only
-download from the official page. Never turn off protections. See [Troubleshooting](TROUBLESHOOTING.md#windows-says-the-publisher-is-unknown-smartscreen).
+Do not open that file. The Windows app comes only from the Microsoft Store, which signs it, so that warning does not appear. Never turn off protections.
+See [Troubleshooting](TROUBLESHOOTING.md#windows-says-the-publisher-is-unknown-smartscreen).
 
 **How do I update?**
-Install the new version on top of the old one. Do not uninstall. See [Installation](INSTALL.md#updating).
+On Windows, the Microsoft Store updates the app. On Android, install the new version on top of the old one. Do not uninstall. See [Installation](INSTALL.md#updating).
 
 **Will I lose my cards when I update?**
 No. Cards, notes, favorites, progress and audio stay.
@@ -1166,7 +1276,7 @@ No. Cards, notes, favorites, progress and audio stay.
 Yes: uninstalling removes the app data. Make a backup (Windows) or export your lists first.
 
 **Can I back up on Android?**
-Not in version 1.0.0. Export your lists instead.
+Not yet. Export your lists instead.
 
 **How can I contribute?**
 Read [CONTRIBUTING.md](../CONTRIBUTING.md). Reporting a clear bug is already a great help.
@@ -1255,6 +1365,12 @@ node scripts/lite/tauri-lite.mjs build
 `PITECO_LITE_UPDATER_PUBKEY_FILE` names the **public** minisign key (`.pub`, produced by `tauri signer generate`) that the built app trusts to verify
 updates. Without it the Windows build stops, because an updater without a key cannot start. The installer is NSIS, per user.
 
+### Microsoft Store package
+
+`node scripts/lite/build-store-package.mjs --exe-dir <target>\release --out <new folder> --identity <file.json>` packs the same program as an MSIX. The
+identity file holds `name`, `publisher` and `publisherDisplayName`, as shown in Partner Center. It needs the Windows SDK. The package is not signed: the
+Store signs it. Inside a package the app does not load its own updater (`src-tauri/src/lite_channel.rs`).
+
 ## Release build (Android)
 
 ```bash
@@ -1318,7 +1434,8 @@ app tells you when there is a new version.
 - The **only** connection the app makes is the check for a new version on the official release channel,
   `https://github.com/PedroLuis-Ape/piteco-lite`, over HTTPS. It sends no card, no name, no device identifier and no statistics; only what any HTTP
   request carries (IP address and the client's user agent).
-  - **Windows:** the official Tauri updater reads `latest.json` from the latest release.
+  - **Windows:** the Microsoft Store copy makes no connection at all; the Store updates it. A copy you build yourself uses the official Tauri updater,
+    which reads `latest.json` from the latest release.
   - **Android:** the app asks the GitHub releases API (`api.github.com`) for the latest release, compares the version, and opens the official
     page in the browser. It never installs anything itself and does not hold the permission to install packages.
 - The app's content security policy only allows the app's own content and `api.github.com`. The only external address the app can open in the
@@ -1330,18 +1447,18 @@ app tells you when there is a new version.
 
 ## Signing and update verification
 
-- **Windows updates** are signed with minisign (Ed25519). The app contains only the **public** key and refuses any package whose signature does not
-  match. A tampered package, or a package from another project, is not installed.
+- **Windows:** the package in the Microsoft Store is signed by Microsoft after its review, and Windows refuses a package that was changed. In copies
+  outside the Store, updates are signed with minisign (Ed25519): the app contains only the **public** key and refuses any package whose signature does not match.
 - **Android** installs only an APK signed with the same key and the same application ID as the installed app. This is enforced by the operating system.
-- **Authenticode:** the Windows installer is not signed with a paid code-signing certificate, so Windows SmartScreen may show an "unknown publisher"
-  warning. This is stated openly in the [troubleshooting guide](docs/TROUBLESHOOTING.md). Use the SHA-256 hashes to verify downloads.
+- **There is no official Windows installer outside the Store.** A file that makes Windows SmartScreen show "unknown publisher" did not come from this
+  project. See the [troubleshooting guide](docs/TROUBLESHOOTING.md).
 - **The signing keys are never in this repository** and are never shared with contributors.
 
 ## Hashes and SBOM
 
 Every release publishes:
 
-- `SHA256SUMS.txt`: SHA-256 of the installer, the signature file, the APK and `latest.json`.
+- `SHA256SUMS.txt`: SHA-256 of the APK.
 - A software bill of materials (CycloneDX) listing every component shipped in the package, with licences, checked against public vulnerability
   databases (OSV) before publishing.
 
@@ -1361,10 +1478,9 @@ Out of scope: attacks that need physical control of an unlocked device or a mali
 vulnerability**. Descreva o que achou, a versão, a plataforma e os passos para reproduzir, sem dados pessoais reais.
 
 Só a **versão mais recente** recebe correções de segurança. O app não tem conta, nuvem, telemetria nem anúncios; a única conexão é a procura por versão
-nova no canal oficial (GitHub), em HTTPS, sem enviar conteúdo seu. As atualizações do Windows são assinadas (minisign) e o app recusa
-pacotes cuja assinatura não confira; no Android, o sistema só aceita APK assinado com a mesma chave. As chaves de assinatura nunca estão no repositório. Cada
-versão publica `SHA256SUMS.txt` e um SBOM. O instalador do Windows não tem certificado pago (Authenticode), então o SmartScreen pode avisar "editor
-desconhecido": confira o hash, não desative proteções.
+nova no Android, no canal oficial (GitHub), em HTTPS, sem enviar conteúdo seu. No Windows, a Microsoft Store assina o pacote e atualiza o app; no Android, o sistema só aceita APK assinado com a mesma chave. As chaves de assinatura nunca estão no repositório. Cada
+versão publica `SHA256SUMS.txt` e um SBOM. Não existe instalador oficial de Windows fora da loja: um arquivo que faça o SmartScreen avisar "editor
+desconhecido" não veio deste projeto. Não desative proteções.
 
 
 ---
@@ -1470,9 +1586,49 @@ Source file: CHANGELOG.md
 All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project follows
 [Semantic Versioning](https://semver.org/). / Todas as mudanças importantes ficam aqui, da mais nova para a mais antiga.
 
-## 1.0.0 (first public version / primeira versão pública)
+## 1.1.0
 
-The first release of Piteco Lite: a free, offline flashcard app with a built-in voice, for Windows and Android.
+### Added
+
+- **Criar flashcards** on the home screen opens the form directly. The first saved card creates the folder "Minhas listas" and the list "Minha primeira
+  lista"; **Salvar e estudar** opens the first game.
+- **One CSV for a whole lesson:** the columns `Pasta`, `Lista`, `Idioma frente`, `Idioma verso`, `Glossário` and the optional `Glossário verso` create folders,
+  lists, languages, cards and word meanings. **Importar e estudar** opens the first list. A teacher's template can be downloaded in the app.
+- **Word meanings in the five games**, offline: the underlined word opens by tap, click or keyboard. A meaning that is the whole answer waits for the answer.
+- The AI prompt generator can ask for a whole lesson (CSV with lists and glossary).
+- Study with the phone lying down: question on the left, answer on the right.
+- A Microsoft Store package for Windows and a Google Play bundle for Android. The shop updates that copy; the app never looks for updates by itself there.
+- The licence text and copyright notice of every component are inside the app, in **Ajustes > Privacidade e licenças**.
+
+### Changed
+
+- Several lists in one file are kept as separate lists (before, all cards went to one list). **Juntar tudo em uma lista** does what it did before.
+- The importer starts with the file or the text; the destination comes after, already filled in. It asks when two folders or lists have the same name and
+  when the languages do not match.
+- Importing a file again can add missing meanings to the cards you already have; nothing you wrote is replaced.
+- Large files import much faster: the cards go to the database 50 at a time instead of one by one.
+- Guided tours start only when asked. A choice you had already made is kept.
+- The key Tab moves the focus. "Pular" is now F2 in the classic shortcuts; other shortcuts you changed are kept.
+- Files that are not UTF-8 are read as Windows files, with a notice; a spreadsheet file explains how to save as CSV.
+
+### Fixed
+
+- A card that could not be saved was reported as created and the text was lost. Now the text stays and **Tentar novamente** repeats it.
+- A double tap could create the same card twice.
+- Keyboard and screen reader: names on icon buttons, selected options announced, focus kept visible and returned when a dialog closes.
+- The virtual keyboard and the bottom bar no longer cover the field being typed in.
+- On very small screens and with the text very enlarged, words are no longer cut in two and the bar of sections no longer squeezes the page.
+- Pasted text whose first line names the languages ("Francês / Português") creates the list in those languages.
+- **Salvar e estudar** opens the list shown on the screen after you change it.
+- A card with an opening bracket that never closed and many slashes could freeze the app when the voice read it.
+
+### Security
+
+- React Router 7.18.5 and Zod 4.6.6, the first versions without two known high-severity flaws.
+
+## 1.0.0 (source code only / só o código)
+
+The first version of Piteco Lite: a free, offline flashcard app with a built-in voice, for Windows and Android.
 
 ### Added
 

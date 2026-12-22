@@ -138,18 +138,31 @@ async function institutionDefaults(ownerId: string, institutionId: string): Prom
 
 const studyTypeOf = (kind: string) => (kind === "knowledge" ? "general" : null);
 
-export async function createLocalFolder(input: Pick<LocalFolder, "owner_id" | "title"> & Partial<Pick<LocalFolder, "parent_id" | "description" | "institution_id">>): Promise<string> {
-  const db = await openLocalDatabase();
+export type CreateLocalFolderInput = Pick<LocalFolder, "owner_id" | "title"> & Partial<Pick<LocalFolder, "parent_id" | "description" | "institution_id">>;
+
+/** A row ready to be written, for callers that must write it in the same transaction as something else. */
+export interface PreparedInsert {
+  id: string;
+  query: string;
+  values: unknown[];
+}
+
+export async function createLocalFolder(input: CreateLocalFolderInput): Promise<string> {
+  const { id, query, values } = await prepareLocalFolder(input, newId());
+  await (await openLocalDatabase()).execute(query, values);
+  return id;
+}
+
+export async function prepareLocalFolder(input: CreateLocalFolderInput, id: string): Promise<PreparedInsert> {
   const parent = input.parent_id ? await getLocalFolder(input.owner_id, input.parent_id) : null;
   const institutionId = input.institution_id ?? parent?.institution_id ?? null;
   if (!institutionId) throw new Error(INSTITUTION_REQUIRED_MESSAGE);
   const defaults = await institutionDefaults(input.owner_id, institutionId);
-  const id = newId();
-  await db.execute(
-    "INSERT INTO folders (id, owner_id, parent_id, title, description, institution_id, study_type, lang_a, lang_b, tts_enabled) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
-    [id, input.owner_id, input.parent_id ?? null, input.title.trim(), input.description ?? null, institutionId, studyTypeOf(defaults.study_kind), defaults.lang_a, defaults.lang_b, defaults.tts_enabled],
-  );
-  return id;
+  return {
+    id,
+    query: "INSERT INTO folders (id, owner_id, parent_id, title, description, institution_id, study_type, lang_a, lang_b, tts_enabled) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+    values: [id, input.owner_id, input.parent_id ?? null, input.title.trim(), input.description ?? null, institutionId, studyTypeOf(defaults.study_kind), defaults.lang_a, defaults.lang_b, defaults.tts_enabled],
+  };
 }
 
 /**
@@ -404,14 +417,23 @@ async function inheritedListSettings(input: CreateLocalListInput) {
   };
 }
 
+/** The input must already have what the list inherits (inheritedListSettings). */
+function listInsert(input: CreateLocalListInput, id: string): PreparedInsert {
+  return {
+    id,
+    query: "INSERT INTO lists (id, owner_id, folder_id, title, description, lang_a, lang_b, primary_side, study_type, labels_a, labels_b, tts_enabled, visibility, order_index, institution_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
+    values: [id, input.owner_id, input.folder_id ?? null, input.title.trim(), input.description ?? null, input.lang_a ?? null, input.lang_b ?? null, input.primary_side ?? "a", input.study_type ?? "language", input.labels_a ?? null, input.labels_b ?? null, input.tts_enabled ?? 1, input.visibility ?? "private", input.order_index ?? 0, input.institution_id ?? null],
+  };
+}
+
+export async function prepareLocalList(input: CreateLocalListInput, id: string): Promise<PreparedInsert> {
+  return listInsert({ ...input, ...(await inheritedListSettings(input)) }, id);
+}
+
 export async function createLocalList(rawInput: CreateLocalListInput): Promise<LocalList> {
   const input = { ...rawInput, ...(await inheritedListSettings(rawInput)) };
-  const db = await openLocalDatabase();
-  const id = newId();
-  await db.execute(
-    "INSERT INTO lists (id, owner_id, folder_id, title, description, lang_a, lang_b, primary_side, study_type, labels_a, labels_b, tts_enabled, visibility, order_index, institution_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
-    [id, input.owner_id, input.folder_id ?? null, input.title.trim(), input.description ?? null, input.lang_a ?? null, input.lang_b ?? null, input.primary_side ?? "a", input.study_type ?? "language", input.labels_a ?? null, input.labels_b ?? null, input.tts_enabled ?? 1, input.visibility ?? "private", input.order_index ?? 0, input.institution_id ?? null],
-  );
+  const { id, query, values } = listInsert(input, newId());
+  await (await openLocalDatabase()).execute(query, values);
   return {
     id,
     owner_id: input.owner_id,

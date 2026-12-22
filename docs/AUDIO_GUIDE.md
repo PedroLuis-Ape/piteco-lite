@@ -16,7 +16,7 @@ There are ten voices: **M1** to **M5** and **F1** to **F5**. The default is **M1
 Chinese can be chosen as a card language, but it is not among the voice model's languages, so do not expect audio for Chinese cards.
 
 The app reads each side in the language you set for it on the list (front language, back language). If the language of a list is wrong, the
-wrong voice reads the card: fix it in **Mais ações da lista > Configurações A/B**.
+wrong voice reads the card: fix it in **Mais ações da lista > Configurações da lista**.
 
 ## Listening
 

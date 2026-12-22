@@ -7,7 +7,8 @@ import { ReinforcementExample } from "@/features/study/components/ReinforcementE
 import { NativeReinforcementNote } from "@/features/study/components/NativeReinforcementNote";
 import { WordSelectionBar } from "@/features/study/components/WordSelectionBar";
 import { WordSelectionContext } from "@/features/study/lib/wordSelection";
-import { useNativeReinforcementContext } from "@/features/study/hooks/useNativeReinforcementContext";
+import { cachedReinforcementSourceLanguages, useNativeReinforcementContext, usePrefetchNativeReinforcementOrigins } from "@/features/study/hooks/useNativeReinforcementContext";
+import { reinforcementSideLanguages } from "@/features/study/lib/reinforcementSideLanguages";
 import { useWordSelection } from "@/features/study/hooks/useWordSelection";
 import { useBackGuard } from "@/features/study/hooks/useBackGuard";
 import { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback, type TouchEvent } from "react";
@@ -2057,10 +2058,18 @@ const Study = () => {
     ? { ...(cardLayers![safeLayerIdx] as Flashcard), preParsedHints: (cardLayers![safeLayerIdx] as any).preParsedHints }
     : currentCard;
   const listStudyImage = useListStudyImage(displayedCard?.list_id ?? null);
-  const nativeOrigin = useNativeReinforcementContext(userId, displayedCard?.id, listSystemKind === "reinforcement" || listSystemKind === "word_reinforcement");
+  const isReinforcementList = listSystemKind === "reinforcement" || listSystemKind === "word_reinforcement";
+  const nativeOrigin = useNativeReinforcementContext(userId, displayedCard?.id, isReinforcementList);
+  // The next card's origin is loaded ahead, so its languages never change after it appears.
+  usePrefetchNativeReinforcementOrigins(userId, [cardsOrder[currentIndex + 1]], isReinforcementList);
   const activeGlossary = nativeOrigin.data?.glossary ?? listGlossary;
-  const sourceLangA = nativeOrigin.data?.source?.lang_a ?? effectiveStudySettings.langA;
-  const sourceLangB = nativeOrigin.data?.source?.lang_b ?? effectiveStudySettings.langB;
+  // One rule for every Reforço card (reinforcementSideLanguages): words speak the collection's languages,
+  // copied sentences the source list's effective ones. Never the source list's raw lang_a/lang_b.
+  const { langA: sourceLangA, langB: sourceLangB } = reinforcementSideLanguages({
+    systemKind: listSystemKind,
+    collection: effectiveStudySettings,
+    source: nativeOrigin.data?.sourceLanguages,
+  });
   // A knowledge answer too short or too long to put in order is written instead.
   const renderedMode = renderedExercise(effectiveMode, sideAgnosticStudy, displayedCard) as typeof effectiveMode;
 
@@ -2084,9 +2093,17 @@ const Study = () => {
     const jobs = slots.flatMap(({ id, priority }) => {
       const card = effectiveFlashcardById.get(id) ?? flashcardById.get(id);
       if (!card) return [];
+      // Same languages the card will be spoken in (the next card's origin may already be cached).
+      const sides = id === cardsOrder[currentIndex]
+        ? { langA: sourceLangA, langB: sourceLangB }
+        : reinforcementSideLanguages({
+            systemKind: listSystemKind,
+            collection: effectiveStudySettings,
+            source: isReinforcementList ? cachedReinforcementSourceLanguages(queryClient, userId, id) : null,
+          });
       return [
-        { text: card.term, language: effectiveStudySettings.langA, priority },
-        { text: card.translation, language: effectiveStudySettings.langB, priority },
+        { text: card.term, language: sides.langA, priority },
+        { text: card.translation, language: sides.langB, priority },
       ];
     });
 
@@ -2107,7 +2124,7 @@ const Study = () => {
       controller.abort();
       if (ttsPreloadAbortRef.current === controller) ttsPreloadAbortRef.current = null;
     };
-  }, [cardsOrder, currentIndex, displayedCard?.id, effectiveFlashcardById, flashcardById, effectiveStudySettings.langA, effectiveStudySettings.langB, effectiveStudySettings.ttsEnabled]);
+  }, [cardsOrder, currentIndex, displayedCard?.id, effectiveFlashcardById, flashcardById, effectiveStudySettings, sourceLangA, sourceLangB, isReinforcementList, listSystemKind, queryClient, userId]);
 
   // Always looking ahead, so the cards about to appear already have their audio.
   useEffect(() => {

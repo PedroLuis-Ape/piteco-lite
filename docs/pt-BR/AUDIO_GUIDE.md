@@ -16,7 +16,7 @@ São dez vozes: **M1** a **M5** e **F1** a **F5**. A padrão é a **M1**. Você 
 O chinês pode ser escolhido como idioma de card, mas não está entre os idiomas do modelo de voz, então não espere áudio para cards em chinês.
 
 O app lê cada lado no idioma que você definiu para ele na lista (idioma da frente, idioma do verso). Se o idioma de uma lista estiver errado, a
-voz errada lê o card: corrija em **Mais ações da lista > Configurações A/B**.
+voz errada lê o card: corrija em **Mais ações da lista > Configurações da lista**.
 
 ## Ouvindo
 

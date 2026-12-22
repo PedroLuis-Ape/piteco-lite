@@ -1,6 +1,6 @@
 [package]
 name = "piteco-lite"
-version = "1.0.0"
+version = "1.1.0"
 description = "Piteco Lite: free offline flashcards with neural voice"
 authors = ["APE Education"]
 edition = "2021"

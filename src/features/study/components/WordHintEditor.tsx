@@ -6,13 +6,14 @@
  * Supports suppressGlobal flag for overriding list-level glossary per card.
  */
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useId, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Languages, Trash2, Pencil, ChevronDown, ChevronUp, AlertTriangle, Type, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isLiteEdition } from "@/editions/edition";
 import type { WordHint } from "@/features/study/lib/wordHints";
 import { validateHintIndices, revalidateHints } from "@/features/study/lib/wordHints";
 
@@ -49,6 +50,8 @@ export const WordHintEditor = ({
   labelA = "Lado A",
   labelB = "Lado B",
 }: WordHintEditorProps) => {
+  const lite = isLiteEdition();
+  const fieldId = useId();
   const [isExpanded, setIsExpanded] = useState(value.length > 0);
   const [pending, setPending] = useState<PendingHint | null>(null);
   const [pendingTranslation, setPendingTranslation] = useState("");
@@ -68,10 +71,9 @@ export const WordHintEditor = ({
       setHasStaleHints(false);
       return;
     }
-    const validations = validateHintIndices(sourceText, value);
-    const anyStale = validations.some((v) => !v.valid && v.hint.startIndex !== undefined);
-    setHasStaleHints(anyStale);
-  }, [sourceText, value]);
+    const stale = (text: string, hints: WordHint[]) => validateHintIndices(text, hints).some((v) => !v.valid && v.hint.startIndex !== undefined);
+    setHasStaleHints(stale(sourceText, value.filter((h) => h.side !== "B")) || stale(sourceTextB ?? "", value.filter((h) => h.side === "B")));
+  }, [sourceText, sourceTextB, value]);
 
   const handleTextSelection = useCallback(
     (side: SourceSide) => {
@@ -236,10 +238,10 @@ export const WordHintEditor = ({
   }, [editingIndex, pendingTranslation, pendingNote, value, onChange]);
 
   const handleRevalidate = useCallback(() => {
-    const updated = revalidateHints(sourceText, value);
+    const updated = value.map((h) => revalidateHints(h.side === "B" ? sourceTextB ?? "" : sourceText, [h])[0]);
     onChange(updated);
     setHasStaleHints(false);
-  }, [sourceText, value, onChange]);
+  }, [sourceText, sourceTextB, value, onChange]);
 
   // Render phrase with highlights for bound hints
   const renderPhrase = (text: string, side: SourceSide) => {
@@ -306,7 +308,7 @@ export const WordHintEditor = ({
         variant="ghost"
         size="sm"
         onClick={() => setIsExpanded(true)}
-        className="text-muted-foreground gap-1.5"
+        className={cn("text-muted-foreground gap-1.5", lite && "h-auto min-h-11 whitespace-normal text-left")}
       >
         <Languages className="h-4 w-4" />
         Adicionar tradução por palavra/expressão
@@ -319,7 +321,8 @@ export const WordHintEditor = ({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors w-full"
+        aria-expanded={isExpanded}
+        className="flex min-h-11 items-center text-left gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors w-full"
       >
         <Languages className="h-4 w-4" />
         Tradução por palavra/expressão ({value.length})
@@ -406,7 +409,8 @@ export const WordHintEditor = ({
                     type="button"
                     variant={manualSide === "A" ? "default" : "outline"}
                     size="sm"
-                    className="h-7 text-xs"
+                    className={lite ? "h-auto min-h-11 whitespace-normal" : "h-7 text-xs"}
+                    aria-pressed={manualSide === "A"}
                     onClick={() => setManualSide("A")}
                   >
                     {labelA}
@@ -415,7 +419,8 @@ export const WordHintEditor = ({
                     type="button"
                     variant={manualSide === "B" ? "default" : "outline"}
                     size="sm"
-                    className="h-7 text-xs"
+                    className={lite ? "h-auto min-h-11 whitespace-normal" : "h-7 text-xs"}
+                    aria-pressed={manualSide === "B"}
                     onClick={() => setManualSide("B")}
                     disabled={!sourceTextB}
                   >
@@ -424,8 +429,9 @@ export const WordHintEditor = ({
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Trecho</Label>
+                <Label htmlFor={`${fieldId}-text`} className="text-xs">Trecho</Label>
                 <Input
+                  id={`${fieldId}-text`}
                   value={pendingManualText}
                   onChange={(e) => setPendingManualText(e.target.value)}
                   placeholder="Digite o trecho da frase..."
@@ -474,8 +480,9 @@ export const WordHintEditor = ({
                 </div>
               )}
               <div className="space-y-1">
-                <Label className="text-xs">Tradução</Label>
+                <Label htmlFor={`${fieldId}-translation`} className="text-xs">Tradução</Label>
                 <Input
+                  id={`${fieldId}-translation`}
                   ref={translationInputRef}
                   value={pendingTranslation}
                   onChange={(e) => setPendingTranslation(e.target.value)}
@@ -490,8 +497,9 @@ export const WordHintEditor = ({
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Observação (opcional)</Label>
+                <Label htmlFor={`${fieldId}-note`} className="text-xs">Observação (opcional)</Label>
                 <Input
+                  id={`${fieldId}-note`}
                   value={pendingNote}
                   onChange={(e) => setPendingNote(e.target.value)}
                   placeholder="Dica ou explicação..."
@@ -514,22 +522,26 @@ export const WordHintEditor = ({
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Vínculos criados:</Label>
               {value.map((item, index) => (
-                <div key={index} className="flex items-center gap-2 p-2 rounded-md bg-background border text-sm">
+                <div key={index} className="flex flex-wrap items-center gap-2 p-2 rounded-md bg-background border text-sm">
                   {editingIndex === index ? (
                     <div className="flex-1 space-y-1.5">
                       <Input
+                        aria-label={`Tradução de ${item.text}`}
+                        autoFocus
                         value={pendingTranslation}
                         onChange={(e) => setPendingTranslation(e.target.value)}
                         placeholder="Tradução"
-                        className="text-sm h-8"
+                        className={lite ? "h-11 text-sm" : "text-sm h-8"}
                       />
                       <Input
+                        aria-label={`Observação sobre ${item.text} (opcional)`}
                         value={pendingNote}
                         onChange={(e) => setPendingNote(e.target.value)}
                         placeholder="Observação (opcional)"
-                        className="text-sm h-8"
+                        className={lite ? "h-11 text-sm" : "text-sm h-8"}
                       />
-                      <div className="flex items-center gap-2">
+                      {/* The Lite has no other glossary to mix in. */}
+                      {!lite && <div className="flex items-center gap-2">
                         <Checkbox
                           id={`suppress-${index}`}
                           checked={(value[index] as any)?.suppressGlobal === false}
@@ -543,16 +555,16 @@ export const WordHintEditor = ({
                         <Label htmlFor={`suppress-${index}`} className="text-xs text-muted-foreground cursor-pointer">
                           Mostrar também os outros sentidos do glossário
                         </Label>
-                      </div>
+                      </div>}
                       <div className="flex gap-1.5">
-                        <Button type="button" size="sm" className="h-7 text-xs" onClick={saveEditing}>
+                        <Button type="button" size="sm" className={lite ? "h-11" : "h-7 text-xs"} onClick={saveEditing}>
                           Salvar
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-7 text-xs"
+                          className={lite ? "h-11" : "h-7 text-xs"}
                           onClick={() => {
                             setEditingIndex(null);
                             setPendingTranslation("");
@@ -572,9 +584,9 @@ export const WordHintEditor = ({
                         {(item.side ?? "A") === "A" ? labelA : labelB}
                       </span>
                       <span className="text-muted-foreground">→</span>
-                      <span className="flex-1 truncate">{item.translation}</span>
+                      <span className="min-w-0 flex-1 break-words">{item.translation}</span>
                       {item.note && (
-                        <span className="text-xs text-muted-foreground italic truncate max-w-[100px]">({item.note})</span>
+                        <span className="min-w-0 max-w-full break-words text-xs italic text-muted-foreground">({item.note})</span>
                       )}
                       {/* Suppress global toggle */}
                       {(item as any).suppressGlobal === false && (
@@ -586,7 +598,8 @@ export const WordHintEditor = ({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 shrink-0"
+                        className={lite ? "h-11 w-11 shrink-0" : "h-7 w-7 shrink-0"}
+                        aria-label={`Editar o significado de ${item.text}`}
                         onClick={() => startEditing(index)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -595,7 +608,8 @@ export const WordHintEditor = ({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive shrink-0"
+                        className={cn("text-destructive hover:text-destructive shrink-0", lite ? "h-11 w-11" : "h-7 w-7")}
+                        aria-label={`Apagar o significado de ${item.text}`}
                         onClick={() => removeItem(index)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

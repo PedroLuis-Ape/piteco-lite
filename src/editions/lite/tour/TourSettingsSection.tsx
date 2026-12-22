@@ -1,6 +1,6 @@
 /**
- * Ajustes > Tutoriais: the list of tours with their status, "Ver de novo" for each one, "Reiniciar todos" and the
- * switch for the automatic tours.
+ * Tutoriais, in Ajustes and in Ajuda: the list of tours with their status, "Ver agora" for each one, "Marcar todos
+ * como não vistos" and the switch for the automatic tours.
  */
 import { useState } from "react";
 import { ChevronDown, GraduationCap } from "lucide-react";
@@ -36,13 +36,13 @@ export function TourSettingsSection() {
         Tutoriais
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Na primeira vez que você abre cada tela, o app mostra um passo a passo curto. Aqui você revê qualquer um ou desliga os automáticos.
+        Um passo a passo curto de cada tela, quando você quiser. Dá para pular a qualquer momento.
       </p>
 
       <div className="mt-3 flex min-h-11 items-center justify-between gap-3 rounded-[12px] border border-border px-3">
         <label htmlFor="lite-tours-auto" className="min-w-0 flex-1 cursor-pointer py-2 text-sm font-semibold">
-          Mostrar tutoriais automáticos
-          <span className="block text-xs font-normal text-muted-foreground">{tour.autoEnabled ? "Ligado" : "Desligado: só aparecem se você pedir"}</span>
+          Mostrar tutoriais ao abrir uma tela nova
+          <span className="block text-xs font-normal text-muted-foreground">{tour.autoEnabled ? "Ligado: cada um aparece uma vez" : "Desligado: só aparecem se você pedir"}</span>
         </label>
         <Switch id="lite-tours-auto" checked={tour.autoEnabled} onCheckedChange={tour.setAutoEnabled} />
       </div>
@@ -73,10 +73,10 @@ export function TourSettingsSection() {
         })}
       </ul>
 
-      <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => { tour.resetAll(); tour.setAutoEnabled(true); setNotes({}); setResetDone(true); }}>
-        Reiniciar todos
+      <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => { tour.resetAll(); setNotes({}); setResetDone(true); }}>
+        Marcar todos como não vistos
       </Button>
-      {resetDone ? <p className="text-xs text-muted-foreground" role="status">Pronto: todos os tutoriais voltam a aparecer, e os automáticos foram ligados.</p> : null}
+      {resetDone ? <p className="text-xs text-muted-foreground" role="status">Pronto: todos os tutoriais estão como não vistos.</p> : null}
     </section>
   );
 }

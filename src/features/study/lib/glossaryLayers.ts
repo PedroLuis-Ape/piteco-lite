@@ -108,7 +108,8 @@ function validIndexedMatch(text: string, definition: LayeredHintDefinition) {
   return { startIndex, endIndex };
 }
 
-function resolveMatches(text: string, definitions: LayeredHintDefinition[]): LayeredHintMatch[] {
+/** Every place of the text a definition applies to, longest first. */
+export function resolveHintMatches(text: string, definitions: LayeredHintDefinition[]): LayeredHintMatch[] {
   const resolved: LayeredHintMatch[] = [];
   const seen = new Set<string>();
 
@@ -169,7 +170,7 @@ export function buildLayeredTextSegments(text: string, definitions: LayeredHintD
   if (!text) return [{ value: "", startIndex: 0, endIndex: 0, matches: [] }];
   if (definitions.length === 0) return [{ value: text, startIndex: 0, endIndex: text.length, matches: [] }];
 
-  const matches = resolveMatches(text, definitions);
+  const matches = resolveHintMatches(text, definitions);
   if (matches.length === 0) return [{ value: text, startIndex: 0, endIndex: text.length, matches: [] }];
 
   const segments: LayeredTextSegment[] = [];

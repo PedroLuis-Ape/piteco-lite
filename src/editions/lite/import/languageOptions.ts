@@ -37,6 +37,14 @@ export function sameLanguage(a: string | null | undefined, b: string | null | un
   return baseLanguage(a) === baseLanguage(b);
 }
 
+/**
+ * How a pair is written on a list. A list saved as exactly en/pt is read as "no choice made" and follows the languages
+ * of its folder (resolveEffectiveListSettings), so the most common choice needs the region to count as a choice.
+ */
+export function listLanguages(langA: string, langB: string): { lang_a: string; lang_b: string } {
+  return { lang_a: langA, lang_b: langA === "en" && langB === "pt" ? "pt-BR" : langB };
+}
+
 export function languagePlainName(code: string | null | undefined): string {
   const base = baseLanguage(code);
   const name = NAMES_PT[base];

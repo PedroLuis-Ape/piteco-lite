@@ -11,8 +11,8 @@
  *      tour `version` to 2: finished students see only the new steps; skipped tours stay skipped.
  *   Nothing else changes: the provider, the overlay and Ajustes > Tutoriais read this list.
  *
- * Order matters: on a screen that matches several tours, the first pending one starts (one automatic tour per
- * visit), so put the most basic tour first.
+ * Order matters: with the automatic tours on, a screen that matches several tours starts the first pending one (one
+ * automatic tour per visit), so put the most basic tour first. A tour of creating or importing is `onRequest`.
  */
 import { findByLabel, findByText, nthVisible, queryVisible, resolveTarget } from "./dom";
 import { firstFolderPath, firstListPath } from "./startPaths";
@@ -63,10 +63,10 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: exact("/dashboard"),
     startPath: "/dashboard",
-    docs: "inicio.md",
+    docs: "pt-BR/USER_GUIDE.md",
     steps: [
       { id: "welcome", target: byTour("home-welcome"), title: "Bem-vindo ao Piteco Lite", body: "Aqui você estuda com flashcards, mesmo sem internet. Vamos dar uma volta rápida pela tela inicial." },
-      { id: "start", target: byTour("home-start"), title: "Por onde começar", body: "Crie uma lista, importe cards de um texto ou peça a uma IA para montar os cards para você." },
+      { id: "start", target: byTour("home-start"), title: "Por onde começar", body: "Crie flashcards agora mesmo, importe o material da aula ou peça a uma IA para montar os cards para você." },
       { id: "resume", target: '[data-resume-card="true"]', title: "Continuar de onde parou", body: "Se você saiu no meio de uma prática, ela aparece aqui. Toque em Continuar para voltar ao mesmo ponto." },
       { id: "recents", target: byTour("home-recents"), title: "Suas pastas e listas", body: "As últimas que você usou ficam aqui. Toque em uma para abrir, ou no botão de jogar para estudar." },
       { id: "menu", target: ['aside[aria-label="Menu lateral"] nav[aria-label="Páginas"]', 'nav[aria-label="Navegação principal"]'], placement: "right", title: "O menu", body: "Use o menu para ir à Biblioteca, importar cards ou abrir os Ajustes. Ele fica sempre à mão." },
@@ -92,7 +92,7 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: exact("/folders"),
     startPath: "/folders",
-    docs: "biblioteca.md",
+    docs: "pt-BR/USER_GUIDE.md",
     steps: [
       { id: "new-folder", target: button(/^Nova pasta$/i), title: "Criar uma pasta", body: "Pastas organizam suas listas, como “Inglês” ou “Viagem”. Toque em Nova pasta, escolha um nome e pronto." },
       { id: "view-mode", target: '[aria-label="Modo de visualização das pastas"]', title: "Jeito de ver", body: "Veja as pastas em lista ou em grade, do jeito que ficar melhor para você." },
@@ -108,7 +108,7 @@ export const TOURS: readonly TourDefinition[] = [
     match: (pathname) => FOLDER_ROOT.test(strip(pathname)),
     startPath: firstFolderPath,
     needs: "Crie uma pasta primeiro.",
-    docs: "biblioteca.md",
+    docs: "pt-BR/USER_GUIDE.md",
     steps: [
       { id: "new-list", target: button(/^Nova lista$/i), title: "Criar uma lista", body: "Uma lista guarda os cards de um assunto. Toque em Nova lista, escolha o nome e os idiomas da frente e do verso." },
       { id: "study-list", target: () => findByLabel("main button", /^Estudar /), title: "Estudar a lista", body: "O botão Estudar de cada lista abre os jogos. Para escrever os cards, abra a lista." },
@@ -119,17 +119,18 @@ export const TOURS: readonly TourDefinition[] = [
   {
     id: "flashcard-create",
     title: "Criar um flashcard",
-    description: "Escrever um card à mão dentro de uma lista.",
-    version: 1,
-    match: (pathname) => LIST_ROOT.test(strip(pathname)),
-    startPath: firstListPath,
-    needs: "Crie uma lista primeiro.",
-    docs: "cartoes.md",
+    description: "Escrever um card à mão e começar a estudar.",
+    version: 2,
+    match: (pathname) => strip(pathname) === "/create" || LIST_ROOT.test(strip(pathname)),
+    startPath: "/create",
+    onRequest: true,
+    docs: "pt-BR/FLASHCARD_CREATION.md",
     steps: [
-      { id: "front", target: "form:has(#term) .space-y-2:has(#term), #term", placement: "bottom", title: "A frente do card", body: "Escreva aqui a palavra ou frase que você quer lembrar. É o lado que aparece primeiro na prática." },
-      { id: "back", target: "form:has(#term) .space-y-2:has(#translation), #translation", placement: "bottom", title: "O verso do card", body: "Escreva aqui a tradução ou a resposta. Depois de tocar para virar o card, é isto que você vê." },
-      { id: "hint", target: () => document.getElementById("hint")?.closest(".space-y-2") ?? findByText("form button", /Descrição/), title: "Uma dica, se quiser", body: "A descrição é opcional. Use para uma explicação ou um exemplo que ajude a lembrar do card." },
-      { id: "add", target: "form:has(#term) button[type=\"submit\"]", title: "Guardar o card", body: "Toque em Adicionar para guardar. O card aparece na lista logo abaixo e já pode ser estudado." },
+      { id: "destination", since: 2, target: byTour("create-destination"), title: "Para onde vai o card", body: "Aqui estão a lista e os idiomas. Não precisa preparar nada antes: a lista é criada junto com o primeiro card. Toque em Alterar para trocar." },
+      { id: "front", target: "form:has(#term) .space-y-2:has(#term), #term", placement: "bottom", title: "A frente do card", body: "Escreva aqui a palavra ou frase que você quer lembrar, no idioma mostrado acima do campo." },
+      { id: "back", target: "form:has(#term) .space-y-2:has(#translation), #translation", placement: "bottom", title: "O verso do card", body: "Escreva aqui a tradução ou a resposta. Na prática, o app alterna o lado que aparece primeiro." },
+      { id: "hint", target: () => document.getElementById("hint")?.closest(".space-y-2") ?? findByText("form button", /Adicionar dica/), title: "Uma dica, se quiser", body: "A dica é opcional. Use para uma explicação ou um exemplo que ajude a lembrar do card." },
+      { id: "add", target: "form:has(#term) button[type=\"submit\"]", title: "Guardar o card", body: "Salvar e criar outro guarda o card e deixa o campo pronto para o próximo. Salvar e estudar guarda e abre a prática." },
     ],
   },
   {
@@ -140,7 +141,7 @@ export const TOURS: readonly TourDefinition[] = [
     match: (pathname) => LIST_ROOT.test(strip(pathname)),
     startPath: firstListPath,
     needs: "Crie uma lista primeiro.",
-    docs: "cartoes.md",
+    docs: "pt-BR/FLASHCARD_CREATION.md",
     steps: [
       { id: "study", target: button(/^Estudar$/i), title: "Começar a estudar", body: "Toque em Estudar para escolher um jogo. Quanto mais cards na lista, melhor a prática." },
       { id: "card-listen", target: () => findByLabel("main button", /^Ouvir /), title: "Ouvir um card", body: "O alto-falante lê o card em voz alta. A voz fica no seu aparelho e funciona sem internet." },
@@ -155,7 +156,7 @@ export const TOURS: readonly TourDefinition[] = [
     match: (pathname) => LIST_GAMES.test(strip(pathname)),
     startPath: () => firstListPath("/games"),
     needs: "Crie uma lista primeiro.",
-    docs: "jogos.md",
+    docs: "pt-BR/STUDY_MODES.md",
     steps: [
       { id: "hub", target: "h1", title: "Escolha como estudar", body: "Cada jogo treina de um jeito: virar o card, escolher a resposta, escrever ou ordenar palavras." },
       { id: "recommended", target: '[data-recommended="true"]', title: "O recomendado", body: "Este é o modo que o Piteco sugere para esta lista. Bom para começar." },
@@ -186,7 +187,7 @@ export const TOURS: readonly TourDefinition[] = [
     practice: true,
     delayMs: 900,
     ready: practiceIsQuiet,
-    docs: "estudo.md",
+    docs: "pt-BR/STUDY_MODES.md",
     steps: [
       { id: "audio", target: AUDIO_TOOL, title: "Ouvir o áudio", body: "Toque para ouvir o card em voz alta quantas vezes quiser. Ouvir não conta como resposta." },
       { id: "speed", target: SPEED_TOOL, title: "Velocidade da voz", body: "Toque para alternar entre a voz mais devagar, natural e mais rápida." },
@@ -197,31 +198,34 @@ export const TOURS: readonly TourDefinition[] = [
   },
   {
     id: "import",
-    title: "Importar cards",
-    description: "Colar um texto ou escolher um arquivo para criar vários cards de uma vez.",
-    version: 1,
+    title: "Importar material",
+    description: "Escolher o arquivo da aula ou colar um texto para criar vários cards de uma vez.",
+    version: 2,
     match: exact("/import"),
     startPath: "/import",
-    docs: "importar.md",
+    onRequest: true,
+    docs: "pt-BR/IMPORT_FORMAT.md",
     steps: [
-      { id: "destination", target: byTour("import-dest"), title: "Para onde vão os cards", body: "Escolha uma lista que você já tem ou crie uma lista nova. Você também pode criar a pasta aqui." },
-      { id: "howto", target: byTour("import-howto"), title: "Como escrever", body: "Uma linha por card: a frente, uma barra (/) e o verso. Use o exemplo como modelo e copie se quiser." },
-      { id: "text", target: byTour("import-text"), title: "Cole o seu texto", body: "Cole aqui as linhas dos cards. Antes de importar, o Piteco mostra uma prévia para você conferir." },
-      { id: "file", target: byTour("import-file"), title: "Ou escolha um arquivo", body: "Se os cards estão num arquivo .csv ou .txt, escolha o arquivo e o texto aparece sozinho." },
+      { id: "file", target: byTour("import-file"), title: "Escolha o arquivo", body: "Um arquivo CSV pode trazer a aula inteira: pastas, listas, idiomas e glossário. O Piteco organiza tudo e mostra o que vai criar." },
+      { id: "text", target: byTour("import-text"), title: "Ou cole o texto", body: "Uma linha por card: a frente, uma barra (/) e o verso. Antes de importar, o Piteco mostra uma prévia para você conferir." },
       { id: "ai", target: byTour("import-ai"), title: "Criar com IA", body: "Quer ajuda para montar os cards? Este botão prepara um pedido pronto para você usar em uma IA." },
+      { id: "howto", target: byTour("import-howto"), title: "Como escrever e modelos", body: "Aqui ficam os exemplos e o modelo do professor em CSV, para baixar ou copiar." },
+      { id: "destination", target: byTour("import-dest"), title: "Para onde vão os cards", body: "Depois do arquivo ou do texto, confira a lista, a pasta e os idiomas. Dá para usar uma lista que você já tem." },
       { id: "check", target: byTour("import-check"), title: "Confira antes de importar", body: "Aqui aparecem os cards prontos, os repetidos e as linhas com problema. Nada é salvo antes de você confirmar." },
     ],
   },
   {
     id: "import-languages",
     title: "Idiomas da frente e do verso",
-    description: "Escolher o idioma de cada lado do card.",
+    description: "Escolher o idioma de cada lado do card na importação.",
     version: 1,
     match: exact("/import"),
     startPath: "/import",
-    docs: "importar.md",
+    onRequest: true,
+    needs: "Escolha um arquivo ou cole um texto primeiro.",
+    docs: "pt-BR/IMPORT_FORMAT.md",
     steps: [
-      { id: "languages", target: byTour("import-langs"), title: "Dois lados, dois idiomas", body: "Todo card tem uma frente (lado A) e um verso (lado B). Diga em que idioma está cada lado." },
+      { id: "languages", target: byTour("import-langs"), title: "Dois lados, dois idiomas", body: "Todo card tem uma frente e um verso. Diga em que idioma está cada lado. Num CSV com colunas de idioma isto já vem pronto." },
       { id: "front", target: byTour("import-lang-a"), title: "Idioma da frente", body: "É o idioma do texto que vem antes da barra. A voz do app usa este idioma para ler a frente." },
       { id: "back", target: byTour("import-lang-b"), title: "Idioma do verso", body: "É o idioma do texto depois da barra, normalmente a tradução. A voz do verso usa este idioma." },
     ],
@@ -233,10 +237,10 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: exact("/import"),
     startPath: "/import?ia=1",
-    watch: true,
-    docs: "ia.md",
+    onRequest: true,
+    docs: "pt-BR/AI_PROMPTS.md",
     steps: [
-      { id: "how", target: '[role="dialog"] ol', title: "Quatro passos simples", body: "O Piteco monta o pedido. Quem cria os cards é a IA que você escolher, fora do aplicativo." },
+      { id: "how", target: '[role="dialog"] ol', title: "Um passo de cada vez", body: "O Piteco monta o pedido. Quem cria os cards é a IA que você escolher, fora do aplicativo." },
       { id: "topic", target: "#ai-topic", title: "Sobre o que é", body: "Diga o assunto, como “viagens” ou “restaurante”. Quanto mais claro, melhores os cards." },
       { id: "languages", target: () => document.getElementById("ai-front")?.closest(".grid") ?? document.getElementById("ai-front"), title: "Os idiomas", body: "Escolha o idioma da frente e o do verso. O botão Inverter troca um pelo outro." },
       { id: "quantity", target: "#ai-quantity", title: "Quantos cards", body: "Peça uma quantidade razoável. Poucos cards bem feitos ajudam mais que centenas de uma vez." },
@@ -251,7 +255,7 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: exact("/settings/voice"),
     startPath: "/settings/voice",
-    docs: "voz.md",
+    docs: "pt-BR/AUDIO_GUIDE.md",
     steps: [
       { id: "auto", target: () => findByText("h3", /Som ao trocar de card/)?.closest(".rounded-lg") ?? null, title: "Som ao trocar de card", body: "Escolha se o app lê o card em voz alta sozinho quando ele aparece. Dá para ouvir só a frente, só o verso ou os dois." },
       { id: "voice", target: () => document.getElementById("neural-voice")?.closest(".rounded-lg") ?? nthVisible(".mx-auto.max-w-2xl > *", 1), title: "A voz de cada idioma", body: "Escolha o idioma e a voz que você prefere ouvir. A voz roda no seu aparelho, sem internet." },
@@ -264,7 +268,7 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: exact("/local-backup"),
     startPath: "/local-backup",
-    docs: "backup.md",
+    docs: "pt-BR/USER_GUIDE.md",
     steps: [
       { id: "what", target: 'section[aria-label="O que cada arquivo guarda"]', title: "O que cada arquivo guarda", body: "A cópia de segurança leva tudo: cards, favoritos, anotações e progresso. Exportar leva só o texto dos cards." },
       { id: "make", target: cardByTitle(/Fazer backup/i), title: "Fazer uma cópia", body: "Escolha uma pasta fora da pasta do Piteco e toque em Fazer backup. Guarde o arquivo num lugar seguro." },
@@ -278,13 +282,13 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: (pathname, _search, hash) => strip(pathname) === "/settings" && hash !== "#atualizacoes",
     startPath: "/settings",
-    docs: "ajustes.md",
+    docs: "pt-BR/USER_GUIDE.md",
     steps: [
       { id: "size", target: '[aria-label="Tamanho da interface"]', title: "Tamanho da tela", body: "Deixe as letras e botões do tamanho que ficar confortável. No computador há também o zoom." },
       { id: "voice", target: byTour("settings-entry:/settings/voice"), title: "Voz", body: "Escolha a voz de cada idioma, a velocidade e se o app lê os cards sozinho." },
       { id: "backup", target: byTour("settings-entry:/local-backup"), title: "Cópia de segurança", body: "Guarde uma cópia dos seus cards e restaure quando precisar. Vale fazer de vez em quando." },
       { id: "theme", target: byTour("settings-theme"), title: "Tema", body: "Escolha o tema claro, o escuro ou deixe o app seguir o seu aparelho." },
-      { id: "tutorials", target: byTour("settings-tutorials"), title: "Tutoriais", body: "Aqui você revê qualquer tutorial ou desliga os tutoriais automáticos." },
+      { id: "tutorials", target: byTour("settings-tutorials"), title: "Tutoriais", body: "Aqui você vê qualquer tutorial quando quiser e escolhe se eles podem abrir sozinhos." },
     ],
   },
   {
@@ -294,7 +298,7 @@ export const TOURS: readonly TourDefinition[] = [
     version: 1,
     match: exact("/settings"),
     startPath: "/settings#atualizacoes",
-    docs: "atualizacoes.md",
+    docs: "pt-BR/USER_GUIDE.md",
     steps: [
       { id: "version", target: "#atualizacoes", title: "Versão do app", body: "Aqui aparece a versão instalada. Quando sai uma versão nova, o app avisa, e seus cards continuam intactos." },
       { id: "check", target: () => findByText("#atualizacoes button", /Procurar atualização|Atualizar agora|Baixar a versão nova/), title: "Procurar atualização", body: "Toque para ver se há versão nova. É preciso estar com internet só nesta hora." },

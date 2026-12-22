@@ -12,7 +12,7 @@ const PT = {
         import: {
           steps: {
             0: "Toque em Importar no menu.",
-            1: "Escolha a lista, confira os idiomas da frente e do verso, cole as linhas (frente / verso), revise a prévia e confirme.",
+            1: "Escolha o arquivo ou cole as linhas (frente / verso), confira para onde os cards vão, revise a prévia e confirme.",
           },
         },
       },
@@ -28,7 +28,7 @@ const EN = {
         import: {
           steps: {
             0: "Tap Importar in the menu.",
-            1: "Choose the list, check the front and back languages, paste the lines (front / back), review the preview and confirm.",
+            1: "Choose the file or paste the lines (front / back), check where the cards go, review the preview and confirm.",
           },
         },
       },

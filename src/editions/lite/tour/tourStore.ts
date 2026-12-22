@@ -13,8 +13,9 @@ export interface TourStorageLike {
   removeItem(key: string): void;
 }
 
+/** Tours are offered, not imposed: the automatic ones start off, and what a student already chose is kept. */
 export function emptyTourState(): TourStoreState {
-  return { schema: 1, disabled: false, tours: {} };
+  return { schema: 1, disabled: true, tours: {} };
 }
 
 function defaultStorage(): TourStorageLike | null {
@@ -43,7 +44,7 @@ export function parseTourState(raw: string | null): TourStoreState {
         };
       }
     }
-    return { schema: 1, disabled: parsed.disabled === true, tours };
+    return { schema: 1, disabled: parsed.disabled !== false, tours };
   } catch {
     return emptyTourState();
   }

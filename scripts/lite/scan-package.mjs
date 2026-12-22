@@ -64,7 +64,8 @@ export async function scanPackage(directories, { localPaths = true } = {}) {
           }
         }
       }
-      if (TEXT.test(file)) {
+      // The licence notices of the components carry their authors' addresses, and must be kept as they are.
+      if (TEXT.test(file) && !/^LICENCAS-DE-TERCEIROS\b/.test(path.basename(file))) {
         const emails = findEmails(bytes.toString("utf8"));
         if (emails.length > 0) findings.push({ file: relative, marker: "e-mail", why: "endereço de e-mail", count: emails.length });
       }

@@ -4,6 +4,7 @@ import { NeuralVoiceSettingsCard } from "@/features/study/components/NeuralVoice
 import { VoiceLabCard } from "@/features/study/components/VoiceLabCard";
 import { AutoSpeakSettingsCard } from "@/features/study/components/AutoSpeakSettingsCard";
 import { VoiceDownloadCard } from "@/features/study/components/VoiceDownload";
+import { VoiceDiagnosticsCard } from "@/features/study/components/VoiceDiagnosticsCard";
 
 // The Lite carries its voice inside the app and has no voice lab: only the choices that matter stay.
 const LITE = isLiteEdition();
@@ -17,6 +18,7 @@ export default function VoiceSettings() {
         <AutoSpeakSettingsCard />
         <NeuralVoiceSettingsCard />
         {!LITE && <VoiceLabCard />}
+        {!LITE && <VoiceDiagnosticsCard />}
       </div>
     </div>
   );

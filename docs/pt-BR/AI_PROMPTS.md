@@ -10,8 +10,9 @@ digita para lugar nenhum.
 
 ## Usando o gerador dentro do app
 
-1. Abra **Importar** e toque em **Criar flashcards com IA** (ou, em **Início**, **Criar com IA**).
-2. Preencha o que você quer:
+1. Em **Início** ou em **Importar**, toque em **Criar com IA**.
+2. Escolha **Uma lista simples** (uma linha por card) ou **Uma aula com listas e glossário** (um CSV com pasta, listas, idiomas e
+   o sentido das palavras) e preencha o que você quer:
 
    | Campo | Para que serve | Padrão |
    | --- | --- | --- |
@@ -24,10 +25,10 @@ digita para lugar nenhum.
    | Orientações adicionais | Pedidos extras, como um tom informal. Nunca mudam as regras de formato. | vazio |
 
 3. Toque em **Copiar prompt**, cole na IA e envie.
-4. Copie **somente** as linhas de flashcards da resposta.
+4. Copie a resposta inteira da IA. Se ela vier dentro de um bloco de código, não tem problema.
 5. De volta ao Piteco, toque em **Colar resposta no importador**, cole, confira a prévia e confirme.
 
-O prompt gerado é em português. Ele diz os idiomas da frente e do verso, pede exatamente um card por linha no formato
+O prompt gerado é em português. Para uma lista simples, ele diz os idiomas da frente e do verso, pede exatamente um card por linha no formato
 `frente / verso`, proíbe títulos, numeração, tabelas, blocos de código e comentários, e mostra duas linhas de exemplo. A IA pode
 responder em qualquer idioma que você queira aprender: só importa o par de idiomas.
 
@@ -120,6 +121,33 @@ Onde fica a estação? / Where is the station?
 
 Se você importar uma resposta de português para inglês numa lista que tem inglês na frente, use **Inverter lados** no importador
 em vez de pedir de novo à IA.
+
+### Uma aula inteira, com listas e glossário
+
+A resposta é um CSV. Cole no **Importar** como qualquer outro texto; as pastas e listas são criadas para você.
+
+```text
+Você é um assistente de criação de flashcards para estudo de idiomas. Crie QUANTIDADE flashcards sobre TEMA, adequados ao nível LEVEL.
+
+Use como frente o idioma Inglês e como verso o idioma Português. Entregue um CSV separado por ponto e vírgula. A primeira linha deve ser exatamente:
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Depois, uma linha por flashcard. Em Pasta, escreva o nome da aula, igual em todas as linhas. Em Lista, escreva o assunto do flashcard e agrupe os assuntos em listas curtas. Em Idioma frente escreva en e em Idioma verso escreva pt.
+Em Glossário, explique de uma a três palavras ou expressões da frente, com o sentido que elas têm naquela frase, no formato palavra = tradução. Copie a palavra exatamente como ela aparece na frente e separe os pares com | . Se não houver nada útil para explicar, deixe a coluna vazia.
+
+Produza textos naturais, gramaticalmente corretos e traduções semanticamente equivalentes. Evite duplicações acidentais. Se um texto tiver ponto e vírgula ou aspas, coloque a célula inteira entre aspas e dobre as aspas de dentro. Não inclua títulos, numeração, explicações ou comentários. Entregue somente o CSV.
+```
+
+Uma resposta correta fica assim:
+
+<!-- expect
+I like coffee | Eu gosto de café
+Where is the station? | Onde fica a estação?
+-->
+```text import-valid kind=csv
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Aula 1;Gostos;I like coffee;Eu gosto de café;en;pt;coffee = café
+Aula 1;Na cidade;Where is the station?;Onde fica a estação?;en;pt;station = estação
+```
 
 ## O que faz um bom flashcard
 

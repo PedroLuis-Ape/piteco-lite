@@ -30,7 +30,7 @@ export function autoSteps(state: TourStoreState, tour: TourDefinition): TourStep
 
 /** Whether the tour may start by itself on this screen. */
 export function canAutoStart(tour: TourDefinition, route: RouteInfo, state: TourStoreState): boolean {
-  if (state.disabled) return false;
+  if (state.disabled || tour.onRequest) return false;
   const practiceRoute = isActiveStudyPath(route.pathname);
   // A running practice only gets its own in-practice tour; every other tour waits for a calm screen.
   if (practiceRoute !== (tour.practice === true)) return false;

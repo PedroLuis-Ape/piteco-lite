@@ -13,6 +13,7 @@ export const LITE_ROUTE_PATHS = Object.freeze([
   "/list/:id/games",
   "/list/:id/study",
   "/list/:id/mixed-study",
+  "/create",
   "/import",
   "/local-backup",
   "/trash",

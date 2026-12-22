@@ -2,7 +2,7 @@
  * "Criar flashcards com IA": a dialog that builds a prompt for an outside AI. Local text only: no API, no network.
  * The student copies the prompt, pastes it into the AI of their choice, copies the answer and pastes it in the importer.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, ClipboardCheck, Copy, Sparkles, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { AI_CONTENT_TYPES, AI_LEVELS, DEFAULT_AI_QUANTITY, MAX_AI_QUANTITY, buildAiPrompt } from "./buildAiPrompt";
-import { LITE_LANGUAGES, languageLabel } from "./languageOptions";
+import { AI_CONTENT_TYPES, AI_LEVELS, DEFAULT_AI_QUANTITY, MAX_AI_QUANTITY, buildAiPrompt, type AiFormat } from "./buildAiPrompt";
+import { LanguagePicker } from "./LanguagePicker";
 
 export interface AiPromptGeneratorProps {
   open: boolean;
@@ -24,38 +24,30 @@ export interface AiPromptGeneratorProps {
   backLang: string;
   /** The student wants to go back to the paste box with the AI's answer. */
   onPasteResponse: () => void;
+  /** Where the focus goes when the dialog closes, once it is really gone from the screen. */
+  onClosed: (reason: "paste" | "close") => void;
 }
 
 const STEPS = [
   "Escolha o tema e a quantidade.",
   "Confira os idiomas e os lados.",
   "Copie o prompt e cole na IA externa.",
-  "Copie apenas os flashcards retornados.",
-  "Cole no importador, confira a prévia e confirme.",
+  "Copie a resposta inteira da IA.",
+  "Volte aqui, toque em “Colar resposta no importador”, cole e confira a prévia.",
+];
+
+const FORMATS: ReadonlyArray<{ value: AiFormat; label: string; description: string }> = [
+  { value: "simple", label: "Uma lista simples", description: "Uma linha por card, frente e verso." },
+  { value: "lesson", label: "Uma aula com listas e glossário", description: "Um CSV com pasta, listas, idiomas e o sentido das palavras." },
 ];
 
 const NO_VALUE = "none";
 
-function LanguageSelect({ value, onChange, id }: { value: string; onChange: (code: string) => void; id: string }) {
-  const known = LITE_LANGUAGES.some((l) => l.code === value);
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id={id} className="min-h-11 w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {!known && <SelectItem value={value}>{languageLabel(value)}</SelectItem>}
-        {LITE_LANGUAGES.map((l) => (
-          <SelectItem key={l.code} value={l.code}>{l.label}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
-
-export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onPasteResponse }: AiPromptGeneratorProps) {
+export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onPasteResponse, onClosed }: AiPromptGeneratorProps) {
+  const pasting = useRef(false);
   const [front, setFront] = useState(frontLang);
   const [back, setBack] = useState(backLang);
+  const [format, setFormat] = useState<AiFormat>("simple");
   const [topic, setTopic] = useState("");
   const [level, setLevel] = useState("");
   const [quantity, setQuantity] = useState(String(DEFAULT_AI_QUANTITY));
@@ -72,8 +64,8 @@ export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onP
   }, [open, frontLang, backLang]);
 
   const prompt = useMemo(
-    () => buildAiPrompt({ frontLang: front, backLang: back, topic, level, quantity: Number(quantity), contentType, context, extra }),
-    [front, back, topic, level, quantity, contentType, context, extra],
+    () => buildAiPrompt({ frontLang: front, backLang: back, format, topic, level, quantity: Number(quantity), contentType, context, extra }),
+    [front, back, format, topic, level, quantity, contentType, context, extra],
   );
 
   const copy = async () => {
@@ -87,7 +79,14 @@ export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent
+        className="max-w-2xl"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onClosed(pasting.current ? "paste" : "close");
+          pasting.current = false;
+        }}
+      >
         <DialogHeader className="pr-10 text-left">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -107,6 +106,18 @@ export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onP
           ))}
         </ol>
 
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="O que pedir para a IA">
+          {FORMATS.map((option) => (
+            <button
+              key={option.value} type="button" aria-pressed={format === option.value} onClick={() => setFormat(option.value)}
+              className={`min-h-11 rounded-lg border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${format === option.value ? "border-primary bg-primary/10 ring-1 ring-primary" : "hover:bg-muted/50"}`}
+            >
+              <span className="block break-words font-semibold">{option.label}</span>
+              <span className="block break-words text-sm text-muted-foreground">{option.description}</span>
+            </button>
+          ))}
+        </div>
+
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="ai-topic">Tema ou assunto (opcional)</Label>
@@ -115,11 +126,11 @@ export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onP
 
           <div className="space-y-1.5">
             <Label htmlFor="ai-front">Idioma da frente (antes da barra)</Label>
-            <LanguageSelect id="ai-front" value={front} onChange={setFront} />
+            <LanguagePicker id="ai-front" value={front} onChange={setFront} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="ai-back">Idioma do verso (depois da barra)</Label>
-            <LanguageSelect id="ai-back" value={back} onChange={setBack} />
+            <LanguagePicker id="ai-back" value={back} onChange={setBack} />
           </div>
           <div className="sm:col-span-2">
             <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" onClick={() => { setFront(back); setBack(front); }}>
@@ -172,8 +183,8 @@ export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onP
           <Textarea id="ai-prompt" readOnly rows={10} value={prompt} className="min-w-0 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
         </div>
 
-        <Alert>
-          <TriangleAlert className="h-4 w-4" />
+        <Alert role="note">
+          <TriangleAlert className="h-4 w-4" aria-hidden="true" />
           <AlertDescription>
             A IA pode errar. Confira os flashcards na prévia do importador antes de confirmar.
           </AlertDescription>
@@ -186,7 +197,7 @@ export function AiPromptGenerator({ open, onOpenChange, frontLang, backLang, onP
           </Button>
           <Button
             type="button" className="min-h-11"
-            onClick={() => { onOpenChange(false); onPasteResponse(); }}
+            onClick={() => { pasting.current = true; onOpenChange(false); onPasteResponse(); }}
           >
             <ClipboardCheck className="mr-2 h-4 w-4" aria-hidden="true" />
             Colar resposta no importador

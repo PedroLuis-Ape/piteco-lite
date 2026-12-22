@@ -78,6 +78,16 @@ export function parseWordHints(raw: unknown): WordHint[] {
   );
 }
 
+/** The hints of a card as the local database keeps them: a JSON text. Broken or empty text means no hints. */
+export function parseStoredWordHints(json: string | null | undefined): WordHint[] {
+  if (!json?.trim()) return [];
+  try {
+    return parseWordHints(JSON.parse(json));
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Check if a hint has valid index-based binding.
  */

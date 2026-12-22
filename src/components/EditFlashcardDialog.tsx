@@ -124,7 +124,8 @@ export const EditFlashcardDialog = ({
   );
   const showRichNotes = notesOnly || hasLoadedRichNotes;
   const showImages = EDITION_FEATURES.media && !notesOnly && supportsImages(studyType);
-  const showWordHints = EDITION_FEATURES.glossary && !notesOnly && studyType === "language";
+  // The Lite edits the meanings kept in the card (they come in with the teacher's CSV); it has no other glossary.
+  const showWordHints = (EDITION_FEATURES.glossary || lite) && !notesOnly && studyType === "language";
   const showLayers =
     EDITION_FEATURES.layeredCards &&
     !notesOnly &&

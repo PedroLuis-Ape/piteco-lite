@@ -9,24 +9,18 @@ Piteco Lite.** Nada neste projeto pede isso. Se um guia, um vídeo ou uma pessoa
 
 ## O Windows diz que o editor é desconhecido (SmartScreen)
 
-Ao abrir o instalador, o Windows pode mostrar **"O Windows protegeu o computador"** e um "editor desconhecido".
+O app para Windows vem só da **Microsoft Store**, que confere e assina o pacote, então esse aviso não deve aparecer. Se você vir **"O Windows protegeu
+o computador"** ao abrir um arquivo chamado Piteco Lite, esse arquivo não veio da loja.
 
-**Por que acontece.** O Windows confia em instaladores que têm um certificado digital de uma autoridade certificadora paga ("assinatura de código")
-ou que muita gente já instalou. O Piteco Lite é um projeto gratuito, e o instalador dele não tem esse certificado pago. Então o Windows não tem
-reputação para mostrar e exibe o aviso. É um aviso de reputação, não a constatação de que o arquivo é nocivo. As atualizações dentro do app são outra coisa:
-são conferidas por uma assinatura digital diferente, que o próprio app verifica.
+**O que fazer.** Não abra. Apague o arquivo e instale o app pela Microsoft Store.
 
-**O que fazer.**
-
-1. Tenha certeza de que o arquivo veio de **https://github.com/PedroLuis-Ape/piteco-lite/releases/latest**.
-2. Compare o SHA-256 dele com o `SHA256SUMS.txt` (veja [Instalação](INSTALL.md#conferir-o-arquivo-recomendado)).
-3. Se conferir e você confia na origem, a decisão de continuar é sua. A janela de aviso tem o link **Mais informações**, que mostra o nome do arquivo.
-   Se não conferir, apague o arquivo.
-
-Você nunca precisa desativar proteção nenhuma. Se o seu antivírus marcar o instalador, não crie exceções por conselho de ninguém: avise o fabricante do antivírus
-de que é um falso positivo e conte ao projeto numa [issue](https://github.com/PedroLuis-Ape/piteco-lite/issues).
+Você nunca precisa desativar proteção nenhuma. Se o seu antivírus marcar o app instalado pela loja, não crie exceções por conselho de ninguém: avise o
+projeto numa [issue](https://github.com/PedroLuis-Ape/piteco-lite/issues).
 
 ## A atualização foi recusada ou não terminou
+
+No Windows, quem atualiza é a Microsoft Store: abra a loja, entre em **Biblioteca** e atualize por lá. As mensagens abaixo aparecem no Android e em
+cópias que você mesmo compila.
 
 | Mensagem no app | Significado | O que fazer |
 | --- | --- | --- |
@@ -35,12 +29,10 @@ de que é um falso positivo e conte ao projeto numa [issue](https://github.com/P
 | `Não deu para procurar atualizações agora. Confira a internet e tente de novo. O app continua funcionando normalmente.` | A procura por versão nova não teve resposta (sem internet ou página inacessível). | Tente mais tarde. O estudo não é afetado. |
 | `Abra no navegador: https://github.com/PedroLuis-Ape/piteco-lite/releases/latest` | O app não conseguiu abrir o navegador sozinho. | Copie esse endereço para o navegador. |
 
-A atualização do Windows tem cerca de 400 MB, porque o pacote inteiro, voz incluída, é baixado a cada vez.
-
 ## Android: instalar por cima da versão antiga
 
-- Instale o APK novo **por cima**. Não desinstale antes, porque isso apaga seus cards e não há cópia de segurança no Android na
-  versão 1.0.0.
+- Instale o APK novo **por cima**. Não desinstale antes, porque isso apaga seus cards e ainda não há cópia de
+  segurança no Android.
 - Se o Android disser que o app não foi instalado ou que há conflito com um pacote existente, o APK foi assinado com uma chave diferente da do
   instalado (por exemplo uma cópia de teste, ou um APK de outra origem). O Android bloqueia isso de propósito para proteger você. Baixe o
   APK pela página oficial. Se precisar desinstalar para seguir, antes exporte suas listas (**Mais ações da lista > Exportar**) e copie o
@@ -63,7 +55,7 @@ Veja o [formato de importação](IMPORT_FORMAT.md). As causas mais comuns:
 ## A voz
 
 - **"Preparando a voz neural… você pode continuar estudando."**: o áudio do card está sendo gerado. Espere alguns segundos ou continue estudando.
-- **O idioma errado é lido**: os idiomas da frente/verso da lista estão errados. Corrija em **Mais ações da lista > Configurações A/B**.
+- **O idioma errado é lido**: os idiomas da frente/verso da lista estão errados. Corrija em **Mais ações da lista > Configurações da lista**.
 - **"o motor de voz não carregou; reinicie o app"**: feche o app por completo e abra de novo.
 - **Sem som nenhum**: confira o volume do aparelho e o botão do alto-falante; em **Ajustes > Som dos jogos** confira o volume dos efeitos. O som
   automático é configurado em **Ajustes > Voz > Som ao trocar de card**.
@@ -80,7 +72,7 @@ Veja o [guia de áudio](AUDIO_GUIDE.md).
 | `A cópia de segurança está danificada (falhou na verificação de integridade). Nada foi alterado.` | O arquivo está corrompido. Use outra cópia. |
 | `Esta cópia foi feita por uma versão mais nova do Piteco Lite. Atualize o app e tente de novo.` | A cópia vem de uma versão mais nova. Atualize o app primeiro. |
 | `Escolha uma cópia salva fora da pasta do app.` | Copie o arquivo de cópia para outra pasta (um pen drive, por exemplo) e escolha-o lá. |
-| `Restaurar no celular ainda não está disponível.` | O Android não restaura cópias na versão 1.0.0. |
+| `Restaurar no celular ainda não está disponível.` | O Android ainda não restaura cópias. |
 
 Restaurar nunca apaga a sua biblioteca atual: ela é movida para uma pasta `backups` dentro da pasta de dados do app, com um nome que começa com
 `antes-de-restaurar-`.

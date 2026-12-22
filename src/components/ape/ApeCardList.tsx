@@ -43,24 +43,16 @@ export function ApeCardList({
   return (
     <div
       ref={disableAnimation ? undefined : revealRef}
-      role="button"
-      tabIndex={0}
       onClick={onClick}
       data-band={stickerToneFor(toneId ?? referenceId ?? title)}
       onPointerEnter={prefetchListRouteChunks}
       onFocus={prefetchListRouteChunks}
       onTouchStart={prefetchListRouteChunks}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onClick?.();
-        }
-      }}
       className={cn(
-        "space-ui-list-card group card-3d ape-card-row rounded-2xl cursor-pointer select-none",
+        "relative space-ui-list-card group card-3d ape-card-row rounded-2xl cursor-pointer select-none",
         "bg-card ape-interactive-card",
         "border border-border",
-        "text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "text-left shadow-sm",
         "md:hover:bg-primary/5",
         "active:scale-[0.98] active:shadow-sm active:translate-y-0",
         !disableAnimation && "scroll-reveal",
@@ -68,6 +60,16 @@ export function ApeCardList({
         className,
       )}
     >
+      {/* Two separate buttons, never one inside the other: a screen reader does not reach a button inside a button. */}
+      <button
+        type="button"
+        aria-label={[title, cardCount !== undefined && `${cardCount} ${cardCount === 1 ? "card" : "cards"}`, badge].filter(Boolean).join(", ")}
+        className="absolute inset-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={(event) => {
+          event.stopPropagation();
+          onClick?.();
+        }}
+      />
       <div data-motion-icon="card" className="space-ui-card-icon relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-secondary/25 bg-secondary/20 shadow-sm transition-colors duration-200 group-hover:bg-secondary/30 sm:h-12 sm:w-12">
         <span aria-hidden className="text-xl leading-none transition-transform group-hover:scale-110 sm:text-2xl">
           {emoji?.trim() || "\u{1F3AE}"}
@@ -110,7 +112,7 @@ export function ApeCardList({
         <Button
           variant="ghost"
           size="icon"
-          className="space-ui-play-button h-9 w-9 shrink-0 rounded-xl hover:bg-primary/10 hover:text-primary sm:h-10 sm:w-10"
+          className="space-ui-play-button relative z-10 h-9 w-9 shrink-0 rounded-xl hover:bg-primary/10 hover:text-primary sm:h-10 sm:w-10"
           onPointerEnter={prefetchStudyRouteChunks}
           onFocus={prefetchStudyRouteChunks}
           onTouchStart={prefetchStudyRouteChunks}

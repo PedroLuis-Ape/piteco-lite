@@ -285,6 +285,7 @@ export const MultipleChoiceStudyView = ({
               side={isAFirst ? "A" : "B"}
               speakOnHintClick={ttsEnabled}
               speakLang={promptLang}
+              pendingAnswer={showFeedback ? undefined : correctAnswer}
             />
           </FitText>
           <GameTask className="mt-3 sm:mt-4">{choiceTask(studyKindOf(studyType), answerSide).instruction}</GameTask>

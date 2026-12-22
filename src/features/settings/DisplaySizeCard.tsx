@@ -37,7 +37,7 @@ export function DisplaySizeCard() {
             onClick={() => choose(entry.id)}
           >
             <span className="font-semibold">{entry.label}</span>
-            <span className="text-xs font-normal opacity-80">{entry.hint}</span>
+            <span className="text-xs font-normal">{entry.hint}</span>
           </Button>
         ))}
       </div>

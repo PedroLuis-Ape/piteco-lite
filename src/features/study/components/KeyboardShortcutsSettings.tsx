@@ -18,6 +18,7 @@ import {
   loadPreset,
   savePreset,
   normalizeKey,
+  tabMovesFocus,
   keyLabel,
   type ShortcutActionId,
   type ShortcutMap,
@@ -44,6 +45,11 @@ export function KeyboardShortcutsSettings() {
       e.stopPropagation();
       if (e.key === "Escape") {
         setCapturing(null);
+        return;
+      }
+      if (e.key === "Tab" && tabMovesFocus()) {
+        setCapturing(null);
+        toast({ title: "Tab não pode ser um atalho", description: "Ela serve para andar entre os botões e as palavras. Escolha outra tecla." });
         return;
       }
       const key = normalizeKey(e.key);
@@ -120,7 +126,7 @@ export function KeyboardShortcutsSettings() {
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium">Preset:</span>
               <Select value={preset} onValueChange={(v) => applyPreset(v as PresetId)}>
-                <SelectTrigger className="w-[220px]">
+                <SelectTrigger className="w-[220px]" aria-label="Preset de atalhos">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -152,7 +158,7 @@ export function KeyboardShortcutsSettings() {
                   )}
                   {(action.id === "confirm" || action.id === "skip") && map[action.id] && isTextCharacterKey({ key: map[action.id] }) && (
                     <div className="mt-1 text-xs text-muted-foreground">
-                      Esta tecla escreve dentro da caixa de resposta; ali, use o botão ou Enter e Tab.
+                      Esta tecla escreve dentro da caixa de resposta; ali, use o botão ou {tabMovesFocus() ? "Enter e F2" : "Enter e Tab"}.
                     </div>
                   )}
                 </div>
@@ -163,6 +169,7 @@ export function KeyboardShortcutsSettings() {
                   <Button
                     size="sm"
                     variant={capturing === action.id ? "default" : "outline"}
+                    aria-label={`Alterar a tecla de ${action.label}`}
                     onClick={() => setCapturing(action.id)}
                   >
                     {capturing === action.id ? "Pressione uma tecla…" : "Alterar"}

@@ -7,6 +7,7 @@
  *    exact message the parser gives for the matching line.
  * The English file and its Portuguese twin must carry the same number of checked blocks.
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -47,7 +48,7 @@ function commentAbove(lines: string[], fenceIndex: number, label: "expect" | "er
 }
 
 function extractBlocks(file: string): Block[] {
-  const lines = readFileSync(file, "utf8").replace(/^﻿/, "").split(/\r?\n/);
+  const lines = readFileSync(file, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/);
   const blocks: Block[] = [];
   for (let i = 0; i < lines.length; i++) {
     const match = OPEN.exec(lines[i]);
@@ -100,6 +101,12 @@ describe("documentation examples are checked by the real importer", () => {
       }
     });
   }
+
+  it("keeps the single file for AI assistants up to date", () => {
+    const run = spawnSync(process.execPath, ["scripts/lite/make-llms-full.mjs", "--check"], { encoding: "utf8" });
+    expect(run.stderr).toBe("");
+    expect(run.status).toBe(0);
+  });
 
   it("keeps the English and Portuguese documents in step", () => {
     const count = (file: string, type: "valid" | "invalid") => allBlocks.filter((b) => b.file === file && b.type === type).length;

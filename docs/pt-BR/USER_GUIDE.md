@@ -14,18 +14,19 @@ que pode ser recolhido. O botão **Voltar** volta um passo.
 - Uma saudação e seus números: **Pontos da semana** (1 ponto por resposta, mais 1 se acertou, contados desde segunda-feira), **Dias seguidos**
   e **Listas**.
 - **Continuar estudando:** se você saiu no meio de uma prática, este card leva ao mesmo ponto.
-- **Para começar** (biblioteca vazia) ou **Criar e importar**: atalhos para **Criar uma lista**, **Importar cards** e **Criar com IA**.
+- **Para começar** (biblioteca vazia) ou **Criar e importar**: **Criar flashcards** abre direto o formulário, **Importar material** oferece escolher um
+  arquivo ou colar o texto, e **Criar com IA** abre o gerador de prompt.
 - **Pastas recentes** e **Listas recentes**: toque para abrir, ou no botão de jogar para estudar.
 
 ## Biblioteca
 
 Pastas e listas. Veja [Criando flashcards](FLASHCARD_CREATION.md) para criar, renomear, mover, apagar e favoritar.
-**Exportar** na pasta exporta os textos dos cards e os idiomas.
+**Exportar** na pasta exporta os textos dos cards, os idiomas e o sentido das palavras.
 
 ## Uma lista
 
 Os cards, o formulário para adicionar um card, um alto-falante e um menu em cada card, e o botão **Estudar**. O menu **Mais ações da lista**
-tem **Importar para esta lista**, **Exportar**, **Configurações A/B** (idiomas e nomes dos lados) e **Inverter conteúdo dos cards**.
+tem **Importar para esta lista**, **Exportar**, **Configurações da lista** (idiomas, nomes dos lados e leitura em voz alta) e **Inverter conteúdo dos cards**.
 
 ## Jogos
 
@@ -33,8 +34,9 @@ tem **Importar para esta lista**, **Exportar**, **Configurações A/B** (idiomas
 
 ## Importar
 
-O fluxo de importação em quatro passos: para onde vão os cards, idiomas e lados, colar ou escolher um arquivo, conferir e confirmar. O botão
-**Criar flashcards com IA** abre o gerador de prompt. Veja o [formato de importação](IMPORT_FORMAT.md) e os [prompts para IA](AI_PROMPTS.md).
+Escolha um arquivo ou cole o texto; o app mostra para onde vão os cards e o que vai acontecer, e você confirma em **Importar e estudar** ou
+**Só importar**. Um CSV pode trazer a aula inteira. **Criar com IA** abre o gerador de prompt, e **Como escrever e modelos** tem os
+exemplos e o modelo do professor. Veja o [formato de importação](IMPORT_FORMAT.md) e os [prompts para IA](AI_PROMPTS.md).
 
 ## Lixeira
 
@@ -53,7 +55,7 @@ Pastas, listas e cards apagados ficam aqui, e você pode restaurá-los. A exclus
 | **Ajuda e manual** | Um manual curto que funciona offline, uma cópia do modelo de importação, o gerador de prompt para IA e links para esta documentação. |
 | **Privacidade e licenças** | Um resumo do que o app guarda, os termos de uso e a licença completa do modelo de voz. |
 | **Atualizações** | Versão instalada, **Procurar atualização**, **Atualizar agora**, **Página oficial**. |
-| **Tutoriais** | Rever qualquer tutorial ou desligar os tutoriais automáticos. |
+| **Tutoriais** | Começar qualquer tutorial, ou deixar que apareçam sozinhos ao abrir uma tela nova (vem desligado). |
 | **Tema** | Claro, escuro, ou seguir o aparelho. |
 
 ## Cópia de segurança e restauração
@@ -70,7 +72,7 @@ Pastas, listas e cards apagados ficam aqui, e você pode restaurá-los. A exclus
 **Restaurar uma cópia**: **Escolher cópia…** abre a janela de arquivos. O app confere o arquivo e mostra quantas pastas, listas e cards ele tem. Marque
 o aviso de ciência e toque em **Restaurar e reiniciar**. Sua biblioteca atual fica guardada numa pasta `backups` dentro da pasta de dados do app.
 
-**Android.** Cópia de segurança e restauração não estão disponíveis na versão 1.0.0. Para levar cards, use **Exportar** em cada lista.
+**Android.** Cópia de segurança e restauração ainda não estão disponíveis. Para levar cards, use **Exportar** em cada lista.
 
 ## Atualizações
 

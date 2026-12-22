@@ -3,6 +3,7 @@ import { createLocalFlashcard, getLocalList, type LocalList } from "./libraryRep
 import { folderGlossaryIdentity } from "@/features/study/lib/folderGlossaryCompact";
 import { cardWordOccurrences, locateCardPhrase, normalizeSelectedWord, renderedCardText, selectCardPhrase } from "@/features/study/lib/wordReinforcement";
 import { cardIdentity } from "@/lib/cardIdentity";
+import { reinforcementWordSideOnCard } from "@/features/study/lib/reinforcementSideLanguages";
 
 export type ReinforcementKind = "reinforcement" | "word_reinforcement";
 type Area = { id: string; institution_id: string | null; folder_id: string; list_id: string };
@@ -782,23 +783,35 @@ export async function editLocalReinforcementWord(owner: string, institutionId: s
   const word = text.trim();
   const translation = meaning.trim();
   if (!word || word.length > 1000 || translation.length > 1000) throw new Error("Informe um texto de até 1.000 caracteres.");
+  // The word stays on the side where the collection card already shows it. `word_side` records the side it
+  // had in the *origin* card, so it must not decide here: a word taken from the back of a Portuguese→English
+  // list would land on the back and be read in Portuguese. A card that shows neither text takes the front.
+  const targets = await (await openLocalDatabase()).select<Array<{ id: string; term: string | null; translation: string | null; word_text: string | null; translation_text: string | null }>>(`
+    SELECT flashcards.id, flashcards.term, flashcards.translation, p.word_text, p.translation_text
+    FROM local_reinforcement_points p JOIN local_reinforcement_areas a ON a.list_id = p.list_id
+    JOIN flashcards ON flashcards.owner_id = a.owner_id AND flashcards.list_id = p.list_id AND flashcards.deleted_at IS NULL
+    WHERE p.id = $1 AND a.owner_id = $2 AND a.institution_id IS $3
+      AND a.kind = 'word_reinforcement' AND p.active = 1 AND flashcards.id = (
+        SELECT m.card_id FROM local_reinforcement_members m
+        WHERE m.point_id = p.id AND m.position IN (0, 1) AND m.card_id <> COALESCE(m.source_card_id, '')
+        ORDER BY m.position DESC LIMIT 1
+      )
+  `, [pointId, owner, institutionId]);
+  const target = targets[0];
+  const wordOnBack = target ? reinforcementWordSideOnCard(target, target) === "B" : false;
   await writeReinforcement(async (tx) => {
-    const changed = await tx.execute(`
-      UPDATE flashcards SET
-        term = CASE WHEN p.word_side = 'B' THEN $5 ELSE $4 END,
-        translation = CASE WHEN p.word_side = 'B' THEN $4 ELSE $5 END,
-        audio_path_a = CASE WHEN term = CASE WHEN p.word_side = 'B' THEN $5 ELSE $4 END THEN audio_path_a END,
-        audio_path_b = CASE WHEN translation = CASE WHEN p.word_side = 'B' THEN $4 ELSE $5 END THEN audio_path_b END,
-        updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now')
-      FROM local_reinforcement_points p JOIN local_reinforcement_areas a ON a.list_id = p.list_id
-      WHERE p.id = $1 AND a.owner_id = $2 AND a.institution_id IS $3
-        AND a.kind = 'word_reinforcement' AND p.active = 1 AND flashcards.owner_id = a.owner_id
-        AND flashcards.list_id = p.list_id AND flashcards.deleted_at IS NULL AND flashcards.id = (
-          SELECT m.card_id FROM local_reinforcement_members m
-          WHERE m.point_id = p.id AND m.position IN (0, 1) AND m.card_id <> COALESCE(m.source_card_id, '')
-          ORDER BY m.position DESC LIMIT 1
-        )
-    `, [pointId, owner, institutionId, word, translation]);
+    const changed = target
+      ? await tx.execute(`
+          UPDATE flashcards SET
+            term = $4,
+            translation = $5,
+            audio_path_a = CASE WHEN term = $4 THEN audio_path_a END,
+            audio_path_b = CASE WHEN translation = $5 THEN audio_path_b END,
+            updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now')
+          WHERE id = $1 AND term IS $2 AND translation IS $3 AND deleted_at IS NULL
+        `, [target.id, target.term, target.translation, wordOnBack ? translation : word, wordOnBack ? word : translation])
+      : { rowsAffected: 0 };
+    if (target && changed.rowsAffected !== 1) throw new Error("O card mudou enquanto era salvo. Tente de novo.");
     // Words saved since contexts exist have no copy card: the entry itself is what is edited. An older word keeps its copy
     // in step. Either way the entry must be active and belong to this owner and institution.
     const point = await tx.execute(`

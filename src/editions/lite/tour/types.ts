@@ -21,7 +21,7 @@ export interface TourStep {
   body: string;
   /** Preferred side of the bubble. The engine flips it when there is no room. */
   placement?: TourSide;
-  /** Page of the public docs for this step, relative to `docs/` (for example "biblioteca.md"). */
+  /** Page of the public docs for this step, relative to `docs/` (for example "pt-BR/USER_GUIDE.md"). */
   docs?: string;
   /**
    * The tour version in which this step appeared (default 1). A student who finished version N sees again only
@@ -53,8 +53,8 @@ export interface TourDefinition {
   needs?: string;
   /** In-practice tour: the only kind allowed on a running study screen. Never starts before the card is ready. */
   practice?: boolean;
-  /** Keep watching the screen after it opens, for a tour whose target appears later (a dialog). Default false. */
-  watch?: boolean;
+  /** Never starts by itself, whatever the switch says: creating and importing are not interrupted. */
+  onRequest?: boolean;
   /** Page of the public docs for the whole tour, relative to `docs/`. */
   docs?: string;
   /** Pause before the first try, so the screen can draw (ms). Default 350. */

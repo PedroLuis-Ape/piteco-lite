@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { isLiteEdition } from "@/editions/edition";
 import { useParams } from "react-router-dom";
 import { ArrowRightLeft, BookOpen, Calculator, Image, Volume2, VolumeX } from "lucide-react";
@@ -62,6 +62,14 @@ const languageName = (code: string) => getLangLabel(code);
 
 export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelectorProps) {
   const { id } = useParams();
+  const fieldId = useId();
+  const lite = isLiteEdition();
+  // The Lite says what the switch does; "TTS" means nothing to a student.
+  const voiceLabel = lite ? "Ler em voz alta" : "Ativar áudio (TTS)";
+  const fieldHeight = lite ? "h-11" : "h-10";
+  const sideLanguageLabel = (side: "a" | "b") => side === "a"
+    ? (lite ? "Idioma da frente" : "Idioma do Lado A")
+    : (lite ? "Idioma do verso" : "Idioma do Lado B");
   const sideAgnosticStudy = isSideAgnosticStudyType(value.studyType);
   const showPrimarySide = window.location.pathname.startsWith("/list/") && !sideAgnosticStudy;
   const { side: savedPrimarySide, loading: primarySideLoading } = useListPrimarySide(
@@ -176,13 +184,14 @@ export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelector
       return (
         <div className="flex gap-2">
           <Input
+            id={`${fieldId}-lang-${side}`}
             value={custom}
             onChange={(event) => updateCustomLanguage(side, event.target.value)}
             placeholder={side === "a" ? "Ex: Japonês" : "Ex: Coreano"}
-            className="h-10"
+            className={fieldHeight}
           />
-          <Button type="button" variant="ghost" size="sm" onClick={() => chooseLanguage(side, resetLanguage)}>
-            ✕
+          <Button type="button" variant="ghost" size="sm" className={lite ? "min-h-11 min-w-11" : undefined} aria-label="Voltar para a lista de idiomas" title="Voltar para a lista de idiomas" onClick={() => chooseLanguage(side, resetLanguage)}>
+            <span aria-hidden="true">✕</span>
           </Button>
         </div>
       );
@@ -190,7 +199,7 @@ export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelector
 
     return (
       <Select value={languageOption(language) ?? language} onValueChange={(code) => chooseLanguage(side, code)}>
-        <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+        <SelectTrigger id={`${fieldId}-lang-${side}`} className={fieldHeight}><SelectValue /></SelectTrigger>
         <SelectContent>
           {LANGUAGES.map((item) => (
             <SelectItem key={item.code} value={item.code}>{item.flag} {item.name}</SelectItem>
@@ -203,11 +212,11 @@ export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelector
   return (
     <div className="space-y-4">
       <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
-        <Label className="font-medium">Tipo de Estudo</Label>
+        <p id={`${fieldId}-type`} className="text-sm font-medium leading-none">Tipo de Estudo</p>
         {/* Each option takes the room its name needs (auto-fit), so "Conhecimento" never overflows its button. */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+        <div role="group" aria-labelledby={`${fieldId}-type`} className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
           {Object.entries(STUDY_TYPE_CONFIG).filter(([key]) => !isDesktopLocalRuntime() || key === "language" || key === "general" || key === value.studyType).map(([key, config]) => (
-            <Button key={key} type="button" variant={value.studyType === key ? "default" : "outline"} size="sm" onClick={() => handleStudyTypeChange(key)} className="flex h-auto min-h-10 min-w-0 items-center justify-start gap-2 whitespace-normal text-left">
+            <Button key={key} type="button" variant={value.studyType === key ? "default" : "outline"} size="sm" aria-pressed={value.studyType === key} onClick={() => handleStudyTypeChange(key)} className="flex h-auto min-h-11 min-w-0 items-center justify-start gap-2 whitespace-normal text-left">
               <span className="shrink-0">{STUDY_TYPE_ICONS[key]}</span><span className="min-w-0 break-words text-xs">{config.label}</span>
             </Button>
           ))}
@@ -218,16 +227,16 @@ export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelector
       {showPrimarySide && (
         <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
           <div>
-            <Label className="font-medium">Lado principal da lista</Label>
+            <p id={`${fieldId}-primary`} className="text-sm font-medium leading-none">Lado principal da lista</p>
             <p className="mt-1 text-xs text-muted-foreground">Define qual lado aparece primeiro nos jogos. Não altera o conteúdo dos cards.</p>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div role="group" aria-labelledby={`${fieldId}-primary`} className="grid grid-cols-2 gap-2">
             {(["a", "b"] as const).map((side) => {
               const label = side === "a" ? value.labelsA || "Lado A" : value.labelsB || "Lado B";
               return (
-                <Button key={side} type="button" variant={primarySide === side ? "default" : "outline"} onClick={() => update({ primarySide: side })} className="h-auto min-h-12 flex-col gap-0.5">
+                <Button key={side} type="button" variant={primarySide === side ? "default" : "outline"} aria-pressed={primarySide === side} onClick={() => update({ primarySide: side })} className="h-auto min-h-12 flex-col gap-0.5 whitespace-normal">
                   <span>{label}</span>
-                  <span className="text-[10px] opacity-80">Lado {side.toUpperCase()}{primarySide === side ? " • Principal" : ""}</span>
+                  <span className={lite ? "text-xs" : "text-[10px] opacity-80"}>{lite ? (side === "a" ? "Frente" : "Verso") : `Lado ${side.toUpperCase()}`}{primarySide === side ? " • Principal" : ""}</span>
                 </Button>
               );
             })}
@@ -237,16 +246,16 @@ export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelector
 
       {isLanguageMode ? (
         <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
-          <div className="grid grid-cols-[1fr,auto,1fr] items-end gap-3">
-            <div className="min-w-0 space-y-2"><Label className="text-sm">{isLiteEdition() ? `Frente (lado A): ${languageName(value.langA)}` : "Idioma do Lado A"}</Label>{renderLanguageSelector("a")}</div>
-            <Button type="button" variant="ghost" size="icon" onClick={swapLanguages} title="Inverter A ↔ B" aria-label="Inverter os idiomas da frente e do verso"><ArrowRightLeft className="h-4 w-4" /></Button>
-            <div className="min-w-0 space-y-2"><Label className="text-sm">{isLiteEdition() ? `Verso (lado B): ${languageName(value.langB)}` : "Idioma do Lado B"}</Label>{renderLanguageSelector("b")}</div>
+          <div className={lite ? "grid items-end gap-3 sm:grid-cols-[1fr,auto,1fr]" : "grid grid-cols-[1fr,auto,1fr] items-end gap-3"}>
+            <div className="min-w-0 space-y-2"><Label htmlFor={`${fieldId}-lang-a`} className="text-sm">{sideLanguageLabel("a")}</Label>{renderLanguageSelector("a")}</div>
+            <Button type="button" variant="ghost" size="icon" className={lite ? "h-11 w-11 justify-self-center" : undefined} onClick={swapLanguages} title={lite ? "Inverter os idiomas" : "Inverter A ↔ B"} aria-label="Inverter os idiomas da frente e do verso"><ArrowRightLeft className="h-4 w-4" /></Button>
+            <div className="min-w-0 space-y-2"><Label htmlFor={`${fieldId}-lang-b`} className="text-sm">{sideLanguageLabel("b")}</Label>{renderLanguageSelector("b")}</div>
           </div>
           <div className="flex items-center justify-between border-t pt-2">
-            <div className="flex items-center gap-2">{value.ttsEnabled ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4 text-muted-foreground" />}<Label htmlFor="tts-toggle" className="cursor-pointer">Ativar áudio (TTS)</Label></div>
+            <div className="flex items-center gap-2">{value.ttsEnabled ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4 text-muted-foreground" />}<Label htmlFor="tts-toggle" className="cursor-pointer">{voiceLabel}</Label></div>
             <Switch id="tts-toggle" checked={value.ttsEnabled} onCheckedChange={(checked) => update({ ttsEnabled: checked })} />
           </div>
-          <div className="pt-2 text-xs text-muted-foreground">Lados: <strong>A · {value.labelsA || languageName(value.langA)}</strong>{" | "}<strong>B · {value.labelsB || languageName(value.langB)}</strong>{showPrimarySide && <span className="ml-2 font-semibold text-primary">Principal: {primarySide === "b" ? value.labelsB : value.labelsA}</span>}</div>
+          {!lite && <div className="pt-2 text-xs text-muted-foreground">Lados: <strong>A · {value.labelsA || languageName(value.langA)}</strong>{" | "}<strong>B · {value.labelsB || languageName(value.langB)}</strong>{showPrimarySide && <span className="ml-2 font-semibold text-primary">Principal: {primarySide === "b" ? value.labelsB : value.labelsA}</span>}</div>}
         </div>
       ) : (
         <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
@@ -257,12 +266,12 @@ export function ListStudyTypeSelector({ value, onChange }: ListStudyTypeSelector
             </p>
           )}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-2"><Label className="text-sm">{sideAgnosticStudy ? "Nome da Frente" : "Label do Lado A"}</Label><Input value={value.labelsA} onChange={(event) => update({ labelsA: event.target.value })} placeholder="Frente" className="h-10" /></div>
-            <div className="space-y-2"><Label className="text-sm">{sideAgnosticStudy ? "Nome do Verso" : "Label do Lado B"}</Label><Input value={value.labelsB} onChange={(event) => update({ labelsB: event.target.value })} placeholder="Verso" className="h-10" /></div>
+            <div className="space-y-2"><Label htmlFor={`${fieldId}-label-a`} className="text-sm">{sideAgnosticStudy ? "Nome da Frente" : "Label do Lado A"}</Label><Input id={`${fieldId}-label-a`} value={value.labelsA} onChange={(event) => update({ labelsA: event.target.value })} placeholder="Frente" className="h-10" /></div>
+            <div className="space-y-2"><Label htmlFor={`${fieldId}-label-b`} className="text-sm">{sideAgnosticStudy ? "Nome do Verso" : "Label do Lado B"}</Label><Input id={`${fieldId}-label-b`} value={value.labelsB} onChange={(event) => update({ labelsB: event.target.value })} placeholder="Verso" className="h-10" /></div>
           </div>
           {hasTTS ? (
             <div className="flex items-center justify-between border-t pt-2">
-              <div className="flex items-center gap-2">{value.ttsEnabled ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4 text-muted-foreground" />}<Label htmlFor="tts-toggle-general" className="cursor-pointer">Ativar áudio (TTS)</Label></div>
+              <div className="flex items-center gap-2">{value.ttsEnabled ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4 text-muted-foreground" />}<Label htmlFor="tts-toggle-general" className="cursor-pointer">{voiceLabel}</Label></div>
               <Switch id="tts-toggle-general" checked={value.ttsEnabled} onCheckedChange={(checked) => update({ ttsEnabled: checked })} />
             </div>
           ) : <div className="flex items-center gap-2 border-t pt-2 text-sm text-muted-foreground"><VolumeX className="h-4 w-4" /> Este modo não suporta áudio.</div>}

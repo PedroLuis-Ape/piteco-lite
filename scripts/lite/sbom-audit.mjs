@@ -32,7 +32,7 @@ export function parseCargoLock(text) {
   return packages;
 }
 
-function cargoTreePackages(target) {
+export function cargoTreePackages(target) {
   const output = execFileSync(
     "cargo",
     ["tree", "--manifest-path", "src-tauri/Cargo.toml", "--no-default-features", "--features", "lite", "-e", "normal", "--target", target, "--prefix", "none", "--format", "{p}"],
@@ -57,7 +57,7 @@ function cargoLicences() {
   return new Map(metadata.packages.map((pkg) => [`${pkg.name}@${pkg.version}`, pkg.license ?? pkg.license_file ?? null]));
 }
 
-function npmComponents(frontendReport) {
+export function npmComponents(frontendReport) {
   const shipped = JSON.parse(readFileSync(frontendReport, "utf8")).packages ?? [];
   const lock = JSON.parse(readFileSync(path.join(root, "package-lock.json"), "utf8")).packages ?? {};
   return shipped.map((name) => {

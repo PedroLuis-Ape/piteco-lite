@@ -30,28 +30,38 @@ export type DuplicateKind = "input" | "list";
 export interface DuplicateReport {
   /** Cards that repeat an earlier line of the input ("input") or a card already in the list ("list"). */
   duplicates: Map<number, DuplicateKind>;
+  /** For each duplicate, the stored card it repeats ("list") or the entry it repeats ("input"). */
+  sameAs: Map<number, { storedId?: string; entryId?: number }>;
   /** Cards whose front already exists with another back. They are not skipped; the student may want both meanings. */
   sameFront: Set<number>;
 }
 
-export function findDuplicates(cards: readonly StoredCard[], existing: ReadonlyArray<{ term: string; translation: string }>): DuplicateReport {
-  const seenPairs = new Set<string>();
+export function findDuplicates(cards: readonly StoredCard[], existing: ReadonlyArray<{ id?: string; term: string; translation: string }>): DuplicateReport {
+  const seenPairs = new Map<string, number>();
   const seenFronts = new Set<string>();
-  const inList = new Set<string>();
+  const inList = new Map<string, string | undefined>();
   for (const card of existing) {
-    inList.add(pairKey(card.term, card.translation));
+    const key = pairKey(card.term, card.translation);
+    if (!inList.has(key)) inList.set(key, card.id);
     seenFronts.add(normalizeCardText(card.term));
   }
   const duplicates = new Map<number, DuplicateKind>();
+  const sameAs: DuplicateReport["sameAs"] = new Map();
   const sameFront = new Set<number>();
   for (const card of cards) {
     const key = pairKey(card.front, card.back);
     const front = normalizeCardText(card.front);
-    if (inList.has(key)) duplicates.set(card.id, "list");
-    else if (seenPairs.has(key)) duplicates.set(card.id, "input");
-    else if (seenFronts.has(front)) sameFront.add(card.id);
-    seenPairs.add(key);
+    if (inList.has(key)) {
+      duplicates.set(card.id, "list");
+      sameAs.set(card.id, { storedId: inList.get(key) });
+    } else if (seenPairs.has(key)) {
+      duplicates.set(card.id, "input");
+      sameAs.set(card.id, { entryId: seenPairs.get(key) });
+    } else {
+      if (seenFronts.has(front)) sameFront.add(card.id);
+      seenPairs.set(key, card.id);
+    }
     seenFronts.add(front);
   }
-  return { duplicates, sameFront };
+  return { duplicates, sameAs, sameFront };
 }

@@ -167,6 +167,23 @@ export class CloudVoice {
     return typed;
   }
 
+  /**
+   * Sends this device's copy of an audio to the cloud even when the cloud already has one: for an audio that was made
+   * again because the stored one was bad. Resolves to whether it was sent.
+   */
+  async replace(key: string): Promise<boolean> {
+    const hash = hashOfKey(key);
+    if (!hash) return false;
+    const owner = await this.owner();
+    if (!owner) return false;
+    const blob = await audioFileStore()?.get(key);
+    if (!blob) return false;
+    await this.backend.upload(`${owner}/${fileName(hash)}`, blob, "audio/ogg", true);
+    this.names?.add(hash);
+    this.stats.uploaded += 1;
+    return true;
+  }
+
   /** Sends a stored audio to the cloud in the background, unless it is already there. */
   enqueueUpload(key: string): void {
     const hash = hashOfKey(key);

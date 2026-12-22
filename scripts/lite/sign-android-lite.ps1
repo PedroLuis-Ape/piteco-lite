@@ -14,7 +14,8 @@ param(
 )
 # Aligns and signs a Piteco Lite APK (APK Signature Scheme v2 + v3), then verifies the signature and prints the
 # certificate fingerprint. Android installs an update over the Lite only when this fingerprint is the same as the
-# installed one, so every release must use the same keystore.
+# installed one, so every release must use the same keystore. A Google Play bundle (.aab) is signed with jarsigner
+# instead: that signature only proves to the Play Console who uploaded it.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -27,10 +28,13 @@ $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
 $env:JAVA_HOME = $JavaHome
 $env:PATH = (Join-Path $JavaHome 'bin') + ';' + $env:PATH
 
+$bundle = $OutputApk -like '*.aab'
 $aligned = "$OutputApk.aligned"
 Remove-Item -LiteralPath $aligned, $OutputApk -Force -ErrorAction SilentlyContinue
+if (-not $bundle) {
 & $zipalign -P 16 -f 4 $UnsignedApk $aligned
 if ($LASTEXITCODE -ne 0) { throw 'zipalign falhou' }
+}
 
 $signArgs = @('sign', '--ks', $Keystore, '--ks-key-alias', $Alias, '--v1-signing-enabled', 'false', '--v2-signing-enabled', 'true', '--v3-signing-enabled', 'true', '--out', $OutputApk)
 if ($TestPasswordEnv) { $signArgs += @('--ks-pass', "env:$TestPasswordEnv") }
@@ -39,12 +43,23 @@ elseif ($ProtectedPasswordFile) {
   $env:PITECO_LITE_KS_PASS_RUNTIME = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
   $signArgs += @('--ks-pass', 'env:PITECO_LITE_KS_PASS_RUNTIME')
 }
-& $apksigner @signArgs $aligned
+if ($bundle) {
+  $storePass = if ($TestPasswordEnv) { $TestPasswordEnv } elseif ($ProtectedPasswordFile) { 'PITECO_LITE_KS_PASS_RUNTIME' } else { throw 'Para assinar o AAB, informe -ProtectedPasswordFile.' }
+  & jarsigner -keystore $Keystore '-storepass:env' $storePass -signedjar $OutputApk $UnsignedApk $Alias | Out-Null
+} else {
+  & $apksigner @signArgs $aligned
+}
 $signExit = $LASTEXITCODE
 Remove-Item Env:PITECO_LITE_KS_PASS_RUNTIME -ErrorAction SilentlyContinue
-if ($signExit -ne 0) { throw 'apksigner sign falhou' }
+if ($signExit -ne 0) { throw 'A assinatura falhou' }
 Remove-Item -LiteralPath $aligned -Force -ErrorAction SilentlyContinue
 
+if ($bundle) {
+  $verify = & jarsigner -verify $OutputApk 2>&1
+  if ($LASTEXITCODE -ne 0 -or "$verify" -notmatch 'jar verified') { throw "jarsigner -verify falhou: $verify" }
+  & keytool -printcert -jarfile $OutputApk | Select-String -Pattern 'SHA256:' | ForEach-Object { $_.Line }
+  return
+}
 $verify = & $apksigner verify --verbose --print-certs $OutputApk 2>&1
 if ($LASTEXITCODE -ne 0) { throw "apksigner verify falhou: $verify" }
 $verify | Select-String -Pattern 'Verified using v2 scheme|Verified using v3 scheme|certificate SHA-256 digest|certificate DN' | ForEach-Object { $_.Line }

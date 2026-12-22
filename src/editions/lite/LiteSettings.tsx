@@ -28,6 +28,7 @@ function UpdateSection() {
   const update = useLiteUpdate();
   const busy = update.status === "checking" || update.status === "downloading" || update.status === "installing";
   const android = update.platform === "android";
+  const shop = { store: "A Microsoft Store", play: "O Google Play", direct: null }[update.channel];
   return (
     <section id="atualizacoes" aria-labelledby="lite-update-title" className="rounded-[14px] border border-border bg-card p-4">
       <h2 id="lite-update-title" className="flex items-center gap-2 text-sm font-bold">
@@ -36,7 +37,9 @@ function UpdateSection() {
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
         Versão instalada: <span className="font-semibold tabular-nums">{update.currentVersion ?? "—"}</span>.{" "}
-        {android
+        {shop
+          ? `${shop} cuida das atualizações do Piteco Lite. Seus cards, anotações, progresso e áudios continuam.`
+          : android
           ? "No celular, o app avisa quando houver versão nova e abre a página oficial para baixar. Instale por cima: seus cards continuam."
           : "A atualização é baixada só do canal oficial do Piteco Lite e só é instalada se a assinatura conferir. Seus cards, anotações, progresso e áudios continuam."}
       </p>
@@ -59,7 +62,7 @@ function UpdateSection() {
           {update.message}
         </p>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
+      {!shop && <div className="mt-3 flex flex-wrap gap-2">
         {update.status === "available" ? (
           <Button onClick={() => void installLiteUpdate()} disabled={busy} className="min-h-[44px]">
             <Download className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -73,8 +76,8 @@ function UpdateSection() {
         <Button variant="ghost" onClick={() => void openLiteDownloadPage()} className="min-h-[44px]">
           Página oficial
         </Button>
-      </div>
-      <p className="mt-2 break-all text-[11px] text-muted-foreground">{LITE_DOWNLOAD_PAGE}</p>
+      </div>}
+      {!shop && <p className="mt-2 break-all text-[11px] text-muted-foreground">{LITE_DOWNLOAD_PAGE}</p>}
     </section>
   );
 }

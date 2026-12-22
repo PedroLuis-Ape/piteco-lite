@@ -21,7 +21,10 @@ import { getNeuralPauseMap, getNeuralSteps, getNeuralVoiceMap } from "./neuralVo
 import { resolveDeckOrientation } from "./resolveDeckOrientation";
 import { downloadOfflineNeuralTts, isOfflineNeuralAudioCached, pageEngineIsBackgroundBlocked, preloadOfflineNeuralTts, resetNeuralEngine } from "./offlineNeuralTts";
 import { cloudVoice } from "./cloudVoice";
-import { isNeuralLanguageSupported, resolveTtsRequest, resolveTtsSegments } from "./resolveTtsRequest";
+import { resolveTtsRequest } from "./resolveTtsRequest";
+import { audioJobsForText, jobId, type NeuralAudioJob } from "./audioJobs";
+
+export { audioJobsForText, jobId, type NeuralAudioJob };
 import { getLanguageBaseCode } from "@/lib/languageClassifier";
 
 const SIGNATURE_CHECK_MS = 15_000;
@@ -39,11 +42,6 @@ const DECLINED_ITEM_DELAY_MS = 60_000;
 const PAUSED_KEY = "piteco.neural-tts.queue-paused";
 const FAILURES_PREFERENCE = "neural_audio_queue_failures";
 export const STUDY_LOOKAHEAD_CARDS = 20;
-
-export interface NeuralAudioJob {
-  text: string;
-  language: string;
-}
 
 export interface NeuralAudioStatus {
   state: "idle" | "scanning" | "running" | "paused" | "paused-no-engine" | "engine-retrying";
@@ -67,27 +65,6 @@ export interface QueueFailure {
   nextAt: number;
 }
 
-/**
- * The audio a text needs, as a click would ask for it: one per language when the text mixes languages.
- * Text whose language is unknown or not in the model is left for the click, which reports it.
- */
-export function audioJobsForText(text: string | null | undefined, language: string | null | undefined): NeuralAudioJob[] {
-  const cleaned = cleanTextForTTS(text ?? "");
-  if (!cleaned) return [];
-  const resolution = resolveTtsRequest(cleaned, { sideLanguage: language });
-  if (resolution.mixed) {
-    const segments = resolveTtsSegments(cleaned, { sideLanguage: language });
-    if (segments.length > 1) {
-      return segments
-        .filter((segment) => isNeuralLanguageSupported(segment.languageCode))
-        .map((segment) => ({ text: segment.text, language: segment.languageCode }));
-    }
-  }
-  if (!resolution.languageCode || !isNeuralLanguageSupported(resolution.languageCode)) return [];
-  return [{ text: cleaned, language: resolution.languageCode }];
-}
-
-export const jobId = (job: NeuralAudioJob) => `${job.language}\u0000${job.text}`;
 
 function normalizedForMatch(text: string): string {
   return ` ${text.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;

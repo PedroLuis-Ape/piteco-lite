@@ -7,11 +7,31 @@ import { invoke } from "@tauri-apps/api/core";
 
 export type NativeVoiceOutcome = "completed" | "cancelled" | "error";
 
+/** The phone's voice the last phrase used, or why it was not spoken ("language-unavailable", "language-mismatch:pt-BR"). */
+export interface NativeVoiceInfo {
+  voice?: string;
+  locale?: string;
+  error?: string;
+}
+
+let lastInfo: NativeVoiceInfo | null = null;
+
+export function lastNativeVoiceInfo(): NativeVoiceInfo | null {
+  return lastInfo;
+}
+
+/**
+ * Speaks with the phone's voice of this language. Android refuses (and this resolves to "error") when the phone has no
+ * voice for it or would read it with another language's voice: the app then waits for the neural audio instead.
+ */
 export async function speakNativeVoice(text: string, language: string, rate = 1): Promise<NativeVoiceOutcome> {
+  lastInfo = null;
   try {
-    const result = await invoke<{ state?: string }>("plugin:update-installer|speak_native", { request: { text, language, rate } });
+    const result = await invoke<{ state?: string; voice?: string; locale?: string }>("plugin:update-installer|speak_native", { request: { text, language, rate } });
+    lastInfo = { voice: result?.voice || undefined, locale: result?.locale || undefined };
     return result?.state === "completed" ? "completed" : result?.state === "cancelled" ? "cancelled" : "error";
-  } catch {
+  } catch (error) {
+    lastInfo = { error: error instanceof Error ? error.message : String(error) };
     return "error";
   }
 }

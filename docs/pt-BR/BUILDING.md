@@ -72,6 +72,12 @@ node scripts/lite/tauri-lite.mjs build
 `PITECO_LITE_UPDATER_PUBKEY_FILE` indica a chave minisign **pública** (`.pub`, gerada por `tauri signer generate`) em que o app compilado confia para conferir
 as atualizações. Sem ela o build do Windows para, porque um atualizador sem chave não consegue iniciar. O instalador é NSIS, por usuário.
 
+### Pacote da Microsoft Store
+
+`node scripts/lite/build-store-package.mjs --exe-dir <target>\release --out <pasta nova> --identity <arquivo.json>` empacota o mesmo programa em MSIX. O
+arquivo de identidade tem `name`, `publisher` e `publisherDisplayName`, como aparecem no Partner Center. Precisa do Windows SDK. O pacote sai sem
+assinatura, porque quem assina é a loja. Dentro de um pacote, o app não carrega o atualizador próprio (`src-tauri/src/lite_channel.rs`).
+
 ## Build de versão (Android)
 
 ```bash

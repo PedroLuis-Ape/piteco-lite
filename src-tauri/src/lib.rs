@@ -4,6 +4,8 @@ mod audio_store;
 mod database_guardian;
 mod folder_picker;
 #[cfg(feature = "lite")]
+mod lite_channel;
+#[cfg(feature = "lite")]
 mod lite_restore;
 #[cfg(feature = "lite")]
 mod lite_storage;
@@ -252,8 +254,12 @@ pub fn run() {
     // tauri.lite.conf.json, over HTTPS, and installs nothing whose minisign signature does not match the Lite
     // public key. The Lite on Android never installs anything itself (docs/piteco-lite/ATUALIZACAO-LITE.md).
     #[cfg(all(feature = "lite", not(any(target_os = "android", target_os = "ios"))))]
-    let builder = builder
-        .plugin(tauri_plugin_updater::Builder::new().build());
+    // A copy installed by the Microsoft Store is updated by the Store and gets no updater at all.
+    let builder = if lite_channel::is_store_package() {
+        builder
+    } else {
+        builder.plugin(tauri_plugin_updater::Builder::new().build())
+    };
     // Lite, every platform: open the official download page in the system browser (capabilities-lite limits it to
     // that page).
     #[cfg(feature = "lite")]
@@ -280,6 +286,7 @@ pub fn run() {
         lite_restore::lite_restore_pick_and_stage,
         lite_restore::lite_restore_commit,
         lite_restore::lite_restore_discard,
+        lite_channel::lite_install_channel,
     ]);
 
     builder

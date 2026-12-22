@@ -10,8 +10,9 @@ Piteco Lite anywhere.
 
 ## Using the generator inside the app
 
-1. Open **Importar** and tap **Criar flashcards com IA** (or, on **Início**, **Criar com IA**).
-2. Fill in what you want:
+1. On **Início** or in **Importar**, tap **Criar com IA**.
+2. Choose **Uma lista simples** (one line per card) or **Uma aula com listas e glossário** (a CSV with folder, lists, languages and
+   the meaning of words), and fill in what you want:
 
    | Field | What it does | Default |
    | --- | --- | --- |
@@ -24,10 +25,10 @@ Piteco Lite anywhere.
    | Orientações adicionais | Extra wishes, such as an informal tone. They never override the format rules. | empty |
 
 3. Tap **Copiar prompt**, paste it into the AI, and send it.
-4. Copy **only** the flashcard lines of the answer.
+4. Copy the whole answer of the AI. If it comes inside a code block, that is fine.
 5. Back in Piteco, tap **Colar resposta no importador**, paste, check the preview, and confirm.
 
-The generated prompt is in Portuguese. It names the front and back languages, asks for exactly one card per line in the
+The generated prompt is in Portuguese. For a simple list, it names the front and back languages, asks for exactly one card per line in the
 form `front / back`, forbids titles, numbering, tables, code blocks and comments, and shows two example lines. The AI can
 answer in any language you want to learn: only the language pair matters.
 
@@ -120,6 +121,33 @@ Onde fica a estação? / Where is the station?
 
 If you import a Portuguese-to-English answer into a list that has English on the front, use **Inverter lados** in the importer
 instead of asking the AI again.
+
+### A whole lesson, with lists and glossary
+
+The answer is a CSV. Paste it into **Importar** like any other text; the folders and lists are created for you.
+
+```text
+Você é um assistente de criação de flashcards para estudo de idiomas. Crie QUANTIDADE flashcards sobre TEMA, adequados ao nível LEVEL.
+
+Use como frente o idioma Inglês e como verso o idioma Português. Entregue um CSV separado por ponto e vírgula. A primeira linha deve ser exatamente:
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Depois, uma linha por flashcard. Em Pasta, escreva o nome da aula, igual em todas as linhas. Em Lista, escreva o assunto do flashcard e agrupe os assuntos em listas curtas. Em Idioma frente escreva en e em Idioma verso escreva pt.
+Em Glossário, explique de uma a três palavras ou expressões da frente, com o sentido que elas têm naquela frase, no formato palavra = tradução. Copie a palavra exatamente como ela aparece na frente e separe os pares com | . Se não houver nada útil para explicar, deixe a coluna vazia.
+
+Produza textos naturais, gramaticalmente corretos e traduções semanticamente equivalentes. Evite duplicações acidentais. Se um texto tiver ponto e vírgula ou aspas, coloque a célula inteira entre aspas e dobre as aspas de dentro. Não inclua títulos, numeração, explicações ou comentários. Entregue somente o CSV.
+```
+
+A correct answer looks like this:
+
+<!-- expect
+I like coffee | Eu gosto de café
+Where is the station? | Onde fica a estação?
+-->
+```text import-valid kind=csv
+Pasta;Lista;Frente;Verso;Idioma frente;Idioma verso;Glossário
+Aula 1;Gostos;I like coffee;Eu gosto de café;en;pt;coffee = café
+Aula 1;Na cidade;Where is the station?;Onde fica a estação?;en;pt;station = estação
+```
 
 ## What makes good flashcards
 

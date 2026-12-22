@@ -1,4 +1,5 @@
 import { isTypingTarget } from "./keyboardShortcuts";
+import { isLiteEdition } from "@/editions/edition";
 
 /**
  * Dono único do teclado da sessão de estudo.
@@ -158,5 +159,12 @@ export function shouldBlockSessionShortcut(
   if (!options.ignoreModal && hasOpenModal()) return true;
   if (isShortcutScopeBlocking()) return true;
   if (isTypingTarget(event.target)) return !(options.allowEnter && event.key === "Enter");
+  // Lite: Enter and Space belong to the button the student reached with Tab (an underlined word, "Não sabia"), not to
+  // the shortcut of the game. A button that was only clicked does not match :focus-visible, so shortcuts keep working.
+  if (isLiteEdition() && (event.key === "Enter" || event.key === " ") && isKeyboardFocusedControl(event.target)) return true;
   return false;
+}
+
+function isKeyboardFocusedControl(target: EventTarget | null): boolean {
+  return target instanceof Element && target.matches("button, a[href], summary, [role='button'], [role='switch'], [role='checkbox'], [role='combobox']") && target.matches(":focus-visible");
 }

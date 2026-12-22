@@ -7,7 +7,7 @@ param(
   [string]$TtsModelRoot = $env:PITECO_TTS_MODEL_DIR,
   [string]$LogPath = (Join-Path $PSScriptRoot '..\..\target\android-lite.log'),
   # apk: the file students install by hand (voice inside the base APK, as in the Personal app).
-  # aab: a Google Play bundle (voice in an install-time asset pack); not used for the students today.
+  # aab: the Google Play bundle (voice in an install-time asset pack). Play updates it, so it never opens the APK page.
   [ValidateSet('apk', 'aab')][string]$Distribution = 'apk'
 )
 # Builds the Piteco Lite for Android (docs/piteco-lite/RELEASE-LITE.md). The output is UNSIGNED: signing with the
@@ -59,6 +59,7 @@ $env:PITECO_ANDROID_TTS_STREAMING = '1'
 $env:PITECO_TTS_MODEL_DIR = $TtsModelRoot
 $env:PITECO_TTS_REQUIRED = '1'
 $env:VITE_PITECO_TTS_ASSET_BASE = '/tts/supertonic-3'
+$env:VITE_PITECO_LITE_CHANNEL = if ($Distribution -eq 'aab') { 'play' } else { '' }
 $env:PATH = (Join-Path $JavaHome 'bin') + ';' + (Join-Path $AndroidSdkRoot 'platform-tools') + ';' + $env:PATH
 
 Push-Location $repoRoot

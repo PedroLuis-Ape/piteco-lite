@@ -1,14 +1,16 @@
 /**
- * Piteco Lite importer: paste or choose a file, check a preview, confirm.
- * Route: /import (optionally /import?list=<listId> to preselect the destination).
+ * Piteco Lite importer: choose a file or paste, check what will happen, confirm.
+ * Route: /import. `?list=<id>` opens it for one list, `?ia=1` with the AI request open, `?concluido=1` shows the last import.
+ *
+ * The reading (parseSimpleCards), the decisions (importPlan) and the writing (importRunner) are elsewhere; this file
+ * keeps the student's choices and puts the parts on the screen.
  */
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowLeftRight, Check, CheckCircle2, Copy, FileUp, Loader2, Sparkles, Trash2, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Loader2, Play, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,696 +18,544 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOptionalInstitution } from "@/contexts/InstitutionContext";
 import { invalidateFlashcardDerivedState } from "@/features/cards/lib/derivedStateInvalidation";
-import { createLocalFolder, createLocalList, updateLocalList } from "@/local/libraryRepository";
-import { ensureDefaultFolder } from "../defaultFolder";
+import { goBack } from "@/lib/navigationPolicy";
+import { DEFAULT_FOLDER_TITLE } from "../defaultFolder";
+import { firstStudyPath } from "@/features/study/lib/studyLaunchParams";
 import { AiPromptGenerator } from "./AiPromptGenerator";
 import { buildExampleLines } from "./buildAiPrompt";
-import { findDuplicates, toStoredCard } from "./duplicates";
-import { ImportRunError, runImport } from "./importRunner";
-import { listExistingPairs, listImportDestinations, type ImportFolderOption, type ImportListOption } from "./importQueries";
-import { LITE_LANGUAGES, languageLabel, languageName, languagePlainName, sameLanguage } from "./languageOptions";
-import { countEntries, parseSimpleCards, reparseEntry, type ParsedEntry } from "./parseSimpleCards";
+import { ImportQuestions, openQuestions } from "./ImportQuestions";
+import { ImportResult, lastOutcome, outcomeSentence, rememberOutcome, type ImportOutcome } from "./ImportResult";
+import { Corrections, countText, DestinationDetails, ImportSummary, RepeatOptions } from "./ImportReview";
+import { ImportSource } from "./ImportSource";
+import {
+  buildImportPlan, checkGlossary, CREATE_NEW, NO_CHOICES, resolveGroups, singleGroup, SINGLE_GROUP,
+  type ExistingCard, type ImportPlan, type Library, type PairFixes, type PlanChoices,
+} from "./importPlan";
+import { ImportRunError, runImport, type ListOutcome } from "./importRunner";
+import { listExistingCards, listImportDestinations } from "./importQueries";
+import { LanguagePicker } from "./LanguagePicker";
+import { languagePlainName, sameLanguage } from "./languageOptions";
+import { parseSimpleCards, reparseEntry, type EntryFix } from "./parseSimpleCards";
+import { ImportFileError, readImportFile } from "./readImportFile";
 
-const PAGE_STEP = 100;
-const FIRST_PAGE = 30;
-const DEFAULT_LANG_A = "en";
-const DEFAULT_LANG_B = "pt";
-const NO_FOLDER = "none";
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const DEFAULT_LANGUAGES = { langA: "en", langB: "pt" };
+const DEFAULT_FOLDER = "default";
+const NEW_FOLDER = "create";
+const NEW_LIST = "create";
+const PASTED_TITLE = "Lista importada";
 
-type DestinationMode = "existing" | "new";
+const newUuid = () => crypto.randomUUID();
 
-interface ImportResultView {
-  listId: string;
-  imported: number;
-  skippedDuplicates: number;
-  notImported: number;
-}
-
-function newUuid(): string {
-  return typeof crypto?.randomUUID === "function"
-    ? crypto.randomUUID()
-    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-        const r = (Math.random() * 16) | 0;
-        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-      });
-}
-
-function fingerprint(text: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(36);
-}
-
-function LanguagePicker({ id, value, onChange }: { id: string; value: string; onChange: (code: string) => void }) {
-  const known = LITE_LANGUAGES.some((l) => l.code === value);
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id={id} className="min-h-11 w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {!known && <SelectItem value={value}>{languageLabel(value)}</SelectItem>}
-        {LITE_LANGUAGES.map((l) => (
-          <SelectItem key={l.code} value={l.code}>{l.label}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
+function titleFromFile(name: string | null): string {
+  return (name ?? "").replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[_\s]+/g, " ").trim().slice(0, 160);
 }
 
 export default function LiteImportPage() {
   const { userId } = useAuth();
-  const institution = useOptionalInstitution();
-  const institutionId = institution?.selectedInstitution?.id ?? null;
+  const institutionId = useOptionalInstitution()?.selectedInstitution?.id ?? null;
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const wantedListId = searchParams.get("list");
 
-  // destination
-  const [lists, setLists] = useState<ImportListOption[]>([]);
-  const [folders, setFolders] = useState<ImportFolderOption[]>([]);
-  const [loadingDestinations, setLoadingDestinations] = useState(true);
-  const [mode, setMode] = useState<DestinationMode>("existing");
-  const [listId, setListId] = useState("");
-  const [newTitle, setNewTitle] = useState("");
-  const [newFolderId, setNewFolderId] = useState(NO_FOLDER);
-  const [newFolderName, setNewFolderName] = useState("");
+  // --- the library
+  const [library, setLibrary] = useState<Library | null>(null);
+  const [libraryError, setLibraryError] = useState(false);
+  const [cardsByList, setCardsByList] = useState<ReadonlyMap<string, ExistingCard[]>>(new Map());
 
-  // languages and orientation
-  const [langA, setLangA] = useState(DEFAULT_LANG_A);
-  const [langB, setLangB] = useState(DEFAULT_LANG_B);
-  const [swapped, setSwapped] = useState(false);
-  const [confirmLangChange, setConfirmLangChange] = useState(false);
-  const langsTouched = useRef(false);
-
-  // input
-  const [text, setText] = useState("");
-  const [fileName, setFileName] = useState<string | null>(null);
-  const deferredText = useDeferredValue(text);
-  const [overrides, setOverrides] = useState<Record<number, string>>({});
-  const [removed, setRemoved] = useState<Set<number>>(new Set());
-  const [skipDuplicates, setSkipDuplicates] = useState(true);
-  const [existingPairs, setExistingPairs] = useState<Array<{ term: string; translation: string }>>([]);
-  const [shownCards, setShownCards] = useState(FIRST_PAGE);
-  const [shownInvalid, setShownInvalid] = useState(FIRST_PAGE);
-
-  // run
-  const [importing, setImporting] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [result, setResult] = useState<ImportResultView | null>(null);
-  // Início › "Criar com IA" opens the importer with the prompt generator already open (?ia=1).
-  const [aiOpen, setAiOpen] = useState(() => searchParams.get("ia") === "1");
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const attempt = useRef<{ signature: string; id: string } | null>(null);
-  const createdListId = useRef<string | null>(null);
-
-  const selectedList = useMemo(() => lists.find((l) => l.id === listId) ?? null, [lists, listId]);
-
-  // --- load destinations
-  const reloadDestinations = useCallback(async () => {
+  const reloadLibrary = useCallback(async () => {
     if (!userId) return;
     try {
-      const data = await listImportDestinations(userId);
-      setLists(data.lists);
-      setFolders(data.folders);
-      return data;
+      setLibrary(await listImportDestinations(userId));
+      setCardsByList(new Map());
+      setLibraryError(false);
     } catch (error) {
       console.error("[lite-import] could not read the library:", error);
-      toast.error("Não consegui abrir a sua biblioteca.");
-    } finally {
-      setLoadingDestinations(false);
+      setLibraryError(true);
     }
   }, [userId]);
+  useEffect(() => void reloadLibrary(), [reloadLibrary]);
 
+  // --- what the student brought
+  const [text, setText] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [guessedEncoding, setGuessedEncoding] = useState(false);
+  const deferredText = useDeferredValue(text);
+  const parsed = useMemo(() => parseSimpleCards(deferredText, fileName ? { fileName } : {}), [deferredText, fileName]);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const [aiOpen, setAiOpen] = useState(() => searchParams.get("ia") === "1");
+
+  // --- corrections
+  const [entryFixes, setEntryFixes] = useState<Record<number, EntryFix>>({});
+  const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
+  const [pairFixes, setPairFixes] = useState<PairFixes>({});
+  const [acceptedLeftOut, setAcceptedLeftOut] = useState("");
+
+  // --- where it goes
+  const [choices, setChoices] = useState<PlanChoices>(NO_CHOICES);
+  const [joinInOne, setJoinInOne] = useState(false);
+  const [listId, setListId] = useState(NEW_LIST);
+  const [title, setTitle] = useState<string | null>(null);
+  const [folderId, setFolderId] = useState(DEFAULT_FOLDER);
+  const [newFolderTitle, setNewFolderTitle] = useState("");
+  const [swapped, setSwapped] = useState(false);
+  const [confirmedLanguages, setConfirmedLanguages] = useState(false);
+  const [skipDuplicates, setSkipDuplicates] = useState(true);
+  const [completeGlossary, setCompleteGlossary] = useState(true);
+
+  // --- the run
+  const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [failure, setFailure] = useState<{ saved: number; lists: ListOutcome[] } | null>(null);
+  const [outcome, setOutcome] = useState<ImportOutcome | null>(() => (searchParams.get("concluido") === "1" ? lastOutcome() : null));
+  /** The plan being written. A retry writes the same plan, so what is already saved is recognised. */
+  const attempt = useRef<{ id: string; plan: ImportPlan } | null>(null);
+
+  const wantedList = useMemo(() => library?.lists.find((l) => l.id === wantedListId) ?? null, [library, wantedListId]);
   useEffect(() => {
-    void reloadDestinations().then((data) => {
-      if (!data) return;
-      const wanted = wantedListId ? data.lists.find((l) => l.id === wantedListId) : undefined;
-      if (wanted) {
-        setMode("existing");
-        setListId(wanted.id);
-      } else if (data.lists.length === 0) {
-        setMode("new");
-      }
-    });
-  }, [reloadDestinations, wantedListId]);
+    if (wantedList) setListId(wantedList.id);
+  }, [wantedList]);
 
-  // --- a chosen list sets the sides; nothing changes silently afterwards
-  useEffect(() => {
-    if (mode !== "existing" || !selectedList) return;
-    setLangA(selectedList.langA?.trim() || DEFAULT_LANG_A);
-    setLangB(selectedList.langB?.trim() || DEFAULT_LANG_B);
-    setConfirmLangChange(false);
-    langsTouched.current = false;
-  }, [mode, selectedList]);
-
-  useEffect(() => {
-    if (mode !== "existing" || !listId || !userId) {
-      setExistingPairs([]);
-      return;
-    }
-    let cancelled = false;
-    listExistingPairs(userId, listId)
-      .then((rows) => { if (!cancelled) setExistingPairs(rows); })
-      .catch(() => { if (!cancelled) setExistingPairs([]); });
-    return () => { cancelled = true; };
-  }, [mode, listId, userId, result]);
-
-  // --- parse
-  const parsed = useMemo(
-    () => parseSimpleCards(deferredText, fileName ? { fileName } : {}),
-    [deferredText, fileName],
-  );
-
-  // A new text starts a new review: edits, removals and the last result belong to the old one.
-  useEffect(() => {
-    setOverrides({});
-    setRemoved(new Set());
-    setShownCards(FIRST_PAGE);
-    setShownInvalid(FIRST_PAGE);
+  /** After a failure, any change makes another plan: the library is read again so what was saved counts as existing. */
+  const planChanged = useCallback(() => {
+    if (!attempt.current) return;
+    attempt.current = null;
     setFailure(null);
-  }, [parsed]);
+    void reloadLibrary();
+  }, [reloadLibrary]);
 
-  // A file may bring the list name and languages. It only suggests, and only for a new list the student has not touched.
-  useEffect(() => {
-    const s = parsed.suggestedList;
-    if (!s || mode !== "new" || langsTouched.current) return;
-    if (s.langA) setLangA(s.langA);
-    if (s.langB) setLangB(s.langB);
-    if (s.title) setNewTitle((current) => current || s.title!);
-  }, [parsed, mode]);
+  // Another text is another import: nothing decided for the last one applies, the destination included.
+  const resetFor = useCallback((nextText: string, nextFile: string | null) => {
+    setText(nextText);
+    setFileName(nextFile);
+    setFileError(null);
+    setGuessedEncoding(false);
+    setEntryFixes({});
+    setRemoved(new Set());
+    setPairFixes({});
+    setAcceptedLeftOut("");
+    setProgress(null);
+    planChanged();
+  }, [planChanged]);
 
-  const entries: ParsedEntry[] = useMemo(
-    () => parsed.entries.filter((e) => !removed.has(e.id)).map((e) => (overrides[e.id] !== undefined ? reparseEntry(e, overrides[e.id]) : e)),
-    [parsed, overrides, removed],
-  );
-  const { valid, invalid } = useMemo(() => countEntries(entries), [entries]);
-  const stored = useMemo(() => entries.filter((e) => !e.error).map((e) => toStoredCard(e, swapped)), [entries, swapped]);
-  const dupReport = useMemo(() => findDuplicates(stored, existingPairs), [stored, existingPairs]);
-  const dupInInput = useMemo(() => [...dupReport.duplicates.values()].filter((k) => k === "input").length, [dupReport]);
-  const dupInList = dupReport.duplicates.size - dupInInput;
-  const toImport = useMemo(
-    () => (skipDuplicates ? stored.filter((c) => !dupReport.duplicates.has(c.id)) : stored),
-    [stored, dupReport, skipDuplicates],
-  );
-  const skippedDuplicates = stored.length - toImport.length;
-  const notImported = invalid + removed.size;
+  const resetDestination = useCallback(() => {
+    setChoices(NO_CHOICES);
+    setJoinInOne(false);
+    setListId(wantedList?.id ?? NEW_LIST);
+    setTitle(null);
+    setFolderId(DEFAULT_FOLDER);
+    setNewFolderTitle("");
+    setSwapped(false);
+    setConfirmedLanguages(false);
+  }, [wantedList]);
 
-  // --- orientation texts
-  const beforeLang = swapped ? langB : langA;
-  const afterLang = swapped ? langA : langB;
-  const beforeSide = swapped ? "o verso" : "a frente";
-  const afterSide = swapped ? "a frente" : "o verso";
-  const example = useMemo(() => buildExampleLines(beforeLang, afterLang), [beforeLang, afterLang]);
-
-  const listLangChanged =
-    mode === "existing" && !!selectedList &&
-    ((!!selectedList.langA?.trim() && !sameLanguage(langA, selectedList.langA)) ||
-      (!!selectedList.langB?.trim() && !sameLanguage(langB, selectedList.langB)));
-  const listHasNoLangs = mode === "existing" && !!selectedList && (!selectedList.langA?.trim() || !selectedList.langB?.trim());
-  const sameLangs = sameLanguage(langA, langB);
-
-  const destinationReady = mode === "existing" ? !!selectedList : newTitle.trim().length > 0;
-  const canImport =
-    !importing && !result && !!userId && destinationReady && toImport.length > 0 && (!listLangChanged || confirmLangChange) &&
-    (mode === "existing" || !!institutionId);
-
-  const setLang = (side: "a" | "b", code: string) => {
-    langsTouched.current = true;
-    if (side === "a") setLangA(code);
-    else setLangB(code);
-    setConfirmLangChange(false);
+  const onFile = async (file: File) => {
+    try {
+      const read = await readImportFile(file);
+      resetFor(read.text, file.name);
+      resetDestination();
+      setGuessedEncoding(read.guessedEncoding);
+    } catch (error) {
+      setFileError(error instanceof ImportFileError ? error.message : "Não consegui ler este arquivo.");
+    }
   };
 
-  // --- file and clipboard
-  const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    if (file.size > MAX_FILE_BYTES) {
-      toast.error("Este arquivo é grande demais. Use um arquivo de até 20 MB.");
+  const startAgain = () => {
+    resetFor("", null);
+    resetDestination();
+    setOutcome(null);
+    if (searchParams.get("concluido")) navigate("/import", { replace: true });
+  };
+
+  // --- from the text to the plan
+  const entries = useMemo(
+    () => parsed.entries.filter((e) => !removed.has(e.id)).map((e) => (e.id in entryFixes ? reparseEntry(e, entryFixes[e.id]) : e)),
+    [parsed, entryFixes, removed],
+  );
+  const glossary = useMemo(() => checkGlossary(entries, pairFixes), [entries, pairFixes]);
+  const isLesson = parsed.structured && !joinInOne;
+
+  const selectedList = library?.lists.find((l) => l.id === listId) ?? null;
+  const defaultFolder = library?.folders.find((f) => !f.parentTitle && f.title.trim().toLocaleLowerCase("pt-BR") === DEFAULT_FOLDER_TITLE.toLocaleLowerCase("pt-BR")) ?? null;
+  const suggestedTitle = parsed.suggestedList?.title || titleFromFile(fileName) || PASTED_TITLE;
+  const listTitle = title ?? suggestedTitle;
+
+  const groups = useMemo(() => {
+    if (!library) return [];
+    const options = { library, defaultLanguages: DEFAULT_LANGUAGES, swapped, choices };
+    if (isLesson) {
+      return resolveGroups(entries, {
+        ...options,
+        fallback: wantedList?.folderId
+          ? { folderId: wantedList.folderId, folderTitle: wantedList.folderTitle ?? DEFAULT_FOLDER_TITLE, listId: wantedList.id, listTitle: wantedList.title }
+          : { folderId: defaultFolder?.id ?? null, folderTitle: DEFAULT_FOLDER_TITLE, listTitle: suggestedTitle },
+      });
+    }
+    const folder = folderId === DEFAULT_FOLDER ? defaultFolder : library.folders.find((f) => f.id === folderId) ?? null;
+    const folderTitle = folderId === NEW_FOLDER ? newFolderTitle.trim() : folder?.title ?? DEFAULT_FOLDER_TITLE;
+    return [singleGroup(entries, {
+      list: selectedList,
+      folderId: selectedList?.folderId ?? folder?.id ?? null,
+      folderTitle: selectedList ? selectedList.folderTitle ?? "" : folderTitle,
+      listTitle: listTitle.trim(),
+    }, options)];
+  }, [library, isLesson, entries, swapped, choices, wantedList, defaultFolder, suggestedTitle, folderId, newFolderTitle, selectedList, listTitle]);
+
+  // The cards of the lists found, to know what repeats. Read once for each list.
+  const missingLists = groups.flatMap((g) => (g.listId && !cardsByList.has(g.listId) ? [g.listId] : [])).join(" ");
+  useEffect(() => {
+    if (!missingLists || !userId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const read = await Promise.all(missingLists.split(" ").map(async (id) => [id, await listExistingCards(userId, id)] as const));
+        if (!cancelled) setCardsByList((known) => new Map([...known, ...read]));
+      } catch (error) {
+        console.error("[lite-import] could not read the cards of a list:", error);
+        if (!cancelled) setLibraryError(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [missingLists, userId, library]);
+
+  const plan = useMemo(
+    () => buildImportPlan(groups, glossary.pairs, (id) => cardsByList.get(id) ?? [], { skipDuplicates, completeGlossary }),
+    [groups, glossary, cardsByList, skipDuplicates, completeGlossary],
+  );
+
+  // --- what is still pending
+  const invalid = entries.filter((e) => e.error).length;
+  const questions = openQuestions(groups);
+  const leftOut = invalid + glossary.unresolved;
+  const leftOutKey = `${invalid}|${glossary.unresolved}`;
+  const single = isLesson ? null : groups[0] ?? null;
+  const changesListLanguages = !!single && !!selectedList && single.setLanguages && !!selectedList.langA?.trim() && !!selectedList.langB?.trim()
+    && choices.langs[SINGLE_GROUP]?.kind === "set";
+  const hasWork = plan.totals.cards + plan.totals.completedLinks > 0;
+  const hasText = parsed.entries.length > 0;
+  const firstList = plan.destinations[0];
+
+  let blocked: string | null = null;
+  if (!hasText) blocked = "Escolha um arquivo ou cole o texto para continuar.";
+  else if (libraryError) blocked = "Não consegui ler a sua biblioteca.";
+  else if (!library || !userId || !institutionId || missingLists || text !== deferredText) blocked = "Conferindo a sua biblioteca…";
+  else if (questions.length > 0) blocked = `Falta a sua escolha em ${countText(questions.length, "pergunta", "perguntas")} acima.`;
+  else if (single && !selectedList && !listTitle.trim()) blocked = "Escreva o nome da lista.";
+  else if (single && !selectedList && folderId === NEW_FOLDER && !newFolderTitle.trim()) blocked = "Escreva o nome da pasta nova.";
+  else if (changesListLanguages && !confirmedLanguages) blocked = "Confirme a mudança de idiomas da lista.";
+  else if (leftOut > 0 && acceptedLeftOut !== leftOutKey) blocked = "Corrija o que está com problema ou marque que pode ficar de fora.";
+  else if (!hasWork) blocked = firstList ? "Nada novo para importar: estes cards já estão na sua biblioteca." : "Nenhuma linha pode ser importada.";
+  const nothingNew = !!firstList?.listId && !hasWork && questions.length === 0 && leftOut === 0 && !missingLists;
+
+  // --- the import
+  const reviewRef = useRef<HTMLDivElement>(null);
+  const run = async (study: boolean) => {
+    if (importing || !userId) return;
+    if (blocked) {
+      // The first thing to solve, so the button explains itself with the keyboard and with a screen reader too.
+      const target = reviewRef.current?.querySelector<HTMLElement>("[role=group] button, [aria-invalid=true], [data-left-out] button")
+        ?? (hasText ? document.getElementById("lite-import-title") : textRef.current);
+      target?.focus();
       return;
     }
-    try {
-      const content = await file.text();
-      setFileName(file.name);
-      setText(content);
-      setResult(null);
-      attempt.current = null;
-    } catch {
-      toast.error("Não consegui ler este arquivo.");
-    }
-  };
-
-  const copyExample = async () => {
-    try {
-      await navigator.clipboard.writeText(example.lines.join("\n"));
-      toast.success("Modelo copiado.");
-    } catch {
-      toast.error("Não consegui copiar. Selecione o modelo e use Ctrl+C.");
-    }
-  };
-
-  const focusPasteBox = () => {
-    window.setTimeout(() => {
-      textareaRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-      textareaRef.current?.focus();
-    }, 50);
-    toast("Cole a resposta da IA na caixa de texto (Ctrl+V).");
-  };
-
-  // --- import
-  const confirmImport = async () => {
-    if (!canImport || !userId) return;
+    const current = attempt.current ?? { id: newUuid(), plan };
+    attempt.current = current;
     setImporting(true);
     setFailure(null);
-    setProgress({ done: 0, total: toImport.length });
-    let savedSoFar = 0;
     try {
-      // 1. destination (kept between retries)
-      let targetId: string;
-      if (mode === "existing") {
-        targetId = listId;
-        if (selectedList && (listLangChanged || listHasNoLangs)) {
-          const keepA = selectedList.langA?.trim() && !listLangChanged ? selectedList.langA : langA;
-          const keepB = selectedList.langB?.trim() && !listLangChanged ? selectedList.langB : langB;
-          await updateLocalList(userId, listId, { lang_a: listLangChanged ? langA : keepA, lang_b: listLangChanged ? langB : keepB });
-        }
-      } else if (createdListId.current) {
-        targetId = createdListId.current;
-      } else {
-        // No folder chosen: "Minhas listas" (a list outside every folder would not show in the Biblioteca).
-        let folderId: string | null = newFolderId === NO_FOLDER ? null : newFolderId;
-        if (!folderId && !newFolderName.trim()) folderId = await ensureDefaultFolder(userId, institutionId ?? null);
-        if (newFolderName.trim()) {
-          folderId = await createLocalFolder({ owner_id: userId, title: newFolderName.trim(), institution_id: institutionId });
-        }
-        const list = await createLocalList({
-          owner_id: userId,
-          title: newTitle.trim(),
-          folder_id: folderId,
-          institution_id: institutionId,
-          lang_a: langA,
-          lang_b: langB,
-        });
-        createdListId.current = list.id;
-        targetId = list.id;
-      }
-
-      // 2. the attempt id lives as long as the same cards go to the same list, so a retry only writes what is missing
-      const signature = `${targetId}|${toImport.length}|${fingerprint(toImport.map((c) => `${c.id}\u0001${c.front}\u0001${c.back}`).join("\u0002"))}`;
-      if (attempt.current?.signature !== signature) attempt.current = { signature, id: newUuid() };
-
-      const run = await runImport({
-        ownerId: userId,
-        listId: targetId,
-        attemptId: attempt.current.id,
-        cards: toImport.map((c) => ({ key: c.id, front: c.front, back: c.back })),
+      const result = await runImport({
+        ownerId: userId, institutionId, attemptId: current.id, destinations: current.plan.destinations,
         onProgress: (done, total) => setProgress({ done, total }),
       });
-      savedSoFar = run.imported;
-      invalidateFlashcardDerivedState(queryClient);
-      void reloadDestinations();
-      setResult({ listId: targetId, imported: run.imported, skippedDuplicates, notImported });
+      const written = new Map(result.lists.map((list) => [list.key, list]));
+      const done: ImportOutcome = {
+        lists: current.plan.destinations.flatMap((d) => {
+          const saved = written.get(d.key);
+          const id = d.listId ?? saved?.listId;
+          return id ? [{ id, title: d.listTitle, folderTitle: d.folderTitle, newCards: saved?.saved ?? 0 }] : [];
+        }),
+        imported: result.imported,
+        glossaryLinks: result.glossaryLinks,
+        duplicates: skipDuplicates ? current.plan.totals.duplicates : 0,
+        leftOutLines: invalid + removed.size,
+        leftOutPairs: glossary.unresolved + glossary.excluded,
+      };
       attempt.current = null;
-      createdListId.current = null;
-      toast.success(`${run.imported} flashcard(s) adicionados.`);
+      rememberOutcome(done);
+      invalidateFlashcardDerivedState(queryClient);
+      if (study && done.lists.length > 0) {
+        const others = done.lists.length - 1;
+        toast.success(`${outcomeSentence(done)}.`, {
+          description: others > 0 ? `Você começa por “${done.lists[0].title}”.` : undefined,
+          action: others > 0 ? { label: "Ver as listas", onClick: () => navigate("/import?concluido=1") } : undefined,
+          duration: 8000,
+        });
+        navigate("/import?concluido=1", { replace: true });
+        navigate(firstStudyPath(done.lists[0].id));
+        return;
+      }
+      setOutcome(done);
+      void reloadLibrary();
     } catch (error) {
-      if (error instanceof ImportRunError) savedSoFar = error.saved;
-      if (savedSoFar > 0) invalidateFlashcardDerivedState(queryClient);
       console.error("[lite-import] import failed:", error);
-      setFailure(
-        savedSoFar > 0
-          ? `Algo deu errado. ${savedSoFar} flashcard(s) já foram salvos e não serão repetidos. Toque em "Tentar de novo" para salvar o resto.`
-          : "Algo deu errado e nada foi salvo. Toque em \"Tentar de novo\".",
-      );
+      const lists = error instanceof ImportRunError ? error.lists : [];
+      const saved = error instanceof ImportRunError ? error.saved : 0;
+      if (saved > 0) invalidateFlashcardDerivedState(queryClient);
+      setFailure({ saved, lists });
     } finally {
       setImporting(false);
     }
   };
 
-  const startAgain = () => {
-    setText("");
-    setFileName(null);
-    setResult(null);
-    setFailure(null);
-    setProgress(null);
-    attempt.current = null;
-    createdListId.current = null;
-    setOverrides({});
-    setRemoved(new Set());
+  // --- words that follow the sides
+  const languages = single ?? groups[0] ?? DEFAULT_LANGUAGES;
+  const [beforeLang, afterLang] = swapped ? [languages.langB, languages.langA] : [languages.langA, languages.langB];
+  const example = buildExampleLines(beforeLang, afterLang).lines;
+  const howTo = `Uma linha por card: ${swapped ? "o verso" : "a frente"} em ${languagePlainName(beforeLang)}, uma barra com espaço dos dois lados e ${swapped ? "a frente" : "o verso"} em ${languagePlainName(afterLang)}.`;
+  const setLanguage = (side: "langA" | "langB", code: string) => {
+    if (!single) return;
+    planChanged();
+    setConfirmedLanguages(false);
+    setChoices((c) => ({ ...c, langs: { ...c.langs, [SINGLE_GROUP]: { kind: "set", langA: single.langA, langB: single.langB, [side]: code } } }));
   };
+  const change = <T,>(set: (value: T) => void) => (value: T) => { planChanged(); set(value); };
 
-  // --- derived lists for the screen
-  const fixList = useMemo(
-    () => entries.filter((e) => e.error || overrides[e.id] !== undefined),
-    [entries, overrides],
-  );
-  const previewCards = stored;
+  const corrections = entries.filter((e) => e.error || e.id in entryFixes);
   const percent = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
-    <main className="container mx-auto max-w-4xl space-y-5 px-4 py-4 md:p-8">
+    <main className="container mx-auto max-w-4xl space-y-5 px-4 py-4 pb-28 md:p-8 md:pb-28">
       <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Voltar" className="min-h-11 min-w-11 shrink-0">
-          <Link to="/dashboard"><ArrowLeft className="h-5 w-5" /></Link>
+        <Button type="button" variant="ghost" size="icon" aria-label="Voltar" className="min-h-11 min-w-11 shrink-0" onClick={() => goBack(navigate, { fallback: "/dashboard" })}>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Button>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">MINHA BIBLIOTECA</p>
-          <h1 className="text-2xl font-bold tracking-tight">Importar flashcards</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Importar material</h1>
+          {wantedList && !outcome && <p className="break-words text-sm text-muted-foreground">Para a lista “{wantedList.title}”</p>}
         </div>
       </div>
 
-      {/* 1. Destination */}
-      <Card data-tour="import-dest">
-        <CardHeader><CardTitle className="text-lg">1. Para onde vão os flashcards?</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Destino">
-            <Button type="button" className="min-h-11" variant={mode === "existing" ? "default" : "outline"} disabled={importing || lists.length === 0} onClick={() => setMode("existing")}>
-              Lista que já tenho
-            </Button>
-            <Button type="button" className="min-h-11" variant={mode === "new" ? "default" : "outline"} disabled={importing} onClick={() => setMode("new")}>
-              Lista nova
-            </Button>
-          </div>
+      {outcome ? <ImportResult outcome={outcome} onAgain={startAgain} /> : (
+        <>
+          <ImportSource
+            text={text} fileName={fileName} disabled={importing} error={fileError} example={example} howTo={howTo} textRef={textRef}
+            onText={(value) => resetFor(value, fileName)}
+            onFile={(file) => void onFile(file)}
+            onClear={() => { resetFor("", null); resetDestination(); }}
+            onOpenAi={() => setAiOpen(true)}
+          />
 
-          {mode === "existing" ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="lite-import-list">Lista</Label>
-              <Select value={listId} onValueChange={(v) => { setListId(v); setResult(null); attempt.current = null; }} disabled={importing || loadingDestinations}>
-                <SelectTrigger id="lite-import-list" className="min-h-11 w-full">
-                  <SelectValue placeholder={loadingDestinations ? "Carregando..." : "Escolha uma lista"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {lists.map((l) => (
-                    <SelectItem key={l.id} value={l.id}>{l.folderTitle ? `${l.folderTitle} › ${l.title}` : l.title}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lite-import-title">Nome da lista</Label>
-                <Input id="lite-import-title" className="min-h-11" value={newTitle} maxLength={160} disabled={importing} onChange={(e) => setNewTitle(e.target.value)} placeholder="Ex.: Viagens" />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="lite-import-folder">Pasta</Label>
-                <Select value={newFolderId} onValueChange={setNewFolderId} disabled={importing || !!newFolderName.trim()}>
-                  <SelectTrigger id="lite-import-folder" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NO_FOLDER}>Minhas listas (padrão)</SelectItem>
-                    {folders.map((f) => (<SelectItem key={f.id} value={f.id}>{f.title}</SelectItem>))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="lite-import-newfolder">ou criar uma pasta</Label>
-                <Input id="lite-import-newfolder" className="min-h-11" value={newFolderName} maxLength={160} disabled={importing} onChange={(e) => setNewFolderName(e.target.value)} placeholder="Nome da pasta nova" />
-              </div>
-              {!institutionId && (
-                <p className="text-sm text-muted-foreground sm:col-span-2">Sua biblioteca ainda está abrindo. Aguarde um instante para criar a lista.</p>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 2. Languages and sides */}
-      <Card data-tour="import-langs">
-        <CardHeader><CardTitle className="text-lg">2. Idiomas e lados</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1.5 rounded-lg border p-3" data-tour="import-lang-a">
-              <p className="break-words text-sm font-semibold">Frente (lado A): {languageLabel(langA)}</p>
-              <Label htmlFor="lite-lang-a" className="sr-only">Idioma da frente</Label>
-              <LanguagePicker id="lite-lang-a" value={langA} onChange={(c) => setLang("a", c)} />
-            </div>
-            <div className="min-w-0 space-y-1.5 rounded-lg border p-3" data-tour="import-lang-b">
-              <p className="break-words text-sm font-semibold">Verso (lado B): {languageLabel(langB)}</p>
-              <Label htmlFor="lite-lang-b" className="sr-only">Idioma do verso</Label>
-              <LanguagePicker id="lite-lang-b" value={langB} onChange={(c) => setLang("b", c)} />
-            </div>
-          </div>
-
-          {sameLangs && (
-            <p className="text-sm text-muted-foreground">Os dois lados estão no mesmo idioma. Confira se é isso mesmo.</p>
-          )}
-
-          {listHasNoLangs && (
-            <p className="text-sm text-muted-foreground">Esta lista ainda não tinha idiomas. Vamos guardar os que você escolheu aqui.</p>
-          )}
-
-          {listLangChanged && selectedList && (
-            <Alert>
-              <TriangleAlert className="h-4 w-4" />
-              <AlertTitle>Você escolheu idiomas diferentes dos da lista</AlertTitle>
-              <AlertDescription className="space-y-3">
-                <p>
-                  A lista "{selectedList.title}" está como frente em {languagePlainName(selectedList.langA)} e verso em {languagePlainName(selectedList.langB)}.
-                  Se continuar, ela passa a ser frente em {languagePlainName(langA)} e verso em {languagePlainName(langB)}, e a voz dos cards acompanha essa mudança.
-                </p>
-                <div className="flex items-start gap-3">
-                  <Checkbox id="lite-lang-confirm" className="mt-0.5" checked={confirmLangChange} onCheckedChange={(v) => setConfirmLangChange(v === true)} />
-                  <Label htmlFor="lite-lang-confirm" className="min-h-6 cursor-pointer text-sm leading-snug">Sim, mudar os idiomas desta lista</Label>
-                </div>
-                <Button
-                  type="button" variant="outline" className="min-h-11"
-                  onClick={() => { setLangA(selectedList.langA?.trim() || DEFAULT_LANG_A); setLangB(selectedList.langB?.trim() || DEFAULT_LANG_B); setConfirmLangChange(false); }}
-                >
-                  Voltar aos idiomas da lista
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <div className="space-y-2">
-            <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" disabled={importing} onClick={() => setSwapped((s) => !s)}>
-              <ArrowLeftRight className="mr-2 h-4 w-4" aria-hidden="true" />
-              Inverter lados
-            </Button>
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {swapped
-                ? "Invertido: o texto antes da barra vai para o verso (lado B) e o texto depois da barra vai para a frente (lado A)."
-                : "Agora: o texto antes da barra vai para a frente (lado A) e o texto depois da barra vai para o verso (lado B)."}
-              {" "}Isto só diz onde cada texto será guardado. O sentido do estudo você escolhe depois, na hora de estudar.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 3. Text */}
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="text-lg">3. Cole ou escolha um arquivo</CardTitle>
-            <Button type="button" variant="ghost" size="sm" className="min-h-11 text-muted-foreground" onClick={() => setAiOpen(true)} data-tour="import-ai">
-              <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
-              Criar flashcards com IA
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Alert data-tour="import-howto">
-            <AlertTitle>Como escrever</AlertTitle>
-            <AlertDescription className="space-y-3">
-              <p className="break-words">
-                Escreva uma palavra ou frase de um lado, coloque uma barra (/) e escreva a tradução do outro. Cada linha cria um flashcard.
-                Nesta lista, o texto antes da barra será {beforeSide} em {languagePlainName(beforeLang)} e o texto depois da barra será {afterSide} em {languagePlainName(afterLang)}.
-                Você pode alterar essa orientação antes de importar.
-              </p>
-              <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md border bg-muted/50 p-3 text-sm" aria-label="Exemplo">{example.lines.join("\n")}</pre>
-              <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={copyExample}>
-                <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
-                Copiar modelo
-              </Button>
-            </AlertDescription>
-          </Alert>
-
-          <div className="space-y-1.5" data-tour="import-text">
-            <Label htmlFor="lite-import-text">Seus flashcards</Label>
-            <Textarea
-              id="lite-import-text" ref={textareaRef} rows={8} value={text} disabled={importing}
-              className="min-w-0 font-mono text-sm"
-              placeholder={example.lines.join("\n")}
-              onChange={(e) => { setText(e.target.value); setResult(null); attempt.current = null; if (fileName) setFileName(null); }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" className="min-h-11" disabled={importing} data-tour="import-file">
-              <label className="cursor-pointer">
-                <FileUp className="mr-2 h-4 w-4" aria-hidden="true" />
-                Escolher arquivo
-                <input
-                  type="file" className="sr-only" accept=".csv,.tsv,.txt,.json,text/plain,text/csv"
-                  onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }}
-                />
-              </label>
-            </Button>
-            <span className="text-sm text-muted-foreground">Arquivos .csv ou .txt</span>
-            {fileName && <Badge variant="secondary" className="max-w-full truncate">{fileName}</Badge>}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 4-6. Check */}
-      {entries.length > 0 || parsed.warnings.length > 0 ? (
-        <Card data-tour="import-check">
-          <CardHeader><CardTitle className="text-lg">4. Confira antes de importar</CardTitle></CardHeader>
-          <CardContent className="space-y-5">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-live="polite">
-              <div className="rounded-lg border p-3"><p className="text-2xl font-bold">{valid}</p><p className="text-sm text-muted-foreground">prontos</p></div>
-              <div className="rounded-lg border p-3"><p className={`text-2xl font-bold ${invalid ? "text-destructive" : ""}`}>{invalid}</p><p className="text-sm text-muted-foreground">com problema</p></div>
-              <div className="rounded-lg border p-3"><p className="text-2xl font-bold">{dupReport.duplicates.size}</p><p className="text-sm text-muted-foreground">repetidos</p></div>
-              <div className="rounded-lg border p-3"><p className="text-2xl font-bold">{toImport.length}</p><p className="text-sm text-muted-foreground">vão entrar</p></div>
-            </div>
-            {dupReport.duplicates.size > 0 && (
-              <div className="space-y-2 rounded-lg border p-3">
-                <p className="text-sm">
-                  {dupInInput > 0 && <>{dupInInput} repetido(s) dentro do que você colou. </>}
-                  {dupInList > 0 && <>{dupInList} já existe(m) nesta lista.</>}
-                </p>
-                <div className="flex items-start gap-3">
-                  <Checkbox id="lite-skip-dups" className="mt-0.5" checked={skipDuplicates} disabled={importing} onCheckedChange={(v) => setSkipDuplicates(v === true)} />
-                  <Label htmlFor="lite-skip-dups" className="min-h-6 cursor-pointer text-sm leading-snug">Pular os repetidos</Label>
-                </div>
-              </div>
-            )}
-            {dupReport.sameFront.size > 0 && (
-              <p className="text-sm text-muted-foreground">{dupReport.sameFront.size} flashcard(s) têm a mesma frente de outro, mas com outro verso. Eles entram normalmente.</p>
-            )}
-            {parsed.warnings.map((w) => (
-              <Alert key={w}><TriangleAlert className="h-4 w-4" /><AlertDescription>{w}</AlertDescription></Alert>
-            ))}
-
-            {fixList.length > 0 && (
-              <section className="space-y-3" aria-label="Linhas para corrigir">
-                <h2 className="text-base font-semibold">Linhas para corrigir</h2>
-                <p className="text-sm text-muted-foreground">Corrija o texto ou remova a linha. O que ficar com problema não será importado.</p>
-                <ul className="space-y-3">
-                  {fixList.slice(0, shownInvalid).map((e) => (
-                    <li key={e.id} className="space-y-2 rounded-lg border p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium">Linha {e.line}</span>
-                        {e.error ? <Badge variant="destructive">Com problema</Badge> : <Badge variant="secondary"><Check className="mr-1 h-3 w-3" aria-hidden="true" />Corrigida</Badge>}
-                      </div>
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <Input
-                          className="min-h-11 min-w-0 flex-1" aria-label={`Corrigir a linha ${e.line}`}
-                          value={overrides[e.id] ?? e.raw} disabled={importing}
-                          onChange={(ev) => setOverrides((o) => ({ ...o, [e.id]: ev.target.value }))}
-                        />
-                        <Button
-                          type="button" variant="outline" className="min-h-11" disabled={importing}
-                          onClick={() => setRemoved((r) => new Set(r).add(e.id))}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />Remover linha
-                        </Button>
-                      </div>
-                      {e.error && <p className="break-words text-sm text-destructive">{e.error}</p>}
-                    </li>
-                  ))}
-                </ul>
-                {fixList.length > shownInvalid && (
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setShownInvalid((n) => n + PAGE_STEP)}>
-                    Mostrar mais ({fixList.length - shownInvalid} restantes)
-                  </Button>
-                )}
-              </section>
-            )}
-
-            {previewCards.length > 0 && (
-              <section className="space-y-3" aria-label="Prévia">
-                <h2 className="text-base font-semibold">Prévia</h2>
-                <div className="hidden grid-cols-2 gap-2 px-3 text-xs font-semibold uppercase text-muted-foreground sm:grid">
-                  <span className="break-words">Frente (lado A) · {languageName(langA)}</span>
-                  <span className="break-words">Verso (lado B) · {languageName(langB)}</span>
-                </div>
-                <ul className="space-y-2">
-                  {previewCards.slice(0, shownCards).map((c) => {
-                    const dup = dupReport.duplicates.get(c.id);
-                    const skipped = !!dup && skipDuplicates;
-                    return (
-                      <li key={c.id} className={`grid gap-1 rounded-lg border p-3 sm:grid-cols-2 sm:gap-3 ${skipped ? "opacity-60" : ""}`}>
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold uppercase text-muted-foreground sm:hidden">Frente (lado A) · {languageName(langA)}</p>
-                          <p className="break-words">{c.front}</p>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold uppercase text-muted-foreground sm:hidden">Verso (lado B) · {languageName(langB)}</p>
-                          <p className="break-words">{c.back}</p>
-                        </div>
-                        {dup && (
-                          <div className="sm:col-span-2">
-                            <Badge variant="secondary">{dup === "list" ? "Já existe na lista" : "Repetido no texto colado"}{skipped ? " · será pulado" : ""}</Badge>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-                {previewCards.length > shownCards && (
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setShownCards((n) => n + PAGE_STEP)}>
-                    Mostrar mais ({previewCards.length - shownCards} restantes)
-                  </Button>
-                )}
-              </section>
-            )}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {/* 7. Confirm and result */}
-      {result ? (
-        <Card role="status">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-              Importação concluída
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ul className="space-y-1 text-sm">
-              <li><strong>{result.imported}</strong> flashcard(s) importados</li>
-              <li><strong>{result.skippedDuplicates}</strong> pulados por serem repetidos</li>
-              <li><strong>{result.notImported}</strong> não importados (linhas com problema ou removidas)</li>
-            </ul>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button asChild className="min-h-11"><Link to={`/list/${result.listId}`}>Ver a lista</Link></Button>
-              <Button type="button" variant="outline" className="min-h-11" onClick={startAgain}>Importar mais</Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {failure && (
+          {libraryError && (
             <Alert variant="destructive">
-              <TriangleAlert className="h-4 w-4" />
-              <AlertDescription>{failure}</AlertDescription>
+              <TriangleAlert className="h-4 w-4" aria-hidden="true" />
+              <AlertTitle>Não consegui abrir a sua biblioteca</AlertTitle>
+              <AlertDescription><Button type="button" variant="outline" className="mt-2 min-h-11" onClick={() => void reloadLibrary()}>Tentar de novo</Button></AlertDescription>
             </Alert>
           )}
-          {importing && progress && (
-            <div className="space-y-1" role="status" aria-live="polite">
-              <Progress value={percent} />
-              <p className="text-sm text-muted-foreground">Salvando {progress.done} de {progress.total}...</p>
-            </div>
+
+          {hasText && (
+            <>
+              {/* Where it goes */}
+              <Card data-tour="import-dest">
+                <CardHeader><CardTitle className="text-lg">Para onde vai</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                  {parsed.structured && (
+                    <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Organização">
+                      <Button type="button" className="h-auto min-h-11 whitespace-normal py-2" variant={joinInOne ? "outline" : "default"} aria-pressed={!joinInOne} disabled={importing} onClick={() => change(setJoinInOne)(false)}>
+                        Manter as pastas e listas do arquivo
+                      </Button>
+                      <Button type="button" className="h-auto min-h-11 whitespace-normal py-2" variant={joinInOne ? "default" : "outline"} aria-pressed={joinInOne} disabled={importing} onClick={() => change(setJoinInOne)(true)}>
+                        {wantedList ? `Juntar tudo em “${wantedList.title}”` : "Juntar tudo em uma lista"}
+                      </Button>
+                    </div>
+                  )}
+
+                  {single && (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1.5 sm:col-span-2">
+                        <Label htmlFor="lite-import-list">Lista</Label>
+                        <Select value={listId} disabled={importing || !library} onValueChange={(id) => { change(setListId)(id); setChoices(NO_CHOICES); setConfirmedLanguages(false); }}>
+                          <SelectTrigger id="lite-import-list" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={NEW_LIST}>Criar uma lista nova</SelectItem>
+                            {library?.lists.map((l) => <SelectItem key={l.id} value={l.id}>{l.folderTitle ? `${l.folderTitle} › ${l.title}` : l.title}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {!selectedList && (
+                        <>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="lite-import-title">Nome da lista</Label>
+                            <Input id="lite-import-title" className="min-h-11" value={listTitle} maxLength={160} disabled={importing} onChange={(event) => { change(setTitle)(event.target.value); setChoices((c) => ({ ...c, lists: {} })); }} />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="lite-import-folder">Pasta</Label>
+                            <Select value={folderId} disabled={importing} onValueChange={change(setFolderId)}>
+                              <SelectTrigger id="lite-import-folder" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value={DEFAULT_FOLDER}>{DEFAULT_FOLDER_TITLE}</SelectItem>
+                                {library?.folders.filter((f) => f.id !== defaultFolder?.id).map((f) => <SelectItem key={f.id} value={f.id}>{f.parentTitle ? `${f.parentTitle} › ${f.title}` : f.title}</SelectItem>)}
+                                <SelectItem value={NEW_FOLDER}>Criar uma pasta…</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          {folderId === NEW_FOLDER && (
+                            <div className="space-y-1.5 sm:col-span-2">
+                              <Label htmlFor="lite-import-newfolder">Nome da pasta nova</Label>
+                              <Input id="lite-import-newfolder" className="min-h-11" value={newFolderTitle} maxLength={160} disabled={importing} onChange={(event) => change(setNewFolderTitle)(event.target.value)} />
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {single && (
+                    <div className="grid gap-3 sm:grid-cols-2" data-tour="import-langs">
+                      <div className="min-w-0 space-y-1.5" data-tour="import-lang-a">
+                        <Label htmlFor="lite-lang-a">Idioma da frente</Label>
+                        <LanguagePicker id="lite-lang-a" value={single.langA} disabled={importing} onChange={(code) => setLanguage("langA", code)} />
+                      </div>
+                      <div className="min-w-0 space-y-1.5" data-tour="import-lang-b">
+                        <Label htmlFor="lite-lang-b">Idioma do verso</Label>
+                        <LanguagePicker id="lite-lang-b" value={single.langB} disabled={importing} onChange={(code) => setLanguage("langB", code)} />
+                      </div>
+                      {sameLanguage(single.langA, single.langB) && (
+                        <p className="text-sm text-muted-foreground sm:col-span-2">Os dois lados estão no mesmo idioma. Confira se é isso mesmo.</p>
+                      )}
+                    </div>
+                  )}
+
+                  {changesListLanguages && selectedList && (
+                    <div className="space-y-2 rounded-lg border border-primary/60 p-3">
+                      <p className="break-words text-sm">
+                        A lista “{selectedList.title}” está com frente em {languagePlainName(selectedList.langA)} e verso em {languagePlainName(selectedList.langB)}.
+                        A mudança vale para a lista toda e a voz dos cards acompanha.
+                      </p>
+                      <div className="flex min-h-11 items-center gap-3">
+                        <Checkbox id="lite-lang-confirm" checked={confirmedLanguages} disabled={importing} onCheckedChange={(value) => setConfirmedLanguages(value === true)} />
+                        <Label htmlFor="lite-lang-confirm" className="flex min-h-11 flex-1 cursor-pointer items-center text-sm leading-snug">Sim, mudar os idiomas desta lista</Label>
+                      </div>
+                      <Button type="button" variant="outline" className="min-h-11" disabled={importing} onClick={() => { planChanged(); setChoices((c) => ({ ...c, langs: {} })); }}>Voltar aos idiomas da lista</Button>
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" aria-pressed={swapped} disabled={importing} onClick={() => change(setSwapped)(!swapped)}>
+                      <ArrowLeftRight className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Inverter lados
+                    </Button>
+                    <p className="text-sm text-muted-foreground" role="status">
+                      {swapped ? "Invertido: a primeira parte de cada linha vai para o verso." : "A primeira parte de cada linha vai para a frente."}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* What will happen */}
+              <Card data-tour="import-check" ref={reviewRef}>
+                <CardHeader><CardTitle className="text-lg">Confira antes de importar</CardTitle></CardHeader>
+                <CardContent className="space-y-5">
+                  <ImportSummary plan={plan} pending={leftOut + questions.length} checking={!library || !!missingLists} />
+                  {guessedEncoding && (
+                    <Alert role="note"><TriangleAlert className="h-4 w-4" aria-hidden="true" /><AlertDescription>Este arquivo não está em UTF-8. Li como arquivo do Windows: confira se os acentos estão certos na prévia.</AlertDescription></Alert>
+                  )}
+                  {parsed.warnings.map((warning) => (
+                    <Alert key={warning} role="note"><TriangleAlert className="h-4 w-4" aria-hidden="true" /><AlertDescription>{warning}</AlertDescription></Alert>
+                  ))}
+                  <ImportQuestions
+                    groups={groups} disabled={importing}
+                    onChoose={(update) => {
+                      planChanged();
+                      const next = update(choices);
+                      const existing = next.lists[SINGLE_GROUP];
+                      // "Use the list that exists" is the same as picking it above.
+                      if (existing && existing !== CREATE_NEW) {
+                        setListId(existing);
+                        setChoices(NO_CHOICES);
+                      } else {
+                        setChoices(next);
+                      }
+                    }}
+                  />
+                  <Corrections
+                    entries={corrections} fixes={entryFixes} issues={glossary.issues} disabled={importing}
+                    onFixEntry={(id, fix) => { planChanged(); setEntryFixes((f) => ({ ...f, [id]: fix })); }}
+                    onRemoveEntry={(id) => { planChanged(); setRemoved((r) => new Set(r).add(id)); }}
+                    onFixPair={(key, value) => { planChanged(); setPairFixes((f) => ({ ...f, [key]: value })); }}
+                  />
+                  <RepeatOptions
+                    plan={plan} skipDuplicates={skipDuplicates} completeGlossary={completeGlossary} disabled={importing}
+                    onSkipDuplicates={change(setSkipDuplicates)} onCompleteGlossary={change(setCompleteGlossary)}
+                  />
+                  <DestinationDetails plan={plan} skipDuplicates={skipDuplicates} />
+                  {leftOut > 0 && (
+                    <div className="flex min-h-11 items-center gap-3 rounded-lg border p-3" data-left-out>
+                      <Checkbox id="lite-left-out" checked={acceptedLeftOut === leftOutKey} disabled={importing} onCheckedChange={(value) => setAcceptedLeftOut(value === true ? leftOutKey : "")} />
+                      <Label htmlFor="lite-left-out" className="flex min-h-11 flex-1 cursor-pointer items-center text-sm leading-snug">
+                        Importar o resto e deixar de fora {[
+                          invalid > 0 ? countText(invalid, "linha com problema", "linhas com problema") : "",
+                          glossary.unresolved > 0 ? countText(glossary.unresolved, "vínculo com problema", "vínculos com problema") : "",
+                        ].filter(Boolean).join(" e ")}
+                      </Label>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
           )}
-          {notImported > 0 && toImport.length > 0 && (
-            <p className="text-sm text-muted-foreground">{notImported} linha(s) vão ficar de fora porque estão com problema ou foram removidas.</p>
-          )}
-          <Button type="button" className="min-h-11 w-full sm:w-auto" disabled={!canImport} onClick={() => void confirmImport()}>
-            {importing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : failure ? <X className="mr-2 h-4 w-4" aria-hidden="true" /> : <Check className="mr-2 h-4 w-4" aria-hidden="true" />}
-            {importing ? "Importando..." : failure ? "Tentar de novo" : `Importar ${toImport.length} flashcard(s)`}
-          </Button>
-        </div>
+
+          {/* Confirm */}
+          <div className="space-y-3">
+            {failure && (
+              <Alert variant="destructive">
+                <TriangleAlert className="h-4 w-4" aria-hidden="true" />
+                <AlertTitle>A importação parou</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  {failure.saved > 0 ? (
+                    <>
+                      <p>{countText(failure.saved, "card já está salvo", "cards já estão salvos")}. Tentar de novo salva só o que falta, sem repetir.</p>
+                      <ul className="list-disc pl-5">{failure.lists.map((l) => <li key={l.listId} className="break-words">{l.folderTitle} › {l.listTitle}: {l.saved} de {l.total}</li>)}</ul>
+                    </>
+                  ) : <p>Nada foi salvo. Seu texto continua aqui: tente de novo.</p>}
+                </AlertDescription>
+              </Alert>
+            )}
+            {importing && progress && (
+              <div className="space-y-1">
+                <Progress value={percent} aria-label="Progresso da importação" aria-valuetext={`${progress.done} de ${progress.total}`} />
+                <p className="text-sm text-muted-foreground">Salvando {progress.done} de {progress.total}…</p>
+              </div>
+            )}
+            <p className="sr-only" role="status">{importing ? "Importando." : ""}</p>
+            {blocked && !importing && <p id="import-blocked" className="text-sm text-muted-foreground">{blocked}</p>}
+            {nothingNew && firstList?.listId ? (
+              <Button type="button" className="min-h-11 w-full sm:w-auto" onClick={() => navigate(firstStudyPath(firstList.listId!))}>
+                <Play className="mr-2 h-4 w-4" aria-hidden="true" />Estudar “{firstList.listTitle}”
+              </Button>
+            ) : hasText && (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button
+                  type="button" className={`min-h-11 ${blocked ? "opacity-60" : ""}`} disabled={importing} aria-disabled={!!blocked} aria-describedby={blocked ? "import-blocked" : undefined}
+                  onClick={() => void run(true)}
+                >
+                  {importing ? <Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Play className="mr-2 h-4 w-4" aria-hidden="true" />}
+                  {importing ? "Importando…" : failure ? "Tentar de novo e estudar" : "Importar e estudar"}
+                </Button>
+                <Button
+                  type="button" variant="outline" className={`min-h-11 ${blocked ? "opacity-60" : ""}`} disabled={importing} aria-disabled={!!blocked} aria-describedby={blocked ? "import-blocked" : undefined}
+                  onClick={() => void run(false)}
+                >
+                  {failure ? "Tentar de novo" : "Só importar"}
+                </Button>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       <AiPromptGenerator
@@ -713,7 +563,15 @@ export default function LiteImportPage() {
         onOpenChange={setAiOpen}
         frontLang={beforeLang}
         backLang={afterLang}
-        onPasteResponse={focusPasteBox}
+        onPasteResponse={() => { if (outcome) startAgain(); }}
+        onClosed={(reason) => {
+          if (reason === "paste") {
+            textRef.current?.scrollIntoView({ block: "center" });
+            textRef.current?.focus();
+          } else {
+            document.querySelector<HTMLElement>('[data-tour="import-ai"]')?.focus();
+          }
+        }}
       />
     </main>
   );

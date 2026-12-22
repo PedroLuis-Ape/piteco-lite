@@ -46,6 +46,17 @@ On each card:
 | **Ver dica** | Shows the card's description, when it has one. |
 | **Ferramentas do card** | On narrow screens, a menu with these tools. |
 
+## Underlined words
+
+When a card carries a glossary, the word or expression appears underlined in the five games. Tap it, or reach it with Tab and press Enter or Space, to
+see its meaning in that sentence and to hear it. Escape or a tap outside closes it, and the card stays as it was. If the meaning is the whole
+answer, it is shown only after you answer or turn the card. The glossary comes with the [lesson CSV](IMPORT_FORMAT.md#a-whole-lesson-in-one-csv).
+
+## Phone upright or lying down
+
+You can study both ways. Lying down, the question stays on the left and the answer on the right. Turning the phone in the middle of a card keeps the
+card, what you typed and your progress.
+
 ## Points and streak
 
 On **Início**, each answer is worth 1 point, plus 1 more if you got it right. The week starts on Monday. **Dias seguidos** counts the
@@ -64,9 +75,11 @@ two actions swap, and the screen tells you. **Restaurar padrão** returns to the
 | Confirmar resposta | Enter | Enter |
 | Marcar como Sabia | Up arrow | E |
 | Marcar como Não sabia | Down arrow | S |
-| Pular | Tab | Q |
+| Pular | F2 | Q |
 | Ouvir áudio | Enter | Space |
 | Reiniciar atividade | R | R |
+
+Tab moves between the buttons and the underlined words, and Enter or Space activates the one in focus, so Tab cannot be a shortcut.
 
 (The list also has a "next layer" action, which only applies to card types that Piteco Lite does not have.)
 

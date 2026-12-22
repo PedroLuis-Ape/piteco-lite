@@ -8,7 +8,7 @@ import { withoutDeadAir } from "./wavSilence";
 import { audioFileStore } from "./audioFileStore";
 import { CLOUD_FETCH_TIMEOUT_MS, cloudVoice, isAndroidDevice } from "./cloudVoice";
 import { waitForQuietDevice } from "./deviceQuiet";
-import { LEGACY_CACHE_NAME, legacyGet, legacyHas, legacyPut } from "./legacyAudioCache";
+import { LEGACY_CACHE_NAME, legacyGet, legacyHas, legacyPut, legacyRemove } from "./legacyAudioCache";
 import { verifyOpus, wavToOpus } from "./opusEncode";
 import { canUseWorkerEngine, createWorkerEngine, engineThreadCount, WorkerGenerationTimeoutError } from "./supertonicWorkerEngine";
 import { ttsTrace } from "./ttsTrace";
@@ -45,6 +45,23 @@ export interface OfflineNeuralTtsPlaybackResult {
   timeToPlaybackMs?: number;
   /** Only when this playback generated the audio: where the generation time went. */
   generationBreakdown?: NeuralGenerationBreakdown;
+  /** What was asked of the engine, for the voice diagnostics: the exact text, code, voice and cache key. */
+  plan?: NeuralRequestPlan;
+}
+
+/** Everything that decides one neural audio: what the engine is given and the key it is stored under. */
+export interface NeuralRequestPlan {
+  /** The text exactly as the engine receives it (after cleanTextForTTS). */
+  text: string;
+  /** The language code given to Supertonic ("en", "pt", ...). */
+  language: string;
+  voice: string;
+  rate: number;
+  steps: number;
+  pauses: PauseMode;
+  key: string;
+  model: string;
+  revision: string;
 }
 
 /**
@@ -698,6 +715,56 @@ export async function warmOfflineNeuralTts(options: { signal?: AbortSignal; voic
   }
 }
 
+/**
+ * What the engine would be asked for this text in this language with the current settings, and the key the audio is
+ * stored under. The same computation playback, preloading and downloading use. Null for empty text or a language the
+ * model does not have.
+ */
+export async function planOfflineNeuralTts(text: string, language: string, options: OfflineNeuralTtsOptions = {}): Promise<NeuralRequestPlan | null> {
+  const code = normalizeLangCode(language).split("-")[0];
+  const cleaned = cleanTextForTTS(text);
+  if (!cleaned || !SUPPORTED_LANGUAGES.includes(code) || !isNeuralLanguageSupported(code)) return null;
+  const rate = generationSpeechRate(Math.max(0.5, Math.min(2, options.rate ?? 1)));
+  const voice = options.voice || neuralVoiceForLanguage(code);
+  const steps = getNeuralSteps();
+  const pauses = options.pauses ?? getNeuralPauseMode(code);
+  return { text: cleaned, language: code, voice, rate, steps, pauses, key: await cacheKey(cleaned, code, voice, rate, steps, pauses), model: SUPERTONIC_MODEL_VERSION, revision: SUPERTONIC_MODEL_REVISION };
+}
+
+/** Removes one stored audio from this device (memory, file, old browser cache). Other audios are not touched. */
+export async function forgetOfflineNeuralAudio(key: string): Promise<boolean> {
+  let removed = memoryCache.delete(key);
+  try { removed = Boolean(await audioFileStore()?.remove(key)) || removed; } catch { /* nothing stored there */ }
+  try { if (await legacyHas(key)) { await legacyRemove(key); removed = true; } } catch { /* no browser cache */ }
+  return removed;
+}
+
+/**
+ * Makes one audio again from scratch: the stored copy is removed, the engine generates it now (never from the cloud,
+ * whose copy may be the bad one) and the new file replaces the cloud copy too. Nothing else is touched.
+ */
+export async function regenerateOfflineNeuralTts(text: string, language: string, options: OfflineNeuralTtsOptions = {}): Promise<{ ok: boolean; plan: NeuralRequestPlan | null; generationMs?: number; error?: string }> {
+  const plan = await planOfflineNeuralTts(text, language, options);
+  if (!plan) return { ok: false, plan, error: "language-not-in-model-or-empty" };
+  return regenerateOfflineNeuralAudio(plan, options.signal);
+}
+
+/** The same, for an audio whose plan is known (the voice diagnostics keep the plan of each audio played). */
+export async function regenerateOfflineNeuralAudio(plan: NeuralRequestPlan, signal?: AbortSignal): Promise<{ ok: boolean; plan: NeuralRequestPlan; generationMs?: number; error?: string }> {
+  const status = await getOfflineNeuralTtsStatus();
+  if (!status.available) return { ok: false, plan, error: `neural-unavailable:${status.reason ?? "unknown"}` };
+  await forgetOfflineNeuralAudio(plan.key);
+  const startedAt = Date.now();
+  try {
+    const blob = await generateCachedAudio(plan.key, plan.text, plan.language, plan.voice, plan.rate, plan.steps, 0, signal, plan.pauses);
+    await writePersistentCache(plan.key, blob);
+    try { await cloudVoice()?.replace(plan.key); } catch { /* the cloud keeps the old copy until the next regeneration */ }
+    return { ok: true, plan, generationMs: Date.now() - startedAt };
+  } catch (error) {
+    return { ok: false, plan, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** Whether this text already has its audio with the current settings. Reads nothing into memory. */
 export async function isOfflineNeuralAudioCached(text: string, language: string, options: OfflineNeuralTtsOptions = {}): Promise<boolean> {
   const code = normalizeLangCode(language).split("-")[0];
@@ -784,6 +851,7 @@ export async function speakWithOfflineNeuralTts(
   const steps = getNeuralSteps();
   const pauses = options.pauses ?? getNeuralPauseMode(code);
   const key = await cacheKey(cleaned, code, voice, rate, steps, pauses);
+  const plan: NeuralRequestPlan = { text: cleaned, language: code, voice, rate, steps, pauses, key, model: SUPERTONIC_MODEL_VERSION, revision: SUPERTONIC_MODEL_REVISION };
   try {
     let blob = await readPersistentCache(key);
     if (!blob && !options.signal?.aborted) {
@@ -792,7 +860,7 @@ export async function speakWithOfflineNeuralTts(
     }
     if (!blob && options.waitForEngine === false) {
       void preloadOfflineNeuralTts(text, language, { rate: options.rate, voice: options.voice, pauses: options.pauses, priority: 1 }).catch(() => false);
-      return { provider: "neural", success: false, reason: "error", language, startedAt: null, endedAt: Date.now(), errorCode: "neural-not-ready" };
+      return { provider: "neural", success: false, reason: "error", language, startedAt: null, endedAt: Date.now(), errorCode: "neural-not-ready", plan };
     }
     const cacheHit = Boolean(blob);
     const generationStartedAt = cacheHit ? null : Date.now();
@@ -832,8 +900,8 @@ export async function speakWithOfflineNeuralTts(
       const cancelThis = () => finish({ provider: "neural", success: false, reason: "cancelled", language, startedAt: started ? startedAt : null, endedAt: Date.now() });
       cancelActivePlayback = cancelThis;
       audio.onplaying = () => { started = true; };
-      audio.onended = () => finish({ provider: "neural", success: true, reason: "completed", language, startedAt: started ? startedAt : null, endedAt: Date.now(), cacheHit, generationMs, timeToPlaybackMs: started ? startedAt! - requestedAt : undefined, generationBreakdown });
-      audio.onerror = () => finish({ provider: "neural", success: false, reason: "error", language, startedAt: started ? startedAt : null, endedAt: Date.now(), errorCode: "audio-playback-error", cacheHit, generationMs, timeToPlaybackMs: started ? startedAt! - requestedAt : undefined, generationBreakdown });
+      audio.onended = () => finish({ provider: "neural", success: true, reason: "completed", language, startedAt: started ? startedAt : null, endedAt: Date.now(), cacheHit, generationMs, timeToPlaybackMs: started ? startedAt! - requestedAt : undefined, generationBreakdown, plan });
+      audio.onerror = () => finish({ provider: "neural", success: false, reason: "error", language, startedAt: started ? startedAt : null, endedAt: Date.now(), errorCode: "audio-playback-error", cacheHit, generationMs, timeToPlaybackMs: started ? startedAt! - requestedAt : undefined, generationBreakdown, plan });
       if (options.signal) {
         options.signal.addEventListener("abort", () => {
           audio.pause();
@@ -853,7 +921,7 @@ export async function speakWithOfflineNeuralTts(
   } catch (error) {
     // The student moved on (or the queue shed this request): that is a cancellation, not a failure.
     if (isAbortLike(error)) return { provider: "neural", success: false, reason: "cancelled", language, startedAt: null, endedAt: Date.now() };
-    return { provider: "neural", success: false, reason: "error", language, startedAt: null, endedAt: Date.now(), errorCode: error instanceof Error ? error.message : "runtime-error" };
+    return { provider: "neural", success: false, reason: "error", language, startedAt: null, endedAt: Date.now(), errorCode: error instanceof Error ? error.message : "runtime-error", plan };
   }
 }
 

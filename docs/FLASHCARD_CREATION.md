@@ -4,14 +4,29 @@
 
 For many cards at once, use the [importer](IMPORT_FORMAT.md). This page is about creating and organising cards one by one.
 
+## The quickest way
+
+1. On **Início**, tap **Criar flashcards**. The cursor is already on the front.
+2. Write the **front** and the **back**.
+3. Tap **Salvar e criar outro** to go on, or **Salvar e estudar** to start with the cards you have.
+
+You do not need to create a folder or a list first. The first card you save creates the folder **Minhas listas** and, in it, the list **Minha primeira
+lista**, with English on the front and Portuguese on the back. Nothing is created if you leave without saving.
+
+The line above the form says where the cards go. **Alterar** lets you pick another list or name a new one and choose its languages (**Inverter idiomas**
+swaps them). The app keeps using the same list until you change it.
+
+If a card cannot be saved, what you wrote stays on the screen and **Tentar novamente** tries again. An empty side is pointed out next to the field.
+
+With a keyboard: Tab goes from the front to the back, and Enter saves.
+
 ## The structure
 
-**Biblioteca** holds **folders**. A folder holds **lists**. A list holds **cards**. A card has a **front** (side A) and a **back**
-(side B), and an optional description.
+**Biblioteca** holds **folders**. A folder holds **lists**. A list holds **cards**. A card has a **front** and a **back**, and an optional hint.
 
 Piteco Lite shows one library. There are no accounts and no separate institutions.
 
-## 1. Create a folder
+## Create a folder
 
 1. Open **Biblioteca** and tap **Nova pasta**.
 2. Write the name (and, if you like, a description) and confirm.
@@ -20,31 +35,32 @@ Folders can be shown as a list or as a grid. The menu of each folder lets you op
 The star keeps the folders you use every day at the top. In a folder, **Idiomas** sets the default languages for the new lists
 created in it.
 
-## 2. Create a list
+## Create a list
 
 1. Open the folder and tap **Nova lista**.
 2. Write the title (a description is optional) and confirm.
 3. Set the language of the front and the language of the back, for example front English, back Portuguese (the new list starts from
    the defaults of its folder). The languages matter: the voice uses them to read each side. You can change them at any time in the
-   list's **Mais ações da lista > Configurações A/B**.
+   list's **Mais ações da lista > Configurações da lista**.
 
 The menu of each list lets you rename, move or delete it. Deleting asks for confirmation. The star keeps favorite lists at the top.
 
-## 3. Add cards
+## Add cards to a list
 
-Open the list. In the form at the top:
+Open the list. The form at the top is the same one as in **Criar flashcards**, and it saves in this list, with its languages:
 
-- **Front** (named after the front language): the word or sentence you want to remember. It is the side shown first.
-- **Back**: the translation or the answer.
-- **Descrição** (optional): an explanation, an example or a hint that helps you remember. During study you can open it with **Ver dica**.
+- **Frente**: the word or sentence you want to remember.
+- **Verso**: the translation or the answer.
+- **Adicionar dica** (optional): an explanation, an example or a hint that helps you remember. During study you can open it with **Ver dica**.
 
-Tap **Adicionar**. The card appears in the list and is ready to study. Side texts can have up to 5,000 characters.
+Each side can have up to 5,000 characters. To bring the meaning of words inside a sentence, use the glossary of a
+[lesson CSV](IMPORT_FORMAT.md#a-whole-lesson-in-one-csv).
 
 Each card in the list has:
 
 - a speaker, to hear it;
 - a star, to mark it as a **favorite**;
-- a menu (**Ações do card**) to edit the front, back or description, or to delete it.
+- a menu (**Ações do card**) to edit the front, back or hint, or to delete it.
 
 You can select several cards (**Selecionar Todos**) to delete them together.
 
